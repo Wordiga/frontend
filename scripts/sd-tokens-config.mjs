@@ -1,17 +1,25 @@
 import StyleDictionary from 'style-dictionary';
+import { register, getTransforms, expandTypesMap } from '@tokens-studio/sd-transforms';
+
+register(StyleDictionary);
 
 const sd = new StyleDictionary({
   source: ['./tokens/sd-*.json'],
+  preprocessors: ['expand-composites'], // 복합 객체(Typography)를 낱개 속성으로 분리하는 전처리기
   platforms: {
     tailwindCss: {
-      transformGroup: 'css', // 토큰 경로를 --css-variable 형태로 자동 변환
+      transforms: [
+        'name/kebab',
+        ...getTransforms() // Tokens Studio 기본 변환기 배열
+      ],
       buildPath: 'app/',
+      expand: true,
       files: [
         {
           destination: 'tokens.css',
-          format: 'css/variables', // CSS 변수 파일로 저장
+          format: 'css/variables',
           options: {
-            outputReferences: true
+            outputReferences: true, 
           }
         }
       ]
