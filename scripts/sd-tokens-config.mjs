@@ -23,6 +23,20 @@ const sd = new StyleDictionary({
           }
           return val;
         }
+      },
+      'fix/font-size-unit': {
+        type: 'value',
+
+        filter: (token) => token.path.join('-').includes('fontSize'),
+
+        transform: (token) => {
+          const val = token.value;
+          if (!isNaN(val) && val !== '') {
+            const num = parseFloat(val);
+            return `${num / 16}rem`;
+          }
+          return val;
+        }
       }
     }
   },
@@ -33,6 +47,7 @@ const sd = new StyleDictionary({
         'name/kebab',
         ...getTransforms(), // Tokens Studio 기본 변환기 배열
         'fix/font-weight-rem', // 사용자 정의 변환기 추가
+        'fix/font-size-unit',
       ],
       buildPath: 'app/',
       expand: true,
