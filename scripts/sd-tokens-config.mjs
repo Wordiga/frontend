@@ -6,11 +6,33 @@ register(StyleDictionary);
 const sd = new StyleDictionary({
   source: ['./tokens/sd-*.json'],
   preprocessors: ['expand-composites'], // 복합 객체(Typography)를 낱개 속성으로 분리하는 전처리기
+
+  // font weight 토큰의 rem 단위복구
+  hooks: {
+    transforms: {
+      'fix/font-weight-rem': {
+        type: 'value',
+        
+        filter: (token) => token.path.join('-').toLowerCase().includes('weight'),
+        
+        transform: (token) => {
+          const val = token.value;
+          if (typeof val === 'string' && val.endsWith('rem')) {
+            const num = parseFloat(val);
+            return String(num * 16);
+          }
+          return val;
+        }
+      }
+    }
+  },
+
   platforms: {
     tailwindCss: {
       transforms: [
         'name/kebab',
-        ...getTransforms() // Tokens Studio 기본 변환기 배열
+        ...getTransforms(), // Tokens Studio 기본 변환기 배열
+        'fix/font-weight-rem', // 사용자 정의 변환기 추가
       ],
       buildPath: 'app/',
       expand: true,
