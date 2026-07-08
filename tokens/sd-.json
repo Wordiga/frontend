@@ -109,7 +109,7 @@
     "Large": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-1}",
+        "fontWeight": "{fontWeights.pretendard-variable-0}",
         "lineHeight": "{lineHeights.0}",
         "fontSize": "{fontSize.6}",
         "letterSpacing": "{letterSpacing.0}",
@@ -280,5 +280,39 @@
       "value": "0px",
       "type": "dimension"
     }
+  },
+  "opacity": {
+    "0": {
+      "value": "0rem",
+      "type": "dimension"
+    },
+    "25": {
+      "value": "1.563rem",
+      "type": "dimension"
+    },
+    "100": {
+      "value": "6.25rem",
+      "type": "dimension"
+    }
+  },
+  "border": {
+    "border-width": {
+      "0": {
+        "value": "0rem",
+        "type": "dimension"
+      },
+      "1": {
+        "value": "0.063rem",
+        "type": "dimension"
+      },
+      "2": {
+        "value": "0.125rem",
+        "type": "dimension"
+      }
+    }
+  },
+  "border-width": {
+    "value": "0rem",
+    "type": "dimension"
   }
 }
