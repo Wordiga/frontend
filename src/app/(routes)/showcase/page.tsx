@@ -52,8 +52,8 @@ export default function DesignSystemShowcase() {
     "--border-radius-lg",
     "--border-radius-2xl",
     "--border-radius-3xl",
-    "--border-radius-full",
     "--border-radius-4xl",
+    "--border-radius-full",
   ];
 
   return (
