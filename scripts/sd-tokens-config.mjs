@@ -1,17 +1,62 @@
 import StyleDictionary from 'style-dictionary';
+import { register, getTransforms, expandTypesMap } from '@tokens-studio/sd-transforms';
+
+register(StyleDictionary);
 
 const sd = new StyleDictionary({
   source: ['./tokens/sd-*.json'],
+  preprocessors: ['expand-composites'], // 복합 객체(Typography)를 낱개 속성으로 분리하는 전처리기
+
+  // font weight 토큰의 rem 단위복구
+  hooks: {
+    transforms: {
+      'fix/font-weight-rem': {
+        type: 'value',
+        
+        filter: (token) => token.path.join('-').toLowerCase().includes('weight'),
+        
+        transform: (token) => {
+          const val = token.value;
+          if (typeof val === 'string' && val.endsWith('rem')) {
+            const num = parseFloat(val);
+            return String(num * 16);
+          }
+          return val;
+        }
+      },
+      'fix/font-size-unit': {
+        type: 'value',
+
+        filter: (token) => token.path.join('-').includes('fontSize'),
+
+        transform: (token) => {
+          const val = token.value;
+          if (!isNaN(val) && val !== '') {
+            const num = parseFloat(val);
+            return `${num / 16}rem`;
+          }
+          return val;
+        }
+      }
+    }
+  },
+
   platforms: {
     tailwindCss: {
-      transformGroup: 'css', // 토큰 경로를 --css-variable 형태로 자동 변환
+      transforms: [
+        'name/kebab',
+        ...getTransforms(), // Tokens Studio 기본 변환기 배열
+        'fix/font-weight-rem', // 사용자 정의 변환기 추가
+        'fix/font-size-unit',
+      ],
       buildPath: 'app/',
+      expand: true,
       files: [
         {
           destination: 'tokens.css',
-          format: 'css/variables', // CSS 변수 파일로 저장
+          format: 'css/variables',
           options: {
-            outputReferences: true
+            outputReferences: true, 
           }
         }
       ]
