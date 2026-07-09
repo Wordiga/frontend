@@ -1,4 +1,5 @@
 import type { StorybookConfig } from '@storybook/nextjs-vite';
+import svgr from 'vite-plugin-svgr';
 
 const config: StorybookConfig = {
   "stories": [
@@ -15,6 +16,15 @@ const config: StorybookConfig = {
   "framework": "@storybook/nextjs-vite",
   "staticDirs": [
     "..\\public"
-  ]
+  ],
+
+  viteFinal: async (config) => {
+    config.plugins?.push(
+      svgr({
+        include: "**/*.svg", 
+      })
+    );
+    return config;
+  },
 };
 export default config;
