@@ -203,10 +203,6 @@
       }
     }
   },
-  "border-width": {
-    "value": "0rem",
-    "type": "dimension"
-  },
   "spacing": {
     "0": {
       "value": "0rem",
@@ -306,20 +302,6 @@
         ],
         "com.figma.hiddenFromPublishing": false
       }
-    }
-  },
-  "opacity": {
-    "0": {
-      "value": "0rem",
-      "type": "dimension"
-    },
-    "25": {
-      "value": "1.563rem",
-      "type": "dimension"
-    },
-    "100": {
-      "value": "6.25rem",
-      "type": "dimension"
     }
   },
   "lineHeights": {
@@ -596,20 +578,32 @@
       "type": "dimension"
     }
   },
-  "border": {
-    "border-width": {
-      "0": {
-        "value": "0rem",
-        "type": "dimension"
-      },
-      "1": {
-        "value": "0.063rem",
-        "type": "dimension"
-      },
-      "2": {
-        "value": "0.125rem",
-        "type": "dimension"
-      }
+  "border-width": {
+    "0": {
+      "value": "0rem",
+      "type": "dimension"
+    },
+    "1": {
+      "value": "0.063rem",
+      "type": "dimension"
+    },
+    "2": {
+      "value": "0.125rem",
+      "type": "dimension"
+    }
+  },
+  "opacity": {
+    "0": {
+      "value": "0%",
+      "type": "opacity"
+    },
+    "25": {
+      "value": "25%",
+      "type": "opacity"
+    },
+    "100": {
+      "value": "100%",
+      "type": "opacity"
     }
   }
 }

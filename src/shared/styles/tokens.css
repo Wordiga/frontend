@@ -19,7 +19,6 @@
   --radius-xl: 0.75rem;
   --radius-2xl: 1rem;
   --radius-full: 62.438rem;
-  --border-width: 0rem;
   --spacing-0: 0rem;
   --spacing-1: 0.25rem;
   --spacing-2: 0.5rem;
@@ -29,9 +28,6 @@
   --spacing-8: 2rem;
   --spacing-10: 2.5rem;
   --spacing-12: 3rem;
-  --opacity-0: 0rem;
-  --opacity-25: 1.563rem;
-  --opacity-100: 6.25rem;
   --line-heights-0: 140%;
   --line-heights-1: 140%;
   --line-heights-2: 140%;
@@ -57,9 +53,12 @@
   --text-case-none: none;
   --text-decoration-none: none;
   --paragraph-indent-0: 0px;
-  --border-border-width-0: 0rem;
-  --border-border-width-1: 0.063rem;
-  --border-border-width-2: 0.125rem;
+  --border-width-0: 0rem;
+  --border-width-1: 0.063rem;
+  --border-width-2: 0.125rem;
+  --opacity-0: 0;
+  --opacity-25: 0.25;
+  --opacity-100: 1;
   --heading-large-font-family: Pretendard Variable;
   --heading-large-font-weight: 400;
   --heading-large-line-height: 140%;
