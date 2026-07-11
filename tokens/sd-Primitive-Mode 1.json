@@ -131,6 +131,16 @@
         ],
         "com.figma.hiddenFromPublishing": false
       }
+    },
+    "black-25": {
+      "value": "#00000040",
+      "type": "color",
+      "description": "dimmed 컬러로 활용"
+    },
+    "black-6": {
+      "value": "#0000000f",
+      "type": "color",
+      "description": "shadow 및 thumbnai의 stroke에 활용"
     }
   },
   "font": {
@@ -604,6 +614,71 @@
     "100": {
       "value": "100%",
       "type": "opacity"
+    }
+  },
+  "shadow": {
+    "md": {
+      "value": [
+        {
+          "color": "#0000000f",
+          "type": "dropShadow",
+          "x": 0,
+          "y": 2,
+          "blur": 4,
+          "spread": -2
+        },
+        {
+          "color": "#0000000f",
+          "type": "dropShadow",
+          "x": 0,
+          "y": 4,
+          "blur": 6,
+          "spread": -1
+        }
+      ],
+      "type": "boxShadow"
+    },
+    "lg": {
+      "value": [
+        {
+          "color": "#0000000f",
+          "type": "dropShadow",
+          "x": 0,
+          "y": 4,
+          "blur": 6,
+          "spread": -4
+        },
+        {
+          "color": "#0000000f",
+          "type": "dropShadow",
+          "x": 0,
+          "y": 10,
+          "blur": 15,
+          "spread": -3
+        }
+      ],
+      "type": "boxShadow"
+    },
+    "xl": {
+      "value": [
+        {
+          "color": "#0000000f",
+          "type": "dropShadow",
+          "x": 0,
+          "y": 8,
+          "blur": 10,
+          "spread": -6
+        },
+        {
+          "color": "#0000000f",
+          "type": "dropShadow",
+          "x": 0,
+          "y": 20,
+          "blur": 25,
+          "spread": -5
+        }
+      ],
+      "type": "boxShadow"
     }
   }
 }
