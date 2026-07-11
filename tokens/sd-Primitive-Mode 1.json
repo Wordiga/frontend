@@ -131,6 +131,16 @@
         ],
         "com.figma.hiddenFromPublishing": false
       }
+    },
+    "black-25": {
+      "value": "#00000040",
+      "type": "color",
+      "description": "dimmed 컬러로 활용"
+    },
+    "black-6": {
+      "value": "#0000000f",
+      "type": "color",
+      "description": "shadow 및 thumbnai의 stroke에 활용"
     }
   },
   "font": {
@@ -350,16 +360,6 @@
       "type": "lineHeights"
     }
   },
-  "fontWeights": {
-    "pretendard-variable-0": {
-      "value": "Regular",
-      "type": "fontWeights"
-    },
-    "pretendard-variable-1": {
-      "value": "Bold",
-      "type": "fontWeights"
-    }
-  },
   "fontSize": {
     "0": {
       "value": "12",
@@ -406,7 +406,7 @@
     "Large": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-0}",
+        "fontWeight": "{fontWeights.650}",
         "lineHeight": "{lineHeights.0}",
         "fontSize": "{fontSize.6}",
         "letterSpacing": "{letterSpacing.0}",
@@ -420,7 +420,7 @@
     "Medium": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-1}",
+        "fontWeight": "{fontWeights.650}",
         "lineHeight": "{lineHeights.0}",
         "fontSize": "{fontSize.5}",
         "letterSpacing": "{letterSpacing.0}",
@@ -434,7 +434,7 @@
     "Small": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-1}",
+        "fontWeight": "{fontWeights.650}",
         "lineHeight": "{lineHeights.0}",
         "fontSize": "{fontSize.4}",
         "letterSpacing": "{letterSpacing.0}",
@@ -450,7 +450,7 @@
     "Large": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-0}",
+        "fontWeight": "{fontWeights.400}",
         "lineHeight": "{lineHeights.3}",
         "fontSize": "{fontSize.3}",
         "letterSpacing": "{letterSpacing.0}",
@@ -464,7 +464,7 @@
     "Medium": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-0}",
+        "fontWeight": "{fontWeights.400}",
         "lineHeight": "{lineHeights.3}",
         "fontSize": "{fontSize.2}",
         "letterSpacing": "{letterSpacing.0}",
@@ -478,7 +478,7 @@
     "Small": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-0}",
+        "fontWeight": "{fontWeights.400}",
         "lineHeight": "{lineHeights.3}",
         "fontSize": "{fontSize.1}",
         "letterSpacing": "{letterSpacing.0}",
@@ -492,7 +492,7 @@
     "Xsmall": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-0}",
+        "fontWeight": "{fontWeights.400}",
         "lineHeight": "{lineHeights.3}",
         "fontSize": "{fontSize.0}",
         "letterSpacing": "{letterSpacing.0}",
@@ -506,7 +506,7 @@
     "Large-Bold": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-1}",
+        "fontWeight": "{fontWeights.650}",
         "lineHeight": "{lineHeights.3}",
         "fontSize": "{fontSize.3}",
         "letterSpacing": "{letterSpacing.0}",
@@ -520,7 +520,7 @@
     "Medium-Bold": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-1}",
+        "fontWeight": "{fontWeights.650}",
         "lineHeight": "{lineHeights.3}",
         "fontSize": "{fontSize.2}",
         "letterSpacing": "{letterSpacing.0}",
@@ -534,7 +534,7 @@
     "Small-Bold": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-1}",
+        "fontWeight": "{fontWeights.650}",
         "lineHeight": "{lineHeights.3}",
         "fontSize": "{fontSize.1}",
         "letterSpacing": "{letterSpacing.0}",
@@ -548,7 +548,7 @@
     "Xsmall-Bold": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-1}",
+        "fontWeight": "{fontWeights.650}",
         "lineHeight": "{lineHeights.3}",
         "fontSize": "{fontSize.0}",
         "letterSpacing": "{letterSpacing.0}",
@@ -604,6 +604,83 @@
     "100": {
       "value": "100%",
       "type": "opacity"
+    }
+  },
+  "shadow": {
+    "md": {
+      "value": [
+        {
+          "color": "#0000000f",
+          "type": "dropShadow",
+          "x": 0,
+          "y": 2,
+          "blur": 4,
+          "spread": -2
+        },
+        {
+          "color": "#0000000f",
+          "type": "dropShadow",
+          "x": 0,
+          "y": 4,
+          "blur": 6,
+          "spread": -1
+        }
+      ],
+      "type": "boxShadow"
+    },
+    "lg": {
+      "value": [
+        {
+          "color": "#0000000f",
+          "type": "dropShadow",
+          "x": 0,
+          "y": 4,
+          "blur": 6,
+          "spread": -4
+        },
+        {
+          "color": "#0000000f",
+          "type": "dropShadow",
+          "x": 0,
+          "y": 10,
+          "blur": 15,
+          "spread": -3
+        }
+      ],
+      "type": "boxShadow"
+    },
+    "xl": {
+      "value": [
+        {
+          "color": "#0000000f",
+          "type": "dropShadow",
+          "x": 0,
+          "y": 8,
+          "blur": 10,
+          "spread": -6
+        },
+        {
+          "color": "#0000000f",
+          "type": "dropShadow",
+          "x": 0,
+          "y": 20,
+          "blur": 25,
+          "spread": -5
+        }
+      ],
+      "type": "boxShadow"
+    }
+  },
+  "fontWeights": {
+    "400": {
+      "value": "400",
+      "type": "fontWeights",
+      "description": "폰트 regular와 같은 값입니다."
+    },
+    "650": {
+      "value": "650",
+      "type": "fontWeights",
+      "description": "폰트 bold와 같은 값입니다."
     }
   }
 }
