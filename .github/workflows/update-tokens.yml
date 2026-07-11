@@ -80,3 +80,25 @@ jobs:
           commit_message: "chore: tokens.css 자동 빌드"
           # tokens.json, 분할된 sd-*.json, 새로 빌드된 tokens.css를 모두 커밋
           file_pattern: tokens/tokens.json tokens/sd-*.json src/shared/styles/tokens.css
+
+      - name: 🔍 Extract JSON Diff
+        run: |
+          git diff HEAD~1 tokens/tokens.json > diff.txt || echo "" > diff.txt
+
+      - name: 📦 Install Google Gen AI SDK
+        run: pnpm add -D @google/genai
+
+      - name: 🤖 Generate PR Summary with Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/generate-pr-summary.mjs
+
+      - name: 🚀 Create Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr create \
+            --title "feat(design): 디자인 토큰 업데이트 🎨" \
+            --body-file pr-body.md \
+            --base develop \
+            --head design/setup-ui || echo "이미 PR이 존재하거나 생성할 수 없습니다."
