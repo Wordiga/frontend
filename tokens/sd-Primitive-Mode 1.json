@@ -360,16 +360,6 @@
       "type": "lineHeights"
     }
   },
-  "fontWeights": {
-    "pretendard-variable-0": {
-      "value": "Regular",
-      "type": "fontWeights"
-    },
-    "pretendard-variable-1": {
-      "value": "Bold",
-      "type": "fontWeights"
-    }
-  },
   "fontSize": {
     "0": {
       "value": "12",
@@ -416,7 +406,7 @@
     "Large": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-0}",
+        "fontWeight": "{fontWeights.650}",
         "lineHeight": "{lineHeights.0}",
         "fontSize": "{fontSize.6}",
         "letterSpacing": "{letterSpacing.0}",
@@ -430,7 +420,7 @@
     "Medium": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-1}",
+        "fontWeight": "{fontWeights.650}",
         "lineHeight": "{lineHeights.0}",
         "fontSize": "{fontSize.5}",
         "letterSpacing": "{letterSpacing.0}",
@@ -444,7 +434,7 @@
     "Small": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-1}",
+        "fontWeight": "{fontWeights.650}",
         "lineHeight": "{lineHeights.0}",
         "fontSize": "{fontSize.4}",
         "letterSpacing": "{letterSpacing.0}",
@@ -460,7 +450,7 @@
     "Large": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-0}",
+        "fontWeight": "{fontWeights.400}",
         "lineHeight": "{lineHeights.3}",
         "fontSize": "{fontSize.3}",
         "letterSpacing": "{letterSpacing.0}",
@@ -474,7 +464,7 @@
     "Medium": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-0}",
+        "fontWeight": "{fontWeights.400}",
         "lineHeight": "{lineHeights.3}",
         "fontSize": "{fontSize.2}",
         "letterSpacing": "{letterSpacing.0}",
@@ -488,7 +478,7 @@
     "Small": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-0}",
+        "fontWeight": "{fontWeights.400}",
         "lineHeight": "{lineHeights.3}",
         "fontSize": "{fontSize.1}",
         "letterSpacing": "{letterSpacing.0}",
@@ -502,7 +492,7 @@
     "Xsmall": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-0}",
+        "fontWeight": "{fontWeights.400}",
         "lineHeight": "{lineHeights.3}",
         "fontSize": "{fontSize.0}",
         "letterSpacing": "{letterSpacing.0}",
@@ -516,7 +506,7 @@
     "Large-Bold": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-1}",
+        "fontWeight": "{fontWeights.650}",
         "lineHeight": "{lineHeights.3}",
         "fontSize": "{fontSize.3}",
         "letterSpacing": "{letterSpacing.0}",
@@ -530,7 +520,7 @@
     "Medium-Bold": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-1}",
+        "fontWeight": "{fontWeights.650}",
         "lineHeight": "{lineHeights.3}",
         "fontSize": "{fontSize.2}",
         "letterSpacing": "{letterSpacing.0}",
@@ -544,7 +534,7 @@
     "Small-Bold": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-1}",
+        "fontWeight": "{fontWeights.650}",
         "lineHeight": "{lineHeights.3}",
         "fontSize": "{fontSize.1}",
         "letterSpacing": "{letterSpacing.0}",
@@ -558,7 +548,7 @@
     "Xsmall-Bold": {
       "value": {
         "fontFamily": "{font.family.Type}",
-        "fontWeight": "{fontWeights.pretendard-variable-1}",
+        "fontWeight": "{fontWeights.650}",
         "lineHeight": "{lineHeights.3}",
         "fontSize": "{fontSize.0}",
         "letterSpacing": "{letterSpacing.0}",
@@ -679,6 +669,18 @@
         }
       ],
       "type": "boxShadow"
+    }
+  },
+  "fontWeights": {
+    "400": {
+      "value": "400",
+      "type": "fontWeights",
+      "description": "폰트 regular와 같은 값입니다."
+    },
+    "650": {
+      "value": "650",
+      "type": "fontWeights",
+      "description": "폰트 bold와 같은 값입니다."
     }
   }
 }
