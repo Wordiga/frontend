@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { pretendard } from "@/shared/styles/fonts";
 import "@/shared/styles/globals.css";
+import { cn } from "@/shared/lib/utils";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,7 +27,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${pretendard.variable} h-full antialiased`}
+      className={cn(
+        "h-full",
+        "antialiased",
+        pretendard.variable,
+      )}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
