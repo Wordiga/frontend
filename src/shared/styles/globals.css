@@ -183,21 +183,33 @@
   }
 
   .shadow-md {
-    box-shadow: 
-      calc(var(--shadow-md-1-x) * 1px) calc(var(--shadow-md-1-y) * 1px) calc(var(--shadow-md-1-blur) * 1px) calc(var(--shadow-md-1-spread) * 1px) var(--shadow-md-1-color),
-      calc(var(--shadow-md-2-x) * 1px) calc(var(--shadow-md-2-y) * 1px) calc(var(--shadow-md-2-blur) * 1px) calc(var(--shadow-md-2-spread) * 1px) var(--shadow-md-2-color);
+    box-shadow:
+      calc(var(--shadow-md-1-x) * 1px) calc(var(--shadow-md-1-y) * 1px)
+        calc(var(--shadow-md-1-blur) * 1px)
+        calc(var(--shadow-md-1-spread) * 1px) var(--shadow-md-1-color),
+      calc(var(--shadow-md-2-x) * 1px) calc(var(--shadow-md-2-y) * 1px)
+        calc(var(--shadow-md-2-blur) * 1px)
+        calc(var(--shadow-md-2-spread) * 1px) var(--shadow-md-2-color);
   }
 
   .shadow-lg {
-    box-shadow: 
-      calc(var(--shadow-lg-1-x) * 1px) calc(var(--shadow-lg-1-y) * 1px) calc(var(--shadow-lg-1-blur) * 1px) calc(var(--shadow-lg-1-spread) * 1px) var(--shadow-lg-1-color),
-      calc(var(--shadow-lg-2-x) * 1px) calc(var(--shadow-lg-2-y) * 1px) calc(var(--shadow-lg-2-blur) * 1px) calc(var(--shadow-lg-2-spread) * 1px) var(--shadow-lg-2-color);
+    box-shadow:
+      calc(var(--shadow-lg-1-x) * 1px) calc(var(--shadow-lg-1-y) * 1px)
+        calc(var(--shadow-lg-1-blur) * 1px)
+        calc(var(--shadow-lg-1-spread) * 1px) var(--shadow-lg-1-color),
+      calc(var(--shadow-lg-2-x) * 1px) calc(var(--shadow-lg-2-y) * 1px)
+        calc(var(--shadow-lg-2-blur) * 1px)
+        calc(var(--shadow-lg-2-spread) * 1px) var(--shadow-lg-2-color);
   }
 
   .shadow-xl {
-    box-shadow: 
-      calc(var(--shadow-xl-1-x) * 1px) calc(var(--shadow-xl-1-y) * 1px) calc(var(--shadow-xl-1-blur) * 1px) calc(var(--shadow-xl-1-spread) * 1px) var(--shadow-xl-1-color),
-      calc(var(--shadow-xl-2-x) * 1px) calc(var(--shadow-xl-2-y) * 1px) calc(var(--shadow-xl-2-blur) * 1px) calc(var(--shadow-xl-2-spread) * 1px) var(--shadow-xl-2-color);
+    box-shadow:
+      calc(var(--shadow-xl-1-x) * 1px) calc(var(--shadow-xl-1-y) * 1px)
+        calc(var(--shadow-xl-1-blur) * 1px)
+        calc(var(--shadow-xl-1-spread) * 1px) var(--shadow-xl-1-color),
+      calc(var(--shadow-xl-2-x) * 1px) calc(var(--shadow-xl-2-y) * 1px)
+        calc(var(--shadow-xl-2-blur) * 1px)
+        calc(var(--shadow-xl-2-spread) * 1px) var(--shadow-xl-2-color);
   }
 }
 
@@ -277,7 +289,8 @@
   body {
     @apply bg-background text-foreground;
   }
-  button:not(:disabled), [role="button"]:not(:disabled) {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
     cursor: pointer;
   }
   html {
