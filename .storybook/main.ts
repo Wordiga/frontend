@@ -1,31 +1,27 @@
-import type { StorybookConfig } from '@storybook/nextjs-vite';
-import svgr from 'vite-plugin-svgr';
+import type { StorybookConfig } from "@storybook/nextjs-vite";
+import { mergeConfig } from "vite";
+import svgr from "vite-plugin-svgr";
 
 const config: StorybookConfig = {
-  "stories": [
+  stories: [
     "../stories/**/*.mdx",
     "../stories/**/*.stories.@(js|jsx|mjs|ts|tsx)",
-    "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"
+    "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
   ],
-  "addons": [
+  addons: [
     "@chromatic-com/storybook",
     "@storybook/addon-vitest",
     "@storybook/addon-a11y",
     "@storybook/addon-docs",
-    "@storybook/addon-mcp"
+    "@storybook/addon-mcp",
   ],
-  "framework": "@storybook/nextjs-vite",
-  "staticDirs": [
-    "..\\public"
-  ],
+  framework: "@storybook/nextjs-vite",
+  staticDirs: ["..\\public"],
 
-  viteFinal: async (config) => {
-    config.plugins?.push(
-      svgr({
-        include: "**/*.svg", 
-      })
-    );
-    return config;
+  async viteFinal(config) {
+    return mergeConfig(config, {
+      plugins: [svgr()],
+    });
   },
 };
 export default config;
