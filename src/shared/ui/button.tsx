@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/shared/lib/utils";
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding whitespace-nowrap transition-all transition-transform outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding whitespace-nowrap transition-all transition-transform outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not(.color-keep)_*]:fill-current",
   {
     variants: {
       variant: {
@@ -20,15 +20,13 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        sm: "text-body-xsmall h-[32px] gap-1 rounded-lg px-3 py-3 in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        md: "text-body-small h-[40px] min-w-[81px] gap-1 rounded-lg px-4 py-3 in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "text-body-medium h-[48px] min-w-[120px] gap-1.5 rounded-xl px-8 py-3 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        sm: "text-body-xsmall-bold h-[32px] gap-1 rounded-lg px-3 py-3 !font-[550] in-data-[slot=button-group]:rounded-lg [&>svg]:size-4",
+        md: "text-body-small-bold h-[40px] min-w-[81px] gap-1 rounded-lg px-4 py-3 !font-[550] in-data-[slot=button-group]:rounded-lg [&>svg]:size-4.5",
+        lg: "text-body-medium-bold h-[48px] min-w-[120px] gap-1.5 rounded-xl px-8 py-3 !font-[550] [&>svg]:size-5",
         icon: "h-[40px] w-[40px] rounded-full p-2.5 disabled:[&_svg_*]:fill-zinc-300",
-        "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9",
+        "icon-sm": "size-6 rounded-lg [&_svg]:size-4",
+        "icon-md": "size-8 rounded-lg [&_svg]:size-6",
+        "icon-lg": "size-10 rounded-xl [&_svg]:size-8",
       },
     },
     defaultVariants: {

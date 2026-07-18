@@ -1,6 +1,19 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Button } from "@/shared/ui/button";
+
+import Google from "@/shared/assets/icons/simbol/google.svg?react";
+import Kakao from "@/shared/assets/icons/simbol/kakao.svg?react";
+
+import Heart_False from "@/shared/assets/icons/toggle/heart_false.svg?react";
+import Heart_True from "@/shared/assets/icons/toggle/heart_true.svg?react";
+
+import Blank from "@/shared/assets/icons/blank.svg?react";
+import Calendar_1 from "@/shared/assets/icons/calendar_1.svg?react";
+import Chevron_Left from "@/shared/assets/icons/chevron_left.svg?react";
+import Chevron_Right from "@/shared/assets/icons/chevron_right.svg?react";
 import Close from "@/shared/assets/icons/close.svg?react";
+import Time from "@/shared/assets/icons/time.svg?react";
+import User from "@/shared/assets/icons/user.svg?react";
 
 const meta: Meta<typeof Button> = {
   title: "ui/Button",
@@ -87,6 +100,109 @@ export const Primary: Story = {
           </Button>
         </div>
       </div>
+
+      {/* 아이콘 단독 버튼 행 */}
+      <div className="grid grid-cols-4 items-center gap-4 text-center">
+        <div className="text-sm font-medium text-zinc-500">Icon Button</div>
+        <div className="flex justify-center">
+          <Button variant="primary" size="lg">
+            <Time />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="primary" size="md">
+            <User />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="primary" size="sm">
+            <Google className="color-keep" />
+          </Button>
+        </div>
+      </div>
+
+      {/* 아이콘 + 텍스트 버튼 행 */}
+      <div className="grid grid-cols-4 items-center gap-4 text-center">
+        <div className="text-sm font-medium text-zinc-500">Icon + Text</div>
+        <div className="flex justify-center">
+          <Button variant="primary" size="lg">
+            <Time data-icon="inline-start" /> 검색하기
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="primary" size="md">
+            <User data-icon="inline-start" /> 검색하기
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="primary" size="sm">
+            <Google data-icon="inline-start" className="color-keep" /> 검색하기
+          </Button>
+        </div>
+      </div>
+
+      {/* 모든 아이콘 */}
+      <div className="grid grid-cols-6 items-center gap-4 text-center">
+        <div className="text-sm font-medium text-zinc-500">All Icons</div>
+        <div className="flex justify-center">
+          <Button variant="primary" size="md">
+            <Google className="color-keep" />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="primary" size="md" className="!bg-[#fee500]">
+            <Kakao className="color-keep" />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="primary" size="md">
+            <Heart_False />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="primary" size="md">
+            <Heart_True className="color-keep [&_path:nth-child(2)]:fill-current" />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="primary" size="md">
+            <Blank />
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-6 items-center gap-4 text-center">
+        <div className="flex justify-center">
+          <Button variant="primary" size="md">
+            <Calendar_1 />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="primary" size="md">
+            <Chevron_Left />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="primary" size="md">
+            <Chevron_Right />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="primary" size="md">
+            <Close />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="primary" size="md">
+            <Time />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="primary" size="md">
+            <User />
+          </Button>
+        </div>
+      </div>
     </div>
   ),
 };
@@ -140,6 +256,111 @@ export const Secondary: Story = {
           </Button>
         </div>
       </div>
+      {/* 아이콘 단독 버튼 행 */}
+      <div className="grid grid-cols-4 items-center gap-4 text-center">
+        <div className="text-sm font-medium text-zinc-500">Icon Button</div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="lg">
+            <Time />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="md">
+            <User />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="sm">
+            <Google className="color-keep" />
+          </Button>
+        </div>
+      </div>
+      {/* 아이콘 + 텍스트 버튼 행 */}
+      <div className="grid grid-cols-4 items-center gap-4 text-center">
+        <div className="text-sm font-medium text-zinc-500">
+          Icon + Text Button
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="lg">
+            <Time /> 검색하기
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="md">
+            <User /> 검색하기
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="sm">
+            <Google className="color-keep" /> 검색하기
+          </Button>
+        </div>
+      </div>
+
+      {/* 모든 아이콘 */}
+      <div className="grid grid-cols-6 items-center gap-4 text-center">
+        <div className="text-sm font-medium text-zinc-500">All Icons</div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="md">
+            <Google className="color-keep" />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="md" className="!bg-[#fee500]">
+            <Kakao className="color-keep" />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="md">
+            <Heart_False />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="md">
+            <Heart_True className="color-keep [&_path:nth-child(2)]:fill-current" />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="md">
+            <Blank />
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-6 items-center gap-4 text-center">
+        <div className="flex justify-center">
+          <Button variant="secondary" size="md">
+            <Calendar_1 />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="md">
+            <Chevron_Left />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="md">
+            <Chevron_Right />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="md">
+            <Close />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="md">
+            <Time />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="md">
+            <User />
+          </Button>
+        </div>
+      </div>
+
+      {/* ring 두께 비교 행 */}
       <div className="grid grid-cols-5 items-end gap-4 text-center text-sm font-medium text-zinc-500">
         <div>ring-1 (현재)</div>
         <div>ring-0.9</div>
@@ -261,6 +482,108 @@ export const Ghost: Story = {
           </Button>
         </div>
       </div>
+      {/* 아이콘 단독 버튼 행 */}
+      <div className="grid grid-cols-4 items-center gap-4 text-center">
+        <div className="text-sm font-medium text-zinc-500">Icon Button</div>
+        <div className="flex justify-center">
+          <Button variant="ghost" size="lg">
+            <Time />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="ghost" size="md">
+            <User />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="ghost" size="sm">
+            <Google className="color-keep" />
+          </Button>
+        </div>
+      </div>
+      {/* 아이콘 + 텍스트 버튼 행 */}
+      <div className="grid grid-cols-4 items-center gap-4 text-center">
+        <div className="text-sm font-medium text-zinc-500">
+          Icon + Text Button
+        </div>
+        <div className="flex justify-center">
+          <Button variant="ghost" size="lg">
+            <Time /> 검색하기
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="ghost" size="md">
+            <User /> 검색하기
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="ghost" size="sm">
+            <Google className="color-keep" /> 검색하기
+          </Button>
+        </div>
+      </div>
+      {/* 모든 아이콘 */}
+      <div className="grid grid-cols-6 items-center gap-4 text-center">
+        <div className="text-sm font-medium text-zinc-500">All Icons</div>
+        <div className="flex justify-center">
+          <Button variant="ghost" size="md">
+            <Google className="color-keep" />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="ghost" size="md" className="!bg-[#fee500]">
+            <Kakao className="color-keep" />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="ghost" size="md">
+            <Heart_False />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="ghost" size="md">
+            <Heart_True className="color-keep [&_path:nth-child(2)]:fill-current"/>
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="ghost" size="md">
+            <Blank />
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-6 items-center gap-4 text-center">
+        <div className="flex justify-center">
+          <Button variant="ghost" size="md">
+            <Calendar_1 />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="ghost" size="md">
+            <Chevron_Left />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="ghost" size="md">
+            <Chevron_Right />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="ghost" size="md">
+            <Close />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="ghost" size="md">
+            <Time />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="ghost" size="md">
+            <User />
+          </Button>
+        </div>
+      </div>
     </div>
   ),
 };
@@ -360,6 +683,79 @@ export const Button_Icon: Story = {
         <div className="flex justify-center">
           <Button className="ring-[0.1px]" variant="outline" size="icon">
             <Close className="size-4" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  ),
+};
+
+export const Heart_Toggle: Story = {
+  render: () => (
+    <div className="flex flex-col gap-8">
+      <div className="grid grid-cols-4 items-end gap-4 text-center text-sm font-medium text-zinc-500">
+        <div>State / Size</div>
+        <div>Large 40/32</div>
+        <div>Medium 32/24</div>
+        <div>Small 24/16</div>
+      </div>
+      <div className="grid grid-cols-4 items-center gap-4 text-center">
+        <div className="text-sm font-medium text-zinc-500">False</div>
+        <div className="flex justify-center">
+          <Button 
+            variant="ghost" // 💡 배경과 테두리를 투명하게 만드는 variant
+            size="icon-lg"     // 💡 w-10 h-10 등 1:1 비율로 패딩을 없애주는 size
+            className="hover:bg-transparent" // 💡 호버할 때도 배경색이 안 올라오게 막고 싶다면 추가
+          >
+            <Heart_False />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button
+            variant="ghost"
+            size="icon-md"
+            className="hover:bg-transparent"
+          >
+            <Heart_False />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="hover:bg-transparent"
+          >
+            <Heart_False />
+          </Button>
+        </div>
+      </div>
+      <div className="grid grid-cols-4 items-center gap-4 text-center">
+        <div className="text-sm font-medium text-zinc-500">True</div>
+        <div className="flex justify-center">
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            className="hover:bg-transparent"
+          >
+            <Heart_True className="color-keep [&_path:nth-child(2)]:fill-current" />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button
+            variant="ghost"
+            size="icon-md"
+            className="hover:bg-transparent"
+          >
+            <Heart_True className="color-keep [&_path:nth-child(2)]:fill-current" />
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="hover:bg-transparent"
+          >
+            <Heart_True className="color-keep [&_path:nth-child(2)]:fill-current" />
           </Button>
         </div>
       </div>
