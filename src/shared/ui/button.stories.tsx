@@ -362,7 +362,7 @@ export const Secondary: Story = {
 
       {/* ring 두께 비교 행 */}
       <div className="grid grid-cols-5 items-end gap-4 text-center text-sm font-medium text-zinc-500">
-        <div>ring-1 (현재)</div>
+        <div>ring-1</div>
         <div>ring-0.9</div>
         <div>ring-0.8</div>
         <div>ring-0.7</div>
@@ -396,7 +396,7 @@ export const Secondary: Story = {
         </div>
       </div>
       <div className="grid grid-cols-5 items-end gap-4 text-center text-sm font-medium text-zinc-500">
-        <div>ring-0.5</div>
+        <div>ring-0.5 (현재)</div>
         <div>ring-0.4</div>
         <div>ring-0.3</div>
         <div>ring-0.2</div>
@@ -542,7 +542,7 @@ export const Ghost: Story = {
         </div>
         <div className="flex justify-center">
           <Button variant="ghost" size="md">
-            <Heart_True className="color-keep [&_path:nth-child(2)]:fill-current"/>
+            <Heart_True className="color-keep [&_path:nth-child(2)]:fill-current" />
           </Button>
         </div>
         <div className="flex justify-center">
@@ -623,7 +623,7 @@ export const Button_Icon: Story = {
         </div>
       </div>
       <div className="grid grid-cols-10 items-end gap-4 text-center text-sm font-medium text-zinc-500">
-        <div>ring-1 (현재)</div>
+        <div>ring-1</div>
         <div>ring-0.9</div>
         <div>ring-0.8</div>
         <div>ring-0.7</div>
@@ -632,7 +632,7 @@ export const Button_Icon: Story = {
         <div>ring-0.4</div>
         <div>ring-0.3</div>
         <div>ring-0.2</div>
-        <div>ring-0.1</div>
+        <div>ring-0.1 (현재)</div>
       </div>
       <div className="grid grid-cols-10 items-center gap-4 text-center">
         <div className="flex justify-center">
@@ -702,9 +702,9 @@ export const Heart_Toggle: Story = {
       <div className="grid grid-cols-4 items-center gap-4 text-center">
         <div className="text-sm font-medium text-zinc-500">False</div>
         <div className="flex justify-center">
-          <Button 
+          <Button
             variant="ghost" // 💡 배경과 테두리를 투명하게 만드는 variant
-            size="icon-lg"     // 💡 w-10 h-10 등 1:1 비율로 패딩을 없애주는 size
+            size="icon-lg" // 💡 w-10 h-10 등 1:1 비율로 패딩을 없애주는 size
             className="hover:bg-transparent" // 💡 호버할 때도 배경색이 안 올라오게 막고 싶다면 추가
           >
             <Heart_False />

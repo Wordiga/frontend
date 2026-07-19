@@ -9,10 +9,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-zinc-950 hover:bg-zinc-800 disabled:bg-zinc-100 disabled:text-zinc-300 [&]:text-white",
+          "bg-zinc-950 !font-[500] hover:bg-zinc-800 disabled:bg-zinc-100 disabled:text-zinc-300 [&]:text-white",
         secondary:
-          "bg-white text-zinc-800 ring-1 ring-zinc-200 hover:bg-zinc-100 disabled:bg-white disabled:text-zinc-300",
-        ghost: "text-zinc-800 hover:bg-zinc-100 disabled:text-zinc-300",
+          "bg-white !font-[550] text-zinc-800 ring-[0.5px] ring-zinc-200 hover:bg-zinc-100 disabled:bg-white disabled:text-zinc-300",
+        ghost:
+          "!font-[400] text-zinc-800 hover:bg-zinc-100 disabled:text-zinc-300",
         outline:
           "border-border bg-white ring-1 ring-zinc-200 hover:bg-zinc-100 hover:text-foreground",
         destructive:
@@ -20,10 +21,10 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        sm: "text-body-xsmall-bold h-[32px] gap-1 rounded-lg px-3 py-3 !font-[550] in-data-[slot=button-group]:rounded-lg [&>svg]:size-4",
-        md: "text-body-small-bold h-[40px] min-w-[81px] gap-1 rounded-lg px-4 py-3 !font-[550] in-data-[slot=button-group]:rounded-lg [&>svg]:size-4.5",
-        lg: "text-body-medium-bold h-[48px] min-w-[120px] gap-1.5 rounded-xl px-8 py-3 !font-[550] [&>svg]:size-5",
-        icon: "h-[40px] w-[40px] rounded-full p-2.5 disabled:[&_svg_*]:fill-zinc-300",
+        sm: "text-body-xsmall-bold h-[32px] gap-1 rounded-lg px-3 py-3 in-data-[slot=button-group]:rounded-lg [&>svg]:size-4",
+        md: "text-body-small-bold h-[40px] min-w-[81px] gap-1 rounded-lg px-4 py-3 in-data-[slot=button-group]:rounded-lg [&>svg]:size-4.5",
+        lg: "text-body-medium-bold h-[48px] min-w-[120px] gap-1.5 rounded-xl px-8 py-3 [&>svg]:size-5",
+        icon: "h-[40px] w-[40px] rounded-full p-2.5 ring-[0.1px] disabled:[&_svg_*]:fill-zinc-300",
         "icon-sm": "size-6 rounded-lg [&_svg]:size-4",
         "icon-md": "size-8 rounded-lg [&_svg]:size-6",
         "icon-lg": "size-10 rounded-xl [&_svg]:size-8",
