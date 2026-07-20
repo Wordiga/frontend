@@ -15,7 +15,7 @@ const buttonVariants = cva(
         ghost:
           "!font-[400] text-zinc-800 hover:bg-zinc-100 disabled:text-zinc-300",
         outline:
-          "border-border bg-white ring-1 ring-zinc-200 hover:bg-zinc-100 hover:text-foreground",
+          "border-border bg-white ring-[0.1px] ring-zinc-200 hover:bg-zinc-100 hover:text-foreground disabled:text-zinc-300",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
@@ -24,7 +24,7 @@ const buttonVariants = cva(
         sm: "text-body-xsmall-bold h-[32px] gap-1 rounded-lg px-3 py-3 in-data-[slot=button-group]:rounded-lg [&>svg]:size-4",
         md: "text-body-small-bold h-[40px] min-w-[81px] gap-1 rounded-lg px-4 py-3 in-data-[slot=button-group]:rounded-lg [&>svg]:size-4.5",
         lg: "text-body-medium-bold h-[48px] min-w-[120px] gap-1.5 rounded-xl px-8 py-3 [&>svg]:size-5",
-        icon: "h-[40px] w-[40px] rounded-full p-2.5 ring-[0.1px] disabled:[&_svg_*]:fill-zinc-300",
+        icon: "h-[40px] w-[40px] rounded-full p-2.5 disabled:[&_svg_*]:fill-zinc-300",
         "icon-sm": "size-6 rounded-lg [&_svg]:size-4",
         "icon-md": "size-8 rounded-lg [&_svg]:size-6",
         "icon-lg": "size-10 rounded-xl [&_svg]:size-8",
