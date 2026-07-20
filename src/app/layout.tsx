@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { pretendard } from "@/shared/styles/fonts";
 import "@/shared/styles/globals.css";
 import { cn } from "@/shared/lib/utils";
+import { TooltipProvider } from "@/shared/ui/tooltip";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,13 +28,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn(
-        "h-full",
-        "antialiased",
-        pretendard.variable,
-      )}
+      className={cn("h-full", "antialiased", pretendard.variable)}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <TooltipProvider>{children}</TooltipProvider>
+      </body>
     </html>
   );
 }
