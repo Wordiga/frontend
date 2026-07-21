@@ -370,27 +370,27 @@ export const Secondary: Story = {
       </div>
       <div className="grid grid-cols-5 items-center gap-4 text-center">
         <div className="flex justify-center">
-          <Button variant="secondary" size="md">
+          <Button className="ring-[2.5px]" variant="secondary" size="md">
             검색하기
           </Button>
         </div>
         <div className="flex justify-center">
-          <Button className="ring-[0.9px]" variant="secondary" size="md">
+          <Button className="ring-2" variant="secondary" size="md">
             검색하기
           </Button>
         </div>
         <div className="flex justify-center">
-          <Button className="ring-[0.8px]" variant="secondary" size="md">
+          <Button className="ring-[1.8px]" variant="secondary" size="md">
             검색하기
           </Button>
         </div>
         <div className="flex justify-center">
-          <Button className="ring-[0.7px]" variant="secondary" size="md">
+          <Button className="ring-[1.7px]" variant="secondary" size="md">
             검색하기
           </Button>
         </div>
         <div className="flex justify-center">
-          <Button className="ring-[0.6px]" variant="secondary" size="md">
+          <Button className="ring-[1.6px]" variant="secondary" size="md">
             검색하기
           </Button>
         </div>
@@ -404,27 +404,27 @@ export const Secondary: Story = {
       </div>
       <div className="grid grid-cols-5 items-center gap-4 text-center">
         <div className="flex justify-center">
-          <Button className="ring-[0.5px]" variant="secondary" size="md">
+          <Button className="ring-[1.5px]" variant="secondary" size="md">
             검색하기
           </Button>
         </div>
         <div className="flex justify-center">
-          <Button className="ring-[0.4px]" variant="secondary" size="md">
+          <Button className="ring-[1.4px]" variant="secondary" size="md">
             검색하기
           </Button>
         </div>
         <div className="flex justify-center">
-          <Button className="ring-[0.3px]" variant="secondary" size="md">
+          <Button className="ring-[1.3px]" variant="secondary" size="md">
             검색하기
           </Button>
         </div>
         <div className="flex justify-center">
-          <Button className="ring-[0.2px]" variant="secondary" size="md">
+          <Button className="ring-[1.2px]" variant="secondary" size="md">
             검색하기
           </Button>
         </div>
         <div className="flex justify-center">
-          <Button className="ring-[0.1px]" variant="secondary" size="md">
+          <Button className="ring-[1.1px]" variant="secondary" size="md">
             검색하기
           </Button>
         </div>
@@ -636,7 +636,7 @@ export const Button_Icon: Story = {
       </div>
       <div className="grid grid-cols-10 items-center gap-4 text-center">
         <div className="flex justify-center">
-          <Button variant="outline" size="icon">
+          <Button className="ring-1" variant="outline" size="icon">
             <Close className="size-4" />
           </Button>
         </div>
