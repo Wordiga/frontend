@@ -1,0 +1,81 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { TourismContentCard } from "./tourism-content-card";
+import type { TourismContent } from "../model/types";
+import { Button } from "@/shared/ui/button";
+import Heart_False from "@/shared/assets/icons/toggle/heart_false.svg?react";
+import Heart_True from "@/shared/assets/icons/toggle/heart_true.svg?react";
+
+const mockSpot: TourismContent = {
+  id: "1",
+  imageUrl: "https://picsum.photos/400/300",
+  name: "경복궁",
+  location: "서울 종로구 ",
+  category: "역사 유적",
+  durationMinutes: 120,
+  isWishlisted: false,
+};
+
+function DummyWishlistButton({ isWishlisted }: { isWishlisted?: boolean }) {
+  return (
+    <Button
+      variant="ghost"
+      size="icon-md"
+      className="absolute top-3 right-3 z-10 hover:bg-transparent"
+    >
+      {isWishlisted ? (
+        <Heart_True className="color-keep size-6" />
+      ) : (
+        <Heart_False className="color-keep size-6" />
+      )}
+    </Button>
+  );
+}
+
+const meta: Meta<typeof TourismContentCard> = {
+  title: "ui/TourismContentCard",
+  component: TourismContentCard,
+  parameters: {
+    layout: "centered",
+  },
+};
+
+export default meta;
+
+type Story = StoryObj<typeof TourismContentCard>;
+
+export const Default: Story = {
+  args: {
+    content: mockSpot,
+    wishlistSlot: <DummyWishlistButton isWishlisted={mockSpot.isWishlisted} />,
+  },
+};
+
+export const NoImage: Story = {
+  args: {
+    content: {
+      ...mockSpot,
+      imageUrl: null,
+    },
+    wishlistSlot: <DummyWishlistButton isWishlisted={mockSpot.isWishlisted} />,
+  },
+};
+
+export const LongName: Story = {
+  args: {
+    content: {
+      ...mockSpot,
+      name: "경복궁은 조선 시대의 궁궐로, 서울 종로구에 위치한 역사적인 건축물입니다. 이곳은 조선 왕조의 중심지로서 많은 역사적 사건과 문화적 유산을 간직하고 있습니다.",
+    },
+    wishlistSlot: <DummyWishlistButton isWishlisted={mockSpot.isWishlisted} />,
+  },
+};
+
+export const Wishlisted: Story = {
+  args: {
+    content: {
+      ...mockSpot,
+      isWishlisted: true,
+    },
+    wishlistSlot: <DummyWishlistButton isWishlisted={true} />,
+  },
+};
