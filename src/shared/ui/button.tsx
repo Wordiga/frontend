@@ -11,7 +11,7 @@ const buttonVariants = cva(
         primary:
           "bg-zinc-950 !font-[500] hover:bg-zinc-800 disabled:bg-zinc-100 disabled:text-zinc-300 [&]:text-white",
         secondary:
-          "bg-white !font-[550] text-zinc-800 ring-[0.5px] ring-zinc-200 hover:bg-zinc-100 disabled:bg-white disabled:text-zinc-300",
+          "bg-white bg-clip-border !font-[550] text-zinc-800 ring-[1.5px] ring-zinc-200 hover:bg-zinc-100 disabled:bg-white disabled:text-zinc-300",
         ghost:
           "!font-[400] text-zinc-800 hover:bg-zinc-100 disabled:text-zinc-300",
         outline:
@@ -21,9 +21,9 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        sm: "text-body-xsmall-bold h-[32px] gap-1 rounded-lg px-3 py-3 in-data-[slot=button-group]:rounded-lg [&>svg]:size-4",
-        md: "text-body-small-bold h-[40px] min-w-[81px] gap-1 rounded-lg px-4 py-3 in-data-[slot=button-group]:rounded-lg [&>svg]:size-4.5",
-        lg: "text-body-medium-bold h-[48px] min-w-[120px] gap-1.5 rounded-xl px-8 py-3 [&>svg]:size-5",
+        sm: "text-body-xsmall-bold h-[32px] gap-1 rounded-lg px-3 py-3 in-data-[slot=button-group]:rounded-lg [&_svg]:size-4",
+        md: "text-body-small-bold h-[40px] min-w-[81px] gap-1 rounded-lg px-4 py-3 in-data-[slot=button-group]:rounded-lg [&_svg]:size-4.5",
+        lg: "text-body-medium-bold h-[48px] min-w-[120px] gap-1.5 rounded-xl px-8 py-3 [&_svg]:size-5",
         icon: "h-[40px] w-[40px] rounded-full p-2.5 disabled:[&_svg_*]:fill-zinc-300",
         "icon-sm": "size-6 rounded-lg [&_svg]:size-4",
         "icon-md": "size-8 rounded-lg [&_svg]:size-6",
@@ -41,6 +41,7 @@ function Button({
   className,
   variant = "primary",
   size = "md",
+  children,
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   return (
@@ -48,7 +49,14 @@ function Button({
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      <span
+        className="inline-flex translate-y-px items-center justify-center leading-none [&_svg]:-translate-y-px"
+        style={{ gap: "inherit" }}
+      >
+        {children}
+      </span>
+    </ButtonPrimitive>
   );
 }
 
