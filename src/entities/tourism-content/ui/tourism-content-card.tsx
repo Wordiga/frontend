@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/shared/ui/card";
-import { ImageWithFallback } from "@/shared/lib/image-with-fallback";
+import { ImageWithFallback } from "@/shared/ui/image-with-fallback/image-with-fallback";
 import type { TourismContent } from "@/entities/tourism-content/model/types";
 import TimeIcon from "@/shared/assets/icons/time.svg?react";
 import type { ReactNode } from "react";
@@ -21,13 +21,10 @@ export function TourismContentCard({
         <ImageWithFallback
           src={content.imageUrl}
           alt={content.name}
-          fallbackSrc="/images/fallback-image.png" // 대체 이미지 경로 (추후 추가)
           className="box-border rounded-2xl border-[1.5px] border-black-6"
         />
         {/* 위시리스트 버튼 (필요한 곳에서 직접 조립) */}
-        <div>
-          {wishlistSlot}
-        </div>
+        <div>{wishlistSlot}</div>
       </div>
       <CardContent className="flex flex-col">
         <p className="text-body-small h-5.25 truncate text-zinc-500">
