@@ -16,8 +16,11 @@ export function TourismContentCard({
   wishlistSlot,
 }: Props) {
   return (
-    <Card onClick={() => onCardClick?.(content.id)}>
-      <div className="relative aspect-3/2 w-full">
+    <Card
+      className="flex w-full max-w-[291px] min-w-0 flex-col"
+      onClick={() => onCardClick?.(content.id)}
+    >
+      <div className="relative aspect-3/2 w-full shrink-0">
         <ImageWithFallback
           src={content.imageUrl}
           alt={content.name}
@@ -26,16 +29,16 @@ export function TourismContentCard({
         {/* 위시리스트 버튼 (필요한 곳에서 직접 조립) */}
         <div>{wishlistSlot}</div>
       </div>
-      <CardContent className="flex flex-col">
-        <p className="text-body-small h-5.25 truncate text-zinc-500">
+      <CardContent className="flex min-w-0 flex-col">
+        <p className="text-body-small h-5.25 w-full min-w-0 truncate text-zinc-500">
           {content.location} · {content.category}
         </p>
-        <p className="text-body-large-bold h-6.75 truncate text-zinc-900">
+        <p className="text-body-large-bold h-6.75 w-full min-w-0 truncate text-zinc-900">
           {content.name}
         </p>
-        <div className="flex h-6 items-center gap-1">
-          <TimeIcon className="inline-block h-4 w-4 [&_path]:fill-zinc-500" />
-          <p className="text-body-medium text-zinc-500">
+        <div className="flex h-6 w-full min-w-0 items-center gap-1 truncate">
+          <TimeIcon className="inline-block h-4 w-4 shrink-0 [&_path]:fill-zinc-500" />
+          <p className="text-body-medium w-full min-w-0 truncate text-zinc-500">
             관람 {content.durationMinutes}분 소요
           </p>
         </div>

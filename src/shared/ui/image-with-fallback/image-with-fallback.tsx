@@ -30,7 +30,7 @@ export function ImageWithFallback({
           className,
         )}
       >
-        <FallbackImage className="w-20 h-20 text-zinc-300 **:fill-current" />
+        <FallbackImage className="w-[25%] h-auto text-zinc-300 **:fill-current" />
       </div>
     );
   }

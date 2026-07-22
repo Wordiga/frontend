@@ -37,6 +37,13 @@ const meta: Meta<typeof TourismContentCard> = {
   parameters: {
     layout: "centered",
   },
+  decorators: [
+    (Story) => (
+      <div className="w-72.75">
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 export default meta;
