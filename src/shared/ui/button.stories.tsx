@@ -37,6 +37,9 @@ const meta: Meta<typeof Button> = {
   },
 };
 
+const REDLINES =
+  "relative after:pointer-events-none after:absolute after:top-1/2 after:left-0 after:h-[16px] after:w-full after:-translate-y-1/2 after:bg-red-500/80 before:pointer-events-none before:absolute before:left-1/2 before:top-0 before:w-[1px] before:h-full before:-translate-x-1/2 before:bg-red-500/80";
+
 export default meta;
 type Story = StoryObj<typeof Button>;
 
@@ -131,12 +134,12 @@ export const Primary: Story = {
         </div>
         <div className="flex justify-center">
           <Button variant="primary" size="md">
-            <User data-icon="inline-start" /> 검색하기
+            <User data-icon="inline-start" /> 검색
           </Button>
         </div>
         <div className="flex justify-center">
           <Button variant="primary" size="sm">
-            <Google data-icon="inline-start" className="color-keep" /> 검색하기
+            <Google data-icon="inline-start" className="color-keep" /> 검색
           </Button>
         </div>
       </div>
@@ -287,12 +290,12 @@ export const Secondary: Story = {
         </div>
         <div className="flex justify-center">
           <Button variant="secondary" size="md">
-            <User /> 검색하기
+            <User /> 검색
           </Button>
         </div>
         <div className="flex justify-center">
           <Button variant="secondary" size="sm">
-            <Google className="color-keep" /> 검색하기
+            <Google className="color-keep" /> 검색
           </Button>
         </div>
       </div>
@@ -513,12 +516,12 @@ export const Ghost: Story = {
         </div>
         <div className="flex justify-center">
           <Button variant="ghost" size="md">
-            <User /> 검색하기
+            <User /> 검색
           </Button>
         </div>
         <div className="flex justify-center">
           <Button variant="ghost" size="sm">
-            <Google className="color-keep" /> 검색하기
+            <Google className="color-keep" /> 검색
           </Button>
         </div>
       </div>
@@ -756,6 +759,58 @@ export const Heart_Toggle: Story = {
             className="hover:bg-transparent"
           >
             <Heart_True className="color-keep [&_path:nth-child(2)]:fill-current" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  ),
+};
+
+export const Redlines: Story = {
+  render: () => (
+    <div className="flex flex-col gap-8">
+      <div className="grid grid-cols-4 items-end gap-4 text-center text-sm font-medium text-zinc-500">
+        <div>State / Size</div>
+        <div>Large</div>
+        <div>Medium</div>
+        <div>Small</div>
+      </div>
+      <div className="grid grid-cols-4 items-center gap-4 text-center">
+        <div className="text-sm font-medium text-zinc-500">Default & Hover</div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="lg" className={REDLINES}>
+            검색하기
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="md" className={REDLINES}>
+            검색하기
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="sm" className={REDLINES}>
+            검색하기
+          </Button>
+        </div>
+      </div>
+      <div className="grid grid-cols-4 items-center gap-4 text-center">
+        <div className="text-sm font-medium text-zinc-500">Icon + Text</div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="lg" className={REDLINES}>
+            <Time />
+            검색하기
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="md" className={REDLINES}>
+            <Time />
+            하기
+          </Button>
+        </div>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="sm" className={REDLINES}>
+            <Time />
+            하기
           </Button>
         </div>
       </div>
