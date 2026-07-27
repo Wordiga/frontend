@@ -4,7 +4,8 @@ import { pretendard } from "@/shared/styles/fonts";
 import "@/shared/styles/globals.css";
 import { cn } from "@/shared/lib/utils";
 import { TooltipProvider } from "@/shared/ui/tooltip";
-import { QueryProvider } from "@/shared/providers/query-provider";
+import { QueryProvider } from "@/shared/api/query-provider";
+import { AuthHydrator } from "@/entities/auth/ui/AuthHydrator";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,6 +34,7 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col">
         <QueryProvider>
+          <AuthHydrator />
           <TooltipProvider>{children}</TooltipProvider>
         </QueryProvider>
       </body>
