@@ -1,8 +1,9 @@
-import { env } from '@/shared/config/env';
-import { tokenStorage } from '@/shared/lib/token-storage';
-import { ApiError } from './api-error';
+import { env } from "@/shared/config/env";
+import { tokenStorage } from "@/shared/lib/token-storage";
 
-interface RequestOptions extends Omit<RequestInit, 'body'> {
+import { ApiError } from "./api-error";
+
+interface RequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   /** 인증 헤더 첨부 여부. 기본 true. products처럼 비회원 접근 가능한 API는 false로 호출 */
   auth?: boolean;
@@ -19,19 +20,22 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
  */
 function handleUnauthorized() {
   tokenStorage.remove();
-  if (typeof window !== 'undefined') {
-    window.location.href = '/login';
+  if (typeof window !== "undefined") {
+    window.location.href = "/login";
   }
 }
 
-async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function apiFetch<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
   const { body, auth = true, headers, ...rest } = options;
   const token = auth ? tokenStorage.get() : null;
 
   const response = await fetch(`${env.apiBaseUrl}${path}`, {
     ...rest,
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...headers,
     },
@@ -40,7 +44,7 @@ async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<
 
   if (response.status === 401) {
     handleUnauthorized();
-    throw new ApiError(401, 'Unauthorized');
+    throw new ApiError(401, "Unauthorized");
   }
 
   if (!response.ok) {
@@ -60,10 +64,12 @@ async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<
  * (컴포넌트에서 fetch()를 직접 호출하지 않기 - 토큰 첨부/401 처리를 놓치게 됨)
  */
 export const api = {
-  get: <T>(path: string, options?: RequestOptions) => apiFetch<T>(path, { ...options, method: 'GET' }),
+  get: <T>(path: string, options?: RequestOptions) =>
+    apiFetch<T>(path, { ...options, method: "GET" }),
   post: <T>(path: string, body?: unknown, options?: RequestOptions) =>
-    apiFetch<T>(path, { ...options, method: 'POST', body }),
+    apiFetch<T>(path, { ...options, method: "POST", body }),
   patch: <T>(path: string, body?: unknown, options?: RequestOptions) =>
-    apiFetch<T>(path, { ...options, method: 'PATCH', body }),
-  delete: <T>(path: string, options?: RequestOptions) => apiFetch<T>(path, { ...options, method: 'DELETE' }),
+    apiFetch<T>(path, { ...options, method: "PATCH", body }),
+  delete: <T>(path: string, options?: RequestOptions) =>
+    apiFetch<T>(path, { ...options, method: "DELETE" }),
 };

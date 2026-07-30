@@ -10,19 +10,19 @@
  *  - set()/remove()도 대부분 no-op이 되고, 실제 처리는 백엔드가 Set-Cookie로 수행
  *  - shared/api/instance.ts 에서 Authorization 헤더를 수동으로 붙이는 코드도 제거 가능
  */
-const TOKEN_KEY = 'token';
+const TOKEN_KEY = "token";
 
 export const tokenStorage = {
   get(): string | null {
-    if (typeof window === 'undefined') return null;
+    if (typeof window === "undefined") return null;
     return window.localStorage.getItem(TOKEN_KEY);
   },
   set(token: string): void {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
     window.localStorage.setItem(TOKEN_KEY, token);
   },
   remove(): void {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
     window.localStorage.removeItem(TOKEN_KEY);
   },
 };

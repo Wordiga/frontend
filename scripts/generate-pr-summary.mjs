@@ -1,9 +1,11 @@
-import { GoogleGenAI } from '@google/genai';
-import fs from 'fs';
+import { GoogleGenAI } from "@google/genai";
+import fs from "fs";
 
 const apiKey = process.env.GEMINI_API_KEY;
 if (!apiKey) {
-  console.error("❌ GEMINI_API_KEY가 설정되지 않았습니다. GitHub Secrets를 확인해 주세요.");
+  console.error(
+    "❌ GEMINI_API_KEY가 설정되지 않았습니다. GitHub Secrets를 확인해 주세요.",
+  );
   process.exit(1);
 }
 
@@ -12,8 +14,8 @@ const ai = new GoogleGenAI({ apiKey: apiKey });
 async function generateSummary() {
   try {
     console.log("🔍 diff.txt 파일을 읽는 중...");
-    const diff = fs.readFileSync('diff.txt', 'utf8');
-    
+    const diff = fs.readFileSync("diff.txt", "utf8");
+
     if (!diff.trim()) {
       console.log("ℹ️ 변경 사항이 없어 PR을 요약할 필요가 없습니다.");
       return;
@@ -50,14 +52,13 @@ async function generateSummary() {
     // Interactions API 2026.06
     const interaction = await ai.interactions.create({
       model: "gemini-3.5-flash",
-      input: prompt
+      input: prompt,
     });
-    
-    const text = interaction.output_text;
-    
-    fs.writeFileSync('pr-body.md', text);
-    console.log("✅ PR 요약 마크다운(pr-body.md) 생성 완료!");
 
+    const text = interaction.output_text;
+
+    fs.writeFileSync("pr-body.md", text);
+    console.log("✅ PR 요약 마크다운(pr-body.md) 생성 완료!");
   } catch (error) {
     console.error("❌ 요약 생성 중 에러 발생:", error);
     process.exit(1);

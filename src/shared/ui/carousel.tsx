@@ -5,10 +5,10 @@ import useEmblaCarousel, {
   type UseEmblaCarouselType,
 } from "embla-carousel-react";
 
-import { cn } from "@/shared/lib/utils";
-import { Button } from "@/shared/ui/button";
 import ChevronLeftIcon from "@/shared/assets/icons/chevron_left.svg?react";
 import ChevronRightIcon from "@/shared/assets/icons/chevron_right.svg?react";
+import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/button";
 // import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 type CarouselApi = UseEmblaCarouselType[1];
@@ -188,7 +188,7 @@ function CarouselPrevious({
       variant={variant}
       size={size}
       className={cn(
-        "absolute z-10 touch-manipulation rounded-full disabled:pointer-events-none disabled:opacity-0 shadow-lg",
+        "absolute z-10 touch-manipulation rounded-full shadow-lg disabled:pointer-events-none disabled:opacity-0",
         orientation === "horizontal"
           ? "top-[calc(50%-42px)] left-0 translate-x-7 -translate-y-1/2"
           : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
@@ -218,7 +218,7 @@ function CarouselNext({
       variant={variant}
       size={size}
       className={cn(
-        "absolute z-10 touch-manipulation rounded-full disabled:pointer-events-none disabled:opacity-0 shadow-lg",
+        "absolute z-10 touch-manipulation rounded-full shadow-lg disabled:pointer-events-none disabled:opacity-0",
         orientation === "horizontal"
           ? "top-[calc(50%-42px)] right-0 -translate-x-7 -translate-y-1/2"
           : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
@@ -235,11 +235,11 @@ function CarouselNext({
 }
 
 export {
-  type CarouselApi,
   Carousel,
+  type CarouselApi,
   CarouselContent,
   CarouselItem,
-  CarouselPrevious,
   CarouselNext,
+  CarouselPrevious,
   useCarousel,
 };

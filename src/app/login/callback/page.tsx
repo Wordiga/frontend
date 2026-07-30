@@ -1,8 +1,9 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useAuthStore } from '@/entities/auth/model/auth.store';
+import { useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+
+import { useAuthStore } from "@/entities/auth/model/auth-store";
 
 /**
  * 문서 2단계: {FRONTEND_URL}/login/callback?token={JWT}
@@ -15,15 +16,15 @@ export default function LoginCallbackPage() {
   const login = useAuthStore((state) => state.login);
 
   useEffect(() => {
-    const token = searchParams.get('token');
+    const token = searchParams.get("token");
 
     if (!token) {
-      router.replace('/login?error=missing_token');
+      router.replace("/login?error=missing_token");
       return;
     }
 
     login(token);
-    router.replace('/');
+    router.replace("/");
   }, [searchParams, login, router]);
 
   // 추후 콜백 페이지 디자인 필요

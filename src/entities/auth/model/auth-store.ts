@@ -1,7 +1,10 @@
-import { create } from 'zustand';
-import { tokenStorage } from '@/shared/lib/token-storage';
-import { decodeJwtPayload } from '../lib/jwt';
-import type { AuthUser } from './types';
+import { create } from "zustand";
+
+import { tokenStorage } from "@/shared/lib/token-storage";
+
+import { decodeJwtPayload } from "../lib/jwt";
+
+import type { AuthUser } from "./types";
 
 interface AuthState {
   user: AuthUser | null;

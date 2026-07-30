@@ -1,8 +1,9 @@
-'use client';
+"use client";
 
-import { useRouter } from 'next/navigation';
-import { useQueryClient } from '@tanstack/react-query';
-import { useAuthStore } from '@/entities/auth/model/auth.store';
+import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+
+import { useAuthStore } from "@/entities/auth/model/auth-store";
 
 /**
  * 문서 4단계: 서버 로그아웃 API가 없으므로 클라이언트 토큰 삭제로 처리.
@@ -17,6 +18,6 @@ export function useLogout() {
   return () => {
     logout();
     queryClient.clear();
-    router.replace('/login');
+    router.replace("/login");
   };
 }

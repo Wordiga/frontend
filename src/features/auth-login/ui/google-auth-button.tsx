@@ -1,6 +1,8 @@
-import { SocialAuthButton } from "./SocialAuthButton";
 import GoogleIcon from "@/shared/assets/icons/simbol/google.svg?react";
-import { useOAuth } from "../model/useOAuth";
+
+import { useOAuth } from "../model/use-oauth";
+
+import { SocialAuthButton } from "./social-auth-button";
 
 export const GoogleAuthButton = () => {
   const { loginWith } = useOAuth();

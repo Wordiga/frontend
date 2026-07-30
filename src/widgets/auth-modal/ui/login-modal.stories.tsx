@@ -1,7 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { LoginModal } from "./LoginModal";
-import { Button } from "@/shared/ui/button";
 import { useState } from "react";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+
+import { Button } from "@/shared/ui/button";
+
+import { LoginModal } from "./login-modal";
 
 const meta = {
   title: "ui/LoginModal",

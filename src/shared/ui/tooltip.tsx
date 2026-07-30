@@ -55,14 +55,14 @@ function TooltipContent({
           )}
           {...props}
         >
-          <span className="text-body-small block w-full select-none leading-none">
+          <span className="text-body-small block w-full leading-none select-none">
             {children}
           </span>
-          <TooltipPrimitive.Arrow className="z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=inline-end]:top-1/2! data-[side=inline-end]:-left-1 data-[side=inline-end]:-translate-y-1/2 data-[side=inline-start]:top-1/2! data-[side=inline-start]:-right-1 data-[side=inline-start]:-translate-y-1/2 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5 data-[align=start]:data-[side=top]:left-4! data-[align=start]:data-[side=bottom]:left-4! data-[align=end]:data-[side=top]:right-4! data-[align=end]:data-[side=top]:left-auto! data-[align=end]:data-[side=bottom]:right-4! data-[align=end]:data-[side=bottom]:left-auto!" />
+          <TooltipPrimitive.Arrow className="z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 bg-foreground fill-foreground data-[side=bottom]:top-1 data-[align=end]:data-[side=bottom]:right-4! data-[align=end]:data-[side=bottom]:left-auto! data-[align=start]:data-[side=bottom]:left-4! data-[side=inline-end]:top-1/2! data-[side=inline-end]:-left-1 data-[side=inline-end]:-translate-y-1/2 data-[side=inline-start]:top-1/2! data-[side=inline-start]:-right-1 data-[side=inline-start]:-translate-y-1/2 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5 data-[align=end]:data-[side=top]:right-4! data-[align=end]:data-[side=top]:left-auto! data-[align=start]:data-[side=top]:left-4!" />
         </TooltipPrimitive.Popup>
       </TooltipPrimitive.Positioner>
     </TooltipPrimitive.Portal>
   );
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger };
