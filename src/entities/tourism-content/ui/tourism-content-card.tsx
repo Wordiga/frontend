@@ -1,8 +1,10 @@
+import type { ReactNode } from "react";
+
+import TimeIcon from "@/shared/assets/icons/time.svg?react";
 import { Card, CardContent } from "@/shared/ui/card";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback/image-with-fallback";
+
 import type { TourismContent } from "@/entities/tourism-content/model/types";
-import TimeIcon from "@/shared/assets/icons/time.svg?react";
-import type { ReactNode } from "react";
 
 interface Props {
   content: TourismContent;

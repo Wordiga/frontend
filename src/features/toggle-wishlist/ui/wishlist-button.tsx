@@ -3,6 +3,7 @@
 import Heart_False from "@/shared/assets/icons/toggle/heart_false.svg?react";
 import Heart_True from "@/shared/assets/icons/toggle/heart_true.svg?react";
 import { Button } from "@/shared/ui/button";
+
 import { useToggleWishlist } from "../model/use-toggle-wishlist";
 
 interface WishlistButtonProps {
@@ -31,9 +32,9 @@ export function WishlistButton({
       aria-label={isWishlisted ? "위시리스트에서 제거" : "위시리스트에 추가"}
     >
       {isWishlisted ? (
-        <Heart_True className="size-6 color-keep" />
+        <Heart_True className="color-keep size-6" />
       ) : (
-        <Heart_False className="size-6 color-keep" />
+        <Heart_False className="color-keep size-6" />
       )}
     </Button>
   );

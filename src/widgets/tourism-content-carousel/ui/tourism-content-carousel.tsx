@@ -4,13 +4,15 @@ import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselPrevious,
   CarouselNext,
+  CarouselPrevious,
   useCarousel,
 } from "@/shared/ui/carousel";
-import { TourismContentCard } from "@/entities/tourism-content/ui/tourism-content-card";
-import { WishlistButton } from "@/features/toggle-wishlist/ui/wishlist-button";
+
 import type { TourismContent } from "@/entities/tourism-content/model/types";
+import { TourismContentCard } from "@/entities/tourism-content/ui/tourism-content-card";
+
+import { WishlistButton } from "@/features/toggle-wishlist/ui/wishlist-button";
 
 interface TourismContentCarouselProps {
   contents: TourismContent[];
@@ -19,7 +21,6 @@ interface TourismContentCarouselProps {
 export function TourismContentCarousel({
   contents,
 }: TourismContentCarouselProps) {
-
   // 추후 카드 클릭 시 상세 페이지 이동 로직 추가
   return (
     <Carousel opts={{ align: "start", slidesToScroll: 4 }} className="w-full">

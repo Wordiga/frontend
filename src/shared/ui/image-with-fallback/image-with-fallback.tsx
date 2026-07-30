@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import FallbackImage from "@/shared/assets/icons/fallback_image.svg?react";
 
+import FallbackImage from "@/shared/assets/icons/fallback_image.svg?react";
 import { cn } from "@/shared/lib/utils";
 
 interface ImageWithFallbackProps {
@@ -30,7 +30,7 @@ export function ImageWithFallback({
           className,
         )}
       >
-        <FallbackImage className="w-[25%] h-auto text-zinc-300 **:fill-current" />
+        <FallbackImage className="h-auto w-[25%] text-zinc-300 **:fill-current" />
       </div>
     );
   }

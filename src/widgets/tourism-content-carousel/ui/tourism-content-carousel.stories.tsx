@@ -1,17 +1,19 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+
+import Heart_False from "@/shared/assets/icons/toggle/heart_false.svg?react";
+import Heart_True from "@/shared/assets/icons/toggle/heart_true.svg?react";
+import { Button } from "@/shared/ui/button";
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselPrevious,
   CarouselNext,
+  CarouselPrevious,
   useCarousel,
 } from "@/shared/ui/carousel"; // 캐러셀은 기능확장이 되므로 레이아웃만 동일하게 재현
-import { TourismContentCard } from "@/entities/tourism-content/ui/tourism-content-card";
+
 import type { TourismContent } from "@/entities/tourism-content/model/types";
-import { Button } from "@/shared/ui/button";
-import Heart_False from "@/shared/assets/icons/toggle/heart_false.svg?react";
-import Heart_True from "@/shared/assets/icons/toggle/heart_true.svg?react";
+import { TourismContentCard } from "@/entities/tourism-content/ui/tourism-content-card";
 
 const mockSpots: TourismContent[] = Array.from({ length: 10 }, (_, index) => ({
   id: `${index + 1}`,
@@ -47,7 +49,7 @@ function TourismContentCarouselPreview({
   return (
     <Carousel
       opts={{ align: "start", slidesToScroll: 4 }}
-      className="max-w-324 w-full px-12"
+      className="w-full max-w-324 px-12"
     >
       <CarouselContent>
         {contents.map((content) => (

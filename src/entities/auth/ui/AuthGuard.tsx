@@ -1,8 +1,9 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuthStore } from '../model/auth.store';
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+
+import { useAuthStore } from "../model/auth.store";
 
 /**
  * 회원 전용 페이지를 감싸는 클라이언트 가드.
@@ -20,7 +21,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (isHydrated && !isAuthenticated) {
-      router.replace('/login');
+      router.replace("/login");
     }
   }, [isHydrated, isAuthenticated, router]);
 

@@ -1,9 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { TourismContentCard } from "./tourism-content-card";
-import type { TourismContent } from "../model/types";
-import { Button } from "@/shared/ui/button";
+
 import Heart_False from "@/shared/assets/icons/toggle/heart_false.svg?react";
 import Heart_True from "@/shared/assets/icons/toggle/heart_true.svg?react";
+import { Button } from "@/shared/ui/button";
+
+import type { TourismContent } from "../model/types";
+
+import { TourismContentCard } from "./tourism-content-card";
 
 const mockSpot: TourismContent = {
   id: "1",

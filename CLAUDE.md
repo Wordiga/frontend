@@ -1,1 +1,88 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 @AGENTS.md
+
+## Project overview
+
+- Next.js 16.2 (App Router), React 19, TypeScript, Tailwind CSS v4
+- Architecture: Feature-Sliced Design (FSD)
+- Server state: TanStack Query · Client state: Zustand
+- Backend: separate Spring REST API; endpoint specs arrive as markdown docs from the backend developer
+- Design: designer builds screens/components in Figma and hands them off; UI primitives come from shadcn/ui (`npx shadcn add {component}`)
+
+## Commands
+
+- `pnpm dev` — start dev server (uses Turbopack rules from `next.config.ts`, e.g. SVG → React component via `@svgr/webpack`)
+- `pnpm build` / `pnpm start` — production build / serve
+- `pnpm lint` — ESLint (flat config: `eslint-config-next` core-web-vitals + typescript, plus `eslint-plugin-storybook`)
+- `pnpm storybook` / `pnpm build-storybook` — Storybook 10 (Vite builder) on port 6006
+- `pnpm chromatic` — visual regression via Chromatic (`pnpm dlx chromatic`)
+- `pnpm build:tokens` — regenerate design tokens: `scripts/split-tokens.mjs` then `scripts/sd-tokens-config.mjs --verbose` (Style Dictionary, reads `tokens/sd-*.json`, writes Tailwind v4 `@theme inline` CSS variables into `src/shared/styles/globals.css`)
+- Tests run through Storybook's Vitest addon (`vitest.config.ts` wires `storybookTest` + Playwright/Chromium as a browser project) — there is no separate unit-test script; story files under `src/**/*.stories.tsx` are the tests. To run a single story's tests, target it via Vitest's `--project storybook` / filename filtering rather than a package.json script.
+
+## Version-drift warning
+
+Package versions in this repo (Next.js 16, Zustand 5, TanStack Query 5, shadcn CLI) may be newer than what's in your training data, with breaking API changes. Before writing code against any of them:
+
+- **Next.js**: read the relevant guide under `node_modules/next/dist/docs/` first; heed deprecation notices.
+- **Zustand**: no bundled docs — check the version in `package.json`, then read `node_modules/zustand/index.d.ts` / `react.d.ts` for actual signatures. Follow the style already used in `src/entities/auth/model/auth.store.ts` rather than mixing in older `create()` patterns.
+- **TanStack Query**: check `@tanstack/react-query`'s version, then confirm `useQuery`/`useMutation` signatures in `node_modules/@tanstack/react-query/build/**/*.d.ts` — don't use pre-v5 positional-argument syntax.
+- **shadcn/ui**: this is a code-copy tool, not a versioned dependency. Never hand-write/reimplement a shadcn component — always add/update via `npx shadcn@latest add {component}`, respecting `components.json` (`style: base-nova`, `baseColor: neutral`, aliases under `@/shared/ui`, `@/shared/lib`, etc.). Match the pattern of components already installed in `src/shared/ui/` rather than remembered older `cva` idioms.
+
+## FSD architecture
+
+Dependency direction is one-way: `app → widgets → features → entities → shared`. Lower layers never import from higher layers.
+
+```
+src/
+  shared/     # no domain knowledge: api client, ui primitives, lib, config, styles, assets
+  entities/   # domain models (auth, tourism-content, ...)
+  features/   # single user actions (auth-login, auth-logout, toggle-wishlist, ...)
+  widgets/    # composed screen blocks combining entities/features (auth-modal, tourism-content-carousel, ...)
+  app/        # Next.js App Router — route composition only, no business logic
+```
+
+**No cross-slice imports within the same layer.** `entities/*`, `features/*`, and `widgets/*` slices must not import sibling slices in the same layer (e.g. `entities/auth` importing `entities/tourism-content`, or `features/auth-login` importing `features/auth-logout`). If two slices need to be combined, the composition belongs one layer up (two entities combined → in a feature; two features combined → in a widget). The `shared` layer is the exception — it's organized by segment (`api`, `lib`, `config`), not by slice, so internal cross-references there (e.g. `shared/api/instance.ts` importing `shared/lib/token-storage.ts`) are fine.
+
+### API calls
+
+- All requests go through `api.get/post/patch/delete` in `src/shared/api/instance.ts` — never call `fetch` directly from components or hooks. It attaches the `Authorization: Bearer` header (from `shared/lib/token-storage.ts`) unless called with `{ auth: false }`, and centrally handles 401s (clears the token, redirects to `/login`) — don't add per-call 401 handling.
+- Decide **entities vs. features** for new API code by reuse scope:
+  - `entities/{domain}/` — data reused across multiple screens/features (e.g. fetching a domain object itself). Structure: `model/types.ts` → `api/{domain}.api.ts` (raw calls) → `api/{domain}.queries.ts` (query-key factory + `useQuery`/`useMutation`).
+  - `features/{action}/` — a call scoped to one specific user action combining multiple domains, not reused elsewhere (e.g. "generate AI itinerary", "create quote"). Same internal structure, but lives under `features/{action}/` instead of `entities/`.
+  - If it's ambiguous which one applies, ask before writing code rather than guessing.
+- Auth is OIDC social login (Google/Kakao), redirect-based. The backend issues its own JWT, sent as `Authorization: Bearer` and currently stored via `shared/lib/token-storage.ts` (localStorage today; see security roadmap below for the httpOnly-cookie migration this abstraction exists for).
+- Access control is login-only (JWT valid or not) — there is no role system. Auth-only screens are wrapped in `entities/auth/ui/AuthGuard.tsx`.
+
+### State management split
+
+- **Zustand** — only client state multiple components need synchronously (e.g. auth status via `entities/auth/model/auth.store.ts`). Never mirror server data into Zustand.
+- **TanStack Query** — all server state (anything from the backend), regardless of whether the call lives in `entities` or `features`.
+
+### Backend integration
+
+New backend API docs (markdown, delivered separately by the backend developer) drive new `entities/{domain}` or `features/{action}` folders following the pattern above. Don't invent fields not present in the spec; ask first if the spec is incomplete or the entities-vs-features placement is unclear.
+
+Security hardening roadmap (drives where future backend changes land on the frontend):
+
+| Priority | Item             | Frontend touch point                                                                                                                        |
+| -------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0       | HTTPS            | `shared/config/env.ts` (`apiBaseUrl`) only                                                                                                  |
+| P1       | httpOnly cookies | make `shared/lib/token-storage.ts` a no-op; remove manual `Authorization` header + add `credentials: 'include'` in `shared/api/instance.ts` |
+| P2       | Refresh tokens   | add refresh/retry logic to the 401 handler in `shared/api/instance.ts`                                                                      |
+| P3       | CSP header       | no frontend code change (deploy config)                                                                                                     |
+
+### Design tokens
+
+- Designer delivers a `token.css`; only update the corresponding CSS variables in `src/shared/styles/globals.css` (also regenerable via `pnpm build:tokens` from `tokens/sd-*.json`) — don't touch the components that consume them.
+- Never hardcode colors/spacing/radius in components; always reference the `globals.css` token variables. New shadcn components must be wired to use project tokens, not Tailwind's default palette.
+- Don't freelance layout/component design — implement the Figma spec/handoff as given.
+
+## Priorities when working here
+
+1. Don't guess at unclear API or design specs — ask first.
+2. Respect FSD layer direction and the no-sibling-import rule within a layer.
+3. No hardcoded style values that bypass design tokens.
+4. All API calls go through `shared/api/instance.ts`.

@@ -109,20 +109,20 @@ export default function DesignSystemShowcase() {
     // 1. 색상 (Color)
     if (type === "color") {
       return (
-        <div className="flex flex-col group border border-zinc-200 rounded-xl overflow-hidden hover:shadow-md transition-shadow bg-white">
+        <div className="group flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white transition-shadow hover:shadow-md">
           <div
-            className="w-full h-24 border-b border-zinc-100"
+            className="h-24 w-full border-b border-zinc-100"
             style={{ backgroundColor: String(value) }}
           />
-          <div className="p-4 flex flex-col gap-1">
-            <span className="font-semibold text-sm text-zinc-900 truncate">
+          <div className="flex flex-col gap-1 p-4">
+            <span className="truncate text-sm font-semibold text-zinc-900">
               {name}
             </span>
-            <span className="text-xs text-zinc-500 font-mono uppercase">
+            <span className="font-mono text-xs text-zinc-500 uppercase">
               {String(value)}
             </span>
             {token.description && (
-              <span className="text-[10px] text-zinc-400 mt-1 leading-tight line-clamp-2">
+              <span className="mt-1 line-clamp-2 text-[10px] leading-tight text-zinc-400">
                 {token.description}
               </span>
             )}
@@ -135,9 +135,9 @@ export default function DesignSystemShowcase() {
     if (type === "typography") {
       const className = `text-${path.join("-").toLowerCase()}`;
       return (
-        <div className="flex flex-col md:flex-row md:items-center gap-6 p-6 border-b border-zinc-100 last:border-0 hover:bg-zinc-50/50 transition-colors">
-          <div className="w-48 shrink-0 flex flex-col gap-1">
-            <span className="font-semibold text-sm text-zinc-900">
+        <div className="flex flex-col gap-6 border-b border-zinc-100 p-6 transition-colors last:border-0 hover:bg-zinc-50/50 md:flex-row md:items-center">
+          <div className="flex w-48 shrink-0 flex-col gap-1">
+            <span className="text-sm font-semibold text-zinc-900">
               {path.join(" ")}
             </span>
             <span className="font-mono text-xs text-blue-500">
@@ -145,7 +145,7 @@ export default function DesignSystemShowcase() {
             </span>
           </div>
           <div className="flex-1 overflow-hidden">
-            <p className={`${className} text-zinc-800 truncate`}>
+            <p className={`${className} truncate text-zinc-800`}>
               다람쥐 헌 쳇바퀴에 타고파. Design System 123.
             </p>
           </div>
@@ -157,14 +157,14 @@ export default function DesignSystemShowcase() {
     if (type === "boxShadow") {
       const className = `shadow-${path[path.length - 1].toLowerCase()}`;
       return (
-        <div className="flex flex-col items-center justify-center p-8 bg-zinc-50 rounded-xl border border-zinc-200 hover:bg-zinc-100 transition-colors">
+        <div className="flex flex-col items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 p-8 transition-colors hover:bg-zinc-100">
           <div
-            className={`w-20 h-20 bg-white rounded-2xl mb-6 flex items-center justify-center ${className}`}
+            className={`mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-white ${className}`}
           >
             <span className="text-2xl">☁️</span>
           </div>
-          <span className="font-semibold text-sm text-zinc-900">{name}</span>
-          <span className="text-xs text-blue-500 font-mono mt-1">
+          <span className="text-sm font-semibold text-zinc-900">{name}</span>
+          <span className="mt-1 font-mono text-xs text-blue-500">
             .{className}
           </span>
         </div>
@@ -179,29 +179,29 @@ export default function DesignSystemShowcase() {
         : String(value);
 
       return (
-        <div className="flex flex-col border border-zinc-200 rounded-xl p-4 bg-white hover:border-zinc-300 transition-colors">
-          <div className="h-20 w-full flex items-center justify-center mb-4 bg-zinc-50 rounded-lg overflow-hidden relative p-4">
+        <div className="flex flex-col rounded-xl border border-zinc-200 bg-white p-4 transition-colors hover:border-zinc-300">
+          <div className="relative mb-4 flex h-20 w-full items-center justify-center overflow-hidden rounded-lg bg-zinc-50 p-4">
             {category === "radius" && (
               <div
-                className="w-full h-full bg-indigo-500"
+                className="h-full w-full bg-indigo-500"
                 style={{ borderRadius: String(value) }}
               />
             )}
             {category === "spacing" && (
               <div
-                className="bg-emerald-500 rounded-sm"
+                className="rounded-sm bg-emerald-500"
                 style={{ width: pxValue, height: "16px" }}
               />
             )}
             {category === "border-width" && (
               <div
-                className="w-full h-full rounded-md"
+                className="h-full w-full rounded-md"
                 style={{ border: `${value} solid #f43f5e` }}
               />
             )}
             {!["radius", "spacing", "border-width"].includes(category) && (
               <div
-                className="bg-zinc-800 rounded-sm"
+                className="rounded-sm bg-zinc-800"
                 style={{
                   width: pxValue,
                   height: pxValue,
@@ -211,15 +211,15 @@ export default function DesignSystemShowcase() {
               />
             )}
           </div>
-          <span className="font-semibold text-sm text-zinc-900 truncate">
+          <span className="truncate text-sm font-semibold text-zinc-900">
             {name}
           </span>
-          <div className="flex items-center gap-2 mt-1">
-            <span className="text-xs font-mono text-zinc-500">
+          <div className="mt-1 flex items-center gap-2">
+            <span className="font-mono text-xs text-zinc-500">
               {String(value)}
             </span>
             {isRem && (
-              <span className="text-[10px] bg-zinc-100 text-zinc-400 px-1.5 py-0.5 rounded">
+              <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] text-zinc-400">
                 ={pxValue}
               </span>
             )}
@@ -231,9 +231,9 @@ export default function DesignSystemShowcase() {
     // 5. 투명도 (Opacity)
     if (type === "opacity") {
       return (
-        <div className="flex flex-col border border-zinc-200 rounded-xl p-4 bg-white">
+        <div className="flex flex-col rounded-xl border border-zinc-200 bg-white p-4">
           <div
-            className="h-20 w-full bg-[#pattern] flex items-center justify-center mb-4 rounded-lg overflow-hidden relative"
+            className="relative mb-4 flex h-20 w-full items-center justify-center overflow-hidden rounded-lg bg-[#pattern]"
             style={{
               backgroundImage:
                 "repeating-conic-gradient(#e4e4e7 0% 25%, transparent 0% 50%)",
@@ -245,8 +245,8 @@ export default function DesignSystemShowcase() {
               style={{ opacity: parseFloat(String(value)) / 100 }}
             />
           </div>
-          <span className="font-semibold text-sm text-zinc-900">{name}</span>
-          <span className="text-xs text-zinc-500 font-mono mt-1">
+          <span className="text-sm font-semibold text-zinc-900">{name}</span>
+          <span className="mt-1 font-mono text-xs text-zinc-500">
             {String(value)}
           </span>
         </div>
@@ -257,13 +257,13 @@ export default function DesignSystemShowcase() {
     const displayValue =
       typeof value === "object" ? JSON.stringify(value) : String(value);
     return (
-      <div className="flex flex-col justify-center p-4 border border-zinc-200 rounded-xl bg-white">
-        <span className="text-sm font-semibold text-zinc-900 mb-1">{name}</span>
-        <span className="text-xs text-zinc-600 font-mono break-all">
+      <div className="flex flex-col justify-center rounded-xl border border-zinc-200 bg-white p-4">
+        <span className="mb-1 text-sm font-semibold text-zinc-900">{name}</span>
+        <span className="font-mono text-xs break-all text-zinc-600">
           {displayValue}
         </span>
         {token.description && (
-          <span className="text-[10px] text-zinc-400 mt-2">
+          <span className="mt-2 text-[10px] text-zinc-400">
             {token.description}
           </span>
         )}
@@ -272,19 +272,19 @@ export default function DesignSystemShowcase() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 pb-24 font-sans selection:bg-blue-100">
-      <header className="bg-white border-b border-zinc-200 px-8 py-16 sm:px-16">
-        <div className="max-w-7xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-semibold mb-6">
-            <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+    <div className="min-h-screen bg-zinc-50 pb-24 font-sans text-zinc-900 selection:bg-blue-100">
+      <header className="border-b border-zinc-200 bg-white px-8 py-16 sm:px-16">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-600">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-blue-500" />
             Tokens Synced Automatically
           </div>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-zinc-900 mb-4">
+          <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-zinc-900 sm:text-5xl">
             Design Tokens Showcase
           </h1>
-          <p className="text-lg text-zinc-500 max-w-2xl leading-relaxed">
+          <p className="max-w-2xl text-lg leading-relaxed text-zinc-500">
             Figma Token Studio에서 추출된{" "}
-            <code className="bg-zinc-100 px-1.5 py-0.5 rounded text-sm text-zinc-600">
+            <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-sm text-zinc-600">
               tokens.json
             </code>{" "}
             파일을 기반으로 시스템 내의 모든 디자인 변수를 시각적으로
@@ -293,24 +293,24 @@ export default function DesignSystemShowcase() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-8 sm:px-16 mt-16 space-y-24">
+      <main className="mx-auto mt-16 max-w-7xl space-y-24 px-8 sm:px-16">
         {Object.entries(groupedTokens).map(([category, tokens]) => {
           const isTypographyGroup = tokens.some((t) => t.type === "typography");
           const isBoxShadowGroup = tokens.some((t) => t.type === "boxShadow");
 
           return (
             <section key={category} id={category} className="scroll-mt-12">
-              <div className="flex items-baseline gap-4 mb-8 pb-4 border-b border-zinc-200">
-                <h2 className="text-2xl sm:text-3xl font-bold text-zinc-900 capitalize tracking-tight">
+              <div className="mb-8 flex items-baseline gap-4 border-b border-zinc-200 pb-4">
+                <h2 className="text-2xl font-bold tracking-tight text-zinc-900 capitalize sm:text-3xl">
                   {category}
                 </h2>
-                <span className="text-sm font-medium text-zinc-400 bg-zinc-200/50 px-2.5 py-0.5 rounded-full">
+                <span className="rounded-full bg-zinc-200/50 px-2.5 py-0.5 text-sm font-medium text-zinc-400">
                   {tokens.length} tokens
                 </span>
               </div>
 
               {isTypographyGroup ? (
-                <div className="bg-white border border-zinc-200 rounded-2xl overflow-hidden shadow-sm">
+                <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
                   {tokens.map((token) => (
                     <React.Fragment key={token.name}>
                       {renderTokenVisualizer(token)}
@@ -318,7 +318,7 @@ export default function DesignSystemShowcase() {
                   ))}
                 </div>
               ) : isBoxShadowGroup ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
                   {tokens.map((token) => (
                     <React.Fragment key={token.name}>
                       {renderTokenVisualizer(token)}
@@ -326,7 +326,7 @@ export default function DesignSystemShowcase() {
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-5">
+                <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
                   {tokens.map((token) => (
                     <React.Fragment key={token.name}>
                       {renderTokenVisualizer(token)}

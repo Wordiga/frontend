@@ -1,6 +1,8 @@
-import { SocialAuthButton } from "./SocialAuthButton";
 import KakaoIcon from "@/shared/assets/icons/simbol/kakao.svg?react";
+
 import { useOAuth } from "../model/useOAuth";
+
+import { SocialAuthButton } from "./SocialAuthButton";
 
 export const KakaoAuthButton = () => {
   const { loginWith } = useOAuth();

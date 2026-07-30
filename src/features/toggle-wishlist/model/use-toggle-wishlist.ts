@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+
 import { toggleWishlistRequest } from "../api/wishlist-api";
 
 export function useToggleWishlist(spotId: string) {
