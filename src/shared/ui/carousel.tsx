@@ -147,7 +147,7 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
       <div
         className={cn(
           "flex",
-          orientation === "horizontal" ? "-ml-3" : "-mt-4 flex-col",
+          orientation === "horizontal" ? "-ml-4" : "-mt-4 flex-col",
           className,
         )}
         {...props}
@@ -166,7 +166,7 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="carousel-item"
       className={cn(
         "min-w-0 shrink-0 grow-0 basis-full",
-        orientation === "horizontal" ? "pl-3" : "pt-4",
+        orientation === "horizontal" ? "pl-4" : "pt-4",
         className,
       )}
       {...props}
@@ -188,9 +188,9 @@ function CarouselPrevious({
       variant={variant}
       size={size}
       className={cn(
-        "absolute z-10 touch-manipulation rounded-full shadow-lg disabled:pointer-events-none disabled:opacity-0",
+        "absolute touch-manipulation rounded-full",
         orientation === "horizontal"
-          ? "top-[calc(50%-42px)] left-0 translate-x-7 -translate-y-1/2"
+          ? "inset-y-0 -left-12 my-auto"
           : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
         className,
       )}
@@ -218,9 +218,9 @@ function CarouselNext({
       variant={variant}
       size={size}
       className={cn(
-        "absolute z-10 touch-manipulation rounded-full shadow-lg disabled:pointer-events-none disabled:opacity-0",
+        "absolute touch-manipulation rounded-full",
         orientation === "horizontal"
-          ? "top-[calc(50%-42px)] right-0 -translate-x-7 -translate-y-1/2"
+          ? "inset-y-0 -right-12 my-auto"
           : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
         className,
       )}

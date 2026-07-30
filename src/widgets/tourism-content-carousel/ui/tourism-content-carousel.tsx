@@ -26,7 +26,7 @@ export function TourismContentCarousel({
     <Carousel opts={{ align: "start", slidesToScroll: 4 }} className="w-full">
       <CarouselContent>
         {contents.map((content) => (
-          <CarouselItem key={content.id}>
+          <CarouselItem key={content.id} className="basis-1/4">
             <TourismContentCard
               content={content}
               wishlistSlot={
@@ -39,8 +39,8 @@ export function TourismContentCarousel({
           </CarouselItem>
         ))}
       </CarouselContent>
-      <CarouselPrevious />
-      <CarouselNext />
+      <CarouselPrevious className="top-[calc(50%-42px)] bottom-auto left-0 z-10 m-0 translate-x-7 -translate-y-1/2 shadow-lg disabled:pointer-events-none disabled:opacity-0" />
+      <CarouselNext className="top-[calc(50%-42px)] right-0 bottom-auto z-10 m-0 -translate-x-7 -translate-y-1/2 shadow-lg disabled:pointer-events-none disabled:opacity-0" />
     </Carousel>
   );
 }
