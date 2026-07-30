@@ -6,7 +6,7 @@ import { cn } from "@/shared/lib/utils";
 import { pretendard } from "@/shared/styles/fonts";
 import { TooltipProvider } from "@/shared/ui/tooltip";
 
-import { AuthHydrator } from "@/entities/auth/ui/AuthHydrator";
+import { AuthHydrator } from "@/entities/auth/ui/auth-hydrator";
 
 import "@/shared/styles/globals.css";
 

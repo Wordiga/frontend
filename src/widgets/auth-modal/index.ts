@@ -1,1 +1,1 @@
-export { LoginModal } from "./ui/LoginModal";
+export { LoginModal } from "./ui/login-modal";

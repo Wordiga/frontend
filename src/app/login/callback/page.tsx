@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { useAuthStore } from "@/entities/auth/model/auth.store";
+import { useAuthStore } from "@/entities/auth/model/auth-store";
 
 /**
  * 문서 2단계: {FRONTEND_URL}/login/callback?token={JWT}

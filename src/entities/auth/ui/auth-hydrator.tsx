@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { useAuthStore } from "../model/auth.store";
+import { useAuthStore } from "../model/auth-store";
 
 /**
  * 앱 진입 시(RootLayout) 한 번 렌더링해서 localStorage의 토큰을

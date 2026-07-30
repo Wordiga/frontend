@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-import { useAuthStore } from "../model/auth.store";
+import { useAuthStore } from "../model/auth-store";
 
 /**
  * 회원 전용 페이지를 감싸는 클라이언트 가드.

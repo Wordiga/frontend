@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { Button } from "@/shared/ui/button";
 
-import { LoginModal } from "./LoginModal";
+import { LoginModal } from "./login-modal";
 
 const meta = {
   title: "ui/LoginModal",

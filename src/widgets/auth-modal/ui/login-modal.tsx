@@ -9,8 +9,8 @@ import {
   DialogTrigger,
 } from "@/shared/ui/dialog";
 
-import { GoogleAuthButton } from "@/features/auth-login/ui/GoogleAuthButton";
-import { KakaoAuthButton } from "@/features/auth-login/ui/KakaoAuthButton";
+import { GoogleAuthButton } from "@/features/auth-login/ui/google-auth-button";
+import { KakaoAuthButton } from "@/features/auth-login/ui/kakao-auth-button";
 
 interface LoginModalProps extends Omit<
   ComponentProps<typeof Dialog>,
