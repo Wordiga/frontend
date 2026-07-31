@@ -2,5 +2,6 @@
 module.exports = {
   plugins: ["prettier-plugin-tailwindcss"],
   tailwindFunctions: ["cn", "cva", "clsx", "twMerge"],
-  tailwindStylesheet: "./src/shared/styles/globals.css"
+  tailwindStylesheet: "./src/shared/styles/globals.css",
+  endOfLine: "auto",
 };
