@@ -127,7 +127,7 @@ export const Primary: Story = {
         <div className="text-sm font-medium text-zinc-500">Icon + Text</div>
         <div className="flex justify-center">
           <Button variant="primary" size="lg">
-            <Time data-icon="inline-start" /> 검색하기
+            <Calendar_1 data-icon="inline-start" /> 검색하기
           </Button>
         </div>
         <div className="flex justify-center">
@@ -283,7 +283,10 @@ export const Secondary: Story = {
         </div>
         <div className="flex justify-center">
           <Button variant="secondary" size="lg">
-            <Time /> 검색하기
+            <div className="flex items-center gap-1">
+              <Calendar_1 />
+              검색하기
+            </div>
           </Button>
         </div>
         <div className="flex justify-center">
@@ -509,7 +512,7 @@ export const Ghost: Story = {
         </div>
         <div className="flex justify-center">
           <Button variant="ghost" size="lg">
-            <Time /> 검색하기
+            <Calendar_1 /> 검색하기
           </Button>
         </div>
         <div className="flex justify-center">
@@ -801,14 +804,16 @@ export const Redlines: Story = {
         </div>
         <div className="flex justify-center">
           <Button variant="secondary" size="md" className={REDLINES}>
-            <Time />
-            하기
+            <div className="flex items-center gap-1">
+              <Time />
+              검색
+            </div>
           </Button>
         </div>
         <div className="flex justify-center">
           <Button variant="secondary" size="sm" className={REDLINES}>
             <Time />
-            하기
+            검색
           </Button>
         </div>
       </div>

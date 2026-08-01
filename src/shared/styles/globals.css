@@ -304,6 +304,6 @@
     format("woff2-variations");
 
   /* 💡 텍스트 수직 정렬 시각적 보정 (아래 수치는 예시입니다) */
-  ascent-override: 95%; /* 텍스트 박스 상단 여백 조절 */
+  ascent-override: 90%; /* 텍스트 박스 상단 여백 조절 */
   descent-override: 15%; /* 텍스트 박스 하단 여백 조절 */
 }

@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/shared/lib/utils";
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding leading-none whitespace-nowrap transition-all transition-transform outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not(.color-keep)_*]:fill-current",
+  "group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding !leading-none whitespace-nowrap transition-all transition-transform will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not(.color-keep)_*]:fill-current",
   {
     variants: {
       variant: {
@@ -21,9 +21,9 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        sm: "text-body-xsmall-bold min-h-[32px] min-w-[74px] gap-1 rounded-lg px-1 py-1 in-data-[slot=button-group]:rounded-lg [&_svg]:size-4",
-        md: "text-body-small-bold min-h-[40px] min-w-[81px] gap-1 rounded-lg px-1 py-1 in-data-[slot=button-group]:rounded-lg [&_svg]:size-4.5",
-        lg: "text-body-medium-bold min-h-[48px] min-w-[120px] gap-1.5 rounded-xl px-1 py-1 [&_svg]:size-5",
+        sm: "text-body-xsmall-bold gap-1 rounded-lg px-4 py-2 in-data-[slot=button-group]:rounded-lg [&_svg]:size-4",
+        md: "text-body-small-bold gap-1 rounded-lg px-4 py-3 in-data-[slot=button-group]:rounded-lg [&_svg]:size-4.5",
+        lg: "text-body-medium-bold gap-1.5 rounded-xl px-8 py-4 [&_svg]:size-5",
         icon: "h-[40px] w-[40px] rounded-full p-2.5 disabled:[&_svg_*]:fill-zinc-300",
         "icon-sm": "size-6 rounded-lg [&_svg]:size-4",
         "icon-md": "size-8 rounded-lg [&_svg]:size-6",
