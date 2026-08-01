@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import Heart_False from "@/shared/assets/icons/toggle/heart_false.svg?react";
@@ -18,12 +19,22 @@ const mockSpot: TourismContent = {
   isWishlisted: false,
 };
 
-function DummyWishlistButton({ isWishlisted }: { isWishlisted?: boolean }) {
+function DummyWishlistButton({
+  isWishlisted,
+  onToggle,
+}: {
+  isWishlisted?: boolean;
+  onToggle: () => void;
+}) {
   return (
     <Button
       variant="ghost"
       size="icon-md"
-      className="absolute top-3 right-3 z-10 hover:bg-transparent"
+      className="absolute top-3 right-3 z-10 hover:bg-transparent active:scale-100"
+      onClick={(event) => {
+        event.stopPropagation();
+        onToggle();
+      }}
     >
       {isWishlisted ? (
         <Heart_True className="color-keep size-6" />
@@ -34,9 +45,25 @@ function DummyWishlistButton({ isWishlisted }: { isWishlisted?: boolean }) {
   );
 }
 
-const meta: Meta<typeof TourismContentCard> = {
+function TourismContentCardPreview({ content }: { content: TourismContent }) {
+  const [isWishlisted, setIsWishlisted] = useState(!!content.isWishlisted);
+
+  return (
+    <TourismContentCard
+      content={content}
+      wishlistSlot={
+        <DummyWishlistButton
+          isWishlisted={isWishlisted}
+          onToggle={() => setIsWishlisted((prev) => !prev)}
+        />
+      }
+    />
+  );
+}
+
+const meta: Meta<typeof TourismContentCardPreview> = {
   title: "ui/TourismContentCard",
-  component: TourismContentCard,
+  component: TourismContentCardPreview,
   parameters: {
     layout: "centered",
   },
@@ -51,12 +78,11 @@ const meta: Meta<typeof TourismContentCard> = {
 
 export default meta;
 
-type Story = StoryObj<typeof TourismContentCard>;
+type Story = StoryObj<typeof TourismContentCardPreview>;
 
 export const Default: Story = {
   args: {
     content: mockSpot,
-    wishlistSlot: <DummyWishlistButton isWishlisted={mockSpot.isWishlisted} />,
   },
 };
 
@@ -66,7 +92,6 @@ export const NoImage: Story = {
       ...mockSpot,
       imageUrl: null,
     },
-    wishlistSlot: <DummyWishlistButton isWishlisted={mockSpot.isWishlisted} />,
   },
 };
 
@@ -76,7 +101,6 @@ export const LongName: Story = {
       ...mockSpot,
       name: "경복궁은 조선 시대의 궁궐로, 서울 종로구에 위치한 역사적인 건축물입니다. 이곳은 조선 왕조의 중심지로서 많은 역사적 사건과 문화적 유산을 간직하고 있습니다.",
     },
-    wishlistSlot: <DummyWishlistButton isWishlisted={mockSpot.isWishlisted} />,
   },
 };
 
@@ -86,6 +110,5 @@ export const Wishlisted: Story = {
       ...mockSpot,
       isWishlisted: true,
     },
-    wishlistSlot: <DummyWishlistButton isWishlisted={true} />,
   },
 };

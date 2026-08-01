@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import Heart_False from "@/shared/assets/icons/toggle/heart_false.svg?react";
@@ -25,12 +26,22 @@ const mockSpots: TourismContent[] = Array.from({ length: 10 }, (_, index) => ({
   isWishlisted: Math.random() > 0.65,
 }));
 
-function DummyWishlistButton({ isWishlisted }: { isWishlisted?: boolean }) {
+function DummyWishlistButton({
+  isWishlisted,
+  onToggle,
+}: {
+  isWishlisted?: boolean;
+  onToggle: () => void;
+}) {
   return (
     <Button
       variant="ghost"
       size="icon-md"
-      className="absolute top-3 right-3 z-10 hover:bg-transparent"
+      className="absolute top-3 right-3 z-10 hover:bg-transparent active:scale-100"
+      onClick={(event) => {
+        event.stopPropagation();
+        onToggle();
+      }}
     >
       {isWishlisted ? (
         <Heart_True className="color-keep size-6" />
@@ -46,18 +57,31 @@ function TourismContentCarouselPreview({
 }: {
   contents: TourismContent[];
 }) {
+  const [items, setItems] = useState(contents);
+
+  const toggleWishlist = (id: string) => {
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, isWishlisted: !item.isWishlisted } : item,
+      ),
+    );
+  };
+
   return (
     <Carousel
       opts={{ align: "start", slidesToScroll: 4 }}
       className="w-full max-w-324 px-12"
     >
       <CarouselContent>
-        {contents.map((content) => (
+        {items.map((content) => (
           <CarouselItem key={content.id} className="basis-1/4">
             <TourismContentCard
               content={content}
               wishlistSlot={
-                <DummyWishlistButton isWishlisted={content.isWishlisted} />
+                <DummyWishlistButton
+                  isWishlisted={content.isWishlisted}
+                  onToggle={() => toggleWishlist(content.id)}
+                />
               }
             />
           </CarouselItem>
