@@ -4,9 +4,13 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { QueryProvider } from "@/shared/api/query-provider";
 import { cn } from "@/shared/lib/utils";
 import { pretendard } from "@/shared/styles/fonts";
+import { Button } from "@/shared/ui/button";
 import { TooltipProvider } from "@/shared/ui/tooltip";
 
 import { AuthHydrator } from "@/entities/auth/ui/auth-hydrator";
+
+import { LoginModal } from "@/widgets/auth-modal";
+import { MainHeader } from "@/widgets/main-header";
 
 import "@/shared/styles/globals.css";
 
@@ -38,7 +42,16 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col">
         <QueryProvider>
           <AuthHydrator />
-          <TooltipProvider>{children}</TooltipProvider>
+          <TooltipProvider>
+            <MainHeader
+              loginTrigger={
+                <LoginModal>
+                  <Button variant="outline">로그인/회원가입</Button>
+                </LoginModal>
+              }
+            />
+            {children}
+          </TooltipProvider>
         </QueryProvider>
       </body>
     </html>

@@ -1,4 +1,6 @@
-import { ComponentProps, ReactNode } from "react";
+"use client";
+
+import { ComponentProps, ReactElement } from "react";
 
 import {
   Dialog,
@@ -16,13 +18,16 @@ interface LoginModalProps extends Omit<
   ComponentProps<typeof Dialog>,
   "children"
 > {
-  children: ReactNode;
+  /** 트리거로 렌더링할 단일 엘리먼트. DialogTrigger가 자신의 클릭 핸들러를
+   *  이 엘리먼트에 직접 병합하므로(render prop), <button> 안에 <button>이
+   *  중첩되는 잘못된 마크업을 피할 수 있다. */
+  children: ReactElement;
 }
 
 export const LoginModal = ({ children, ...props }: LoginModalProps) => {
   return (
     <Dialog {...props}>
-      <DialogTrigger>{children}</DialogTrigger>
+      <DialogTrigger render={children} />
 
       <DialogContent className="w-[480px] gap-y-8 rounded-2xl px-6 py-16">
         <DialogHeader className="flex flex-col items-center gap-y-3">
