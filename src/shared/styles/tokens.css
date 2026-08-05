@@ -62,9 +62,9 @@
   --opacity-25: 0.25;
   --opacity-100: 1;
   --font-weights-400: 400;
-  --font-weights-650: 650;
+  --font-weights-550: 550;
   --heading-large-font-family: Pretendard Variable;
-  --heading-large-font-weight: 650;
+  --heading-large-font-weight: 550;
   --heading-large-line-height: 140%;
   --heading-large-font-size: 2rem;
   --heading-large-letter-spacing: 0em;
@@ -73,7 +73,7 @@
   --heading-large-text-case: none;
   --heading-large-text-decoration: none;
   --heading-medium-font-family: Pretendard Variable;
-  --heading-medium-font-weight: 650;
+  --heading-medium-font-weight: 550;
   --heading-medium-line-height: 140%;
   --heading-medium-font-size: 1.5rem;
   --heading-medium-letter-spacing: 0em;
@@ -82,7 +82,7 @@
   --heading-medium-text-case: none;
   --heading-medium-text-decoration: none;
   --heading-small-font-family: Pretendard Variable;
-  --heading-small-font-weight: 650;
+  --heading-small-font-weight: 550;
   --heading-small-line-height: 140%;
   --heading-small-font-size: 1.25rem;
   --heading-small-letter-spacing: 0em;
@@ -127,7 +127,7 @@
   --body-xsmall-text-case: none;
   --body-xsmall-text-decoration: none;
   --body-large-bold-font-family: Pretendard Variable;
-  --body-large-bold-font-weight: 650;
+  --body-large-bold-font-weight: 550;
   --body-large-bold-line-height: 150%;
   --body-large-bold-font-size: 1.125rem;
   --body-large-bold-letter-spacing: 0em;
@@ -136,7 +136,7 @@
   --body-large-bold-text-case: none;
   --body-large-bold-text-decoration: none;
   --body-medium-bold-font-family: Pretendard Variable;
-  --body-medium-bold-font-weight: 650;
+  --body-medium-bold-font-weight: 550;
   --body-medium-bold-line-height: 150%;
   --body-medium-bold-font-size: 1rem;
   --body-medium-bold-letter-spacing: 0em;
@@ -145,7 +145,7 @@
   --body-medium-bold-text-case: none;
   --body-medium-bold-text-decoration: none;
   --body-small-bold-font-family: Pretendard Variable;
-  --body-small-bold-font-weight: 650;
+  --body-small-bold-font-weight: 550;
   --body-small-bold-line-height: 150%;
   --body-small-bold-font-size: 0.875rem;
   --body-small-bold-letter-spacing: 0em;
@@ -154,7 +154,7 @@
   --body-small-bold-text-case: none;
   --body-small-bold-text-decoration: none;
   --body-xsmall-bold-font-family: Pretendard Variable;
-  --body-xsmall-bold-font-weight: 650;
+  --body-xsmall-bold-font-weight: 550;
   --body-xsmall-bold-line-height: 150%;
   --body-xsmall-bold-font-size: 0.75rem;
   --body-xsmall-bold-letter-spacing: 0em;
