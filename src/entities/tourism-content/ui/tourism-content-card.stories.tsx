@@ -5,18 +5,21 @@ import Heart_False from "@/shared/assets/icons/toggle/heart_false.svg?react";
 import Heart_True from "@/shared/assets/icons/toggle/heart_true.svg?react";
 import { Button } from "@/shared/ui/button";
 
-import type { TourismContent } from "../model/types";
+import type { TourismContentSummary } from "../model/types";
 
 import { TourismContentCard } from "./tourism-content-card";
 
-const mockSpot: TourismContent = {
-  id: "1",
-  imageUrl: "https://picsum.photos/400/300",
-  name: "경복궁",
-  location: "서울 종로구 ",
-  category: "역사 유적",
-  durationMinutes: 120,
-  isWishlisted: false,
+const mockContent: TourismContentSummary = {
+  contentId: "126508",
+  contentTypeId: "12",
+  title: "현충사",
+  addr1: "충청남도 아산시 염치읍",
+  firstImage: "https://picsum.photos/400/300",
+  lDongSignguCd: "200",
+  mapx: 126.9891281,
+  mapy: 36.8051452,
+  categoryName: "관광지",
+  recommendationScore: 88.3,
 };
 
 function DummyWishlistButton({
@@ -30,7 +33,7 @@ function DummyWishlistButton({
     <Button
       variant="ghost"
       size="icon-md"
-      className="absolute top-3 right-3 z-10 hover:bg-transparent active:scale-100"
+      className="hover:bg-transparent active:scale-100"
       onClick={(event) => {
         event.stopPropagation();
         onToggle();
@@ -45,12 +48,21 @@ function DummyWishlistButton({
   );
 }
 
-function TourismContentCardPreview({ content }: { content: TourismContent }) {
-  const [isWishlisted, setIsWishlisted] = useState(!!content.isWishlisted);
+function TourismContentCardPreview({
+  content,
+  durationMinutes,
+  initialWishlisted = false,
+}: {
+  content: TourismContentSummary;
+  durationMinutes?: number | null;
+  initialWishlisted?: boolean;
+}) {
+  const [isWishlisted, setIsWishlisted] = useState(initialWishlisted);
 
   return (
     <TourismContentCard
       content={content}
+      durationMinutes={durationMinutes}
       wishlistSlot={
         <DummyWishlistButton
           isWishlisted={isWishlisted}
@@ -82,33 +94,50 @@ type Story = StoryObj<typeof TourismContentCardPreview>;
 
 export const Default: Story = {
   args: {
-    content: mockSpot,
+    content: mockContent,
   },
 };
 
-export const NoImage: Story = {
+/** 목록 API가 소요시간을 제공하게 되면 이 형태로 렌더링됩니다. */
+export const With_Duration: Story = {
+  args: {
+    content: mockContent,
+    durationMinutes: 120,
+  },
+};
+
+export const No_Image: Story = {
   args: {
     content: {
-      ...mockSpot,
-      imageUrl: null,
+      ...mockContent,
+      firstImage: null,
     },
   },
 };
 
-export const LongName: Story = {
+export const Long_Title: Story = {
   args: {
     content: {
-      ...mockSpot,
-      name: "경복궁은 조선 시대의 궁궐로, 서울 종로구에 위치한 역사적인 건축물입니다. 이곳은 조선 왕조의 중심지로서 많은 역사적 사건과 문화적 유산을 간직하고 있습니다.",
+      ...mockContent,
+      title:
+        "경복궁은 조선 시대의 궁궐로, 서울 종로구에 위치한 역사적인 건축물입니다. 이곳은 조선 왕조의 중심지로서 많은 역사적 사건과 문화적 유산을 간직하고 있습니다.",
+    },
+  },
+};
+
+/** categoryName이 없을 때 contentTypeId 라벨로 대체되는지 확인합니다. */
+export const No_Category_Name: Story = {
+  args: {
+    content: {
+      ...mockContent,
+      categoryName: null,
     },
   },
 };
 
 export const Wishlisted: Story = {
   args: {
-    content: {
-      ...mockSpot,
-      isWishlisted: true,
-    },
+    content: mockContent,
+    initialWishlisted: true,
   },
 };

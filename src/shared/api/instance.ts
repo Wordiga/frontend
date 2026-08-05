@@ -1,12 +1,50 @@
 import { env } from "@/shared/config/env";
 import { tokenStorage } from "@/shared/lib/token-storage";
 
-import { ApiError } from "./api-error";
+import { ApiError, type ApiErrorPayload } from "./api-error";
+
+type QueryParamValue = string | number | boolean | null | undefined;
+
+/**
+ * 쿼리 파라미터. 배열은 콤마로 join합니다.
+ * (백엔드가 Spring `@RequestParam List<String>`로 받으므로 `ageGroups=20S,30S` 형태)
+ */
+export type QueryParams = Record<
+  string,
+  QueryParamValue | readonly QueryParamValue[]
+>;
 
 interface RequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
-  /** 인증 헤더 첨부 여부. 기본 true. products처럼 비회원 접근 가능한 API는 false로 호출 */
+  /** 인증 헤더 첨부 여부. 기본 true. 관광 콘텐츠처럼 비회원 접근 가능한 API는 false로 호출 */
   auth?: boolean;
+  /** 쿼리 파라미터. null·undefined·빈 문자열 값은 자동으로 빠집니다. */
+  params?: QueryParams;
+}
+
+function isEmptyValue(value: QueryParamValue) {
+  return value === undefined || value === null || value === "";
+}
+
+function buildQueryString(params?: QueryParams) {
+  if (!params) return "";
+
+  const searchParams = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(params)) {
+    if (Array.isArray(value)) {
+      const joined = value.filter((item) => !isEmptyValue(item)).join(",");
+      if (joined) searchParams.set(key, joined);
+      continue;
+    }
+
+    const singleValue = value as QueryParamValue;
+    if (isEmptyValue(singleValue)) continue;
+    searchParams.set(key, String(singleValue));
+  }
+
+  const queryString = searchParams.toString();
+  return queryString ? `?${queryString}` : "";
 }
 
 /**
@@ -25,22 +63,45 @@ function handleUnauthorized() {
   }
 }
 
+/**
+ * 본문이 없는 응답을 안전하게 처리합니다.
+ *
+ * 204뿐 아니라 200이면서 본문이 비어있는 응답도 존재합니다.
+ * (예: `DELETE /api/v1/wishes`는 명세상 본문 없는 200 OK)
+ * 이 경우 response.json()은 SyntaxError를 던지므로 text로 먼저 읽고 판단합니다.
+ */
+async function parseBody<T>(response: Response): Promise<T> {
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  const text = await response.text();
+  if (!text) {
+    return undefined as T;
+  }
+
+  return JSON.parse(text) as T;
+}
+
 async function apiFetch<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
-  const { body, auth = true, headers, ...rest } = options;
+  const { body, auth = true, params, headers, ...rest } = options;
   const token = auth ? tokenStorage.get() : null;
 
-  const response = await fetch(`${env.apiBaseUrl}${path}`, {
-    ...rest,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...headers,
+  const response = await fetch(
+    `${env.apiBaseUrl}${path}${buildQueryString(params)}`,
+    {
+      ...rest,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...headers,
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  );
 
   if (response.status === 401) {
     handleUnauthorized();
@@ -48,15 +109,13 @@ async function apiFetch<T>(
   }
 
   if (!response.ok) {
-    const payload = await response.json().catch(() => undefined);
+    const payload = await parseBody<ApiErrorPayload>(response).catch(
+      () => undefined,
+    );
     throw new ApiError(response.status, response.statusText, payload);
   }
 
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  return (await response.json()) as T;
+  return parseBody<T>(response);
 }
 
 /**
@@ -68,8 +127,11 @@ export const api = {
     apiFetch<T>(path, { ...options, method: "GET" }),
   post: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     apiFetch<T>(path, { ...options, method: "POST", body }),
+  put: <T>(path: string, body?: unknown, options?: RequestOptions) =>
+    apiFetch<T>(path, { ...options, method: "PUT", body }),
   patch: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     apiFetch<T>(path, { ...options, method: "PATCH", body }),
-  delete: <T>(path: string, options?: RequestOptions) =>
-    apiFetch<T>(path, { ...options, method: "DELETE" }),
+  /** DELETE도 본문을 보낼 수 있습니다. (`DELETE /api/v1/wishes`가 `{ contentId }`를 요구) */
+  delete: <T>(path: string, body?: unknown, options?: RequestOptions) =>
+    apiFetch<T>(path, { ...options, method: "DELETE", body }),
 };
