@@ -76,6 +76,8 @@ Security hardening roadmap (drives where future backend changes land on the fron
 | P2       | Refresh tokens   | add refresh/retry logic to the 401 handler in `shared/api/instance.ts`                                                                      |
 | P3       | CSP header       | no frontend code change (deploy config)                                                                                                     |
 
+**P1 gap not yet in the table above:** `entities/auth/model/auth-store.ts`'s `isAuthenticated`/`hydrate()` currently derive login state by checking whether `token-storage.ts` returns a token. Once P1 makes `token-storage.ts` a no-op, that check will always resolve to `false` and silently break auth state app-wide. When P1 lands, `hydrate()`/`isAuthenticated` must switch to deriving login state from an authenticated call (e.g. `GET /api/v1/me` via `entities/auth/api/auth-api.ts`) instead of local storage presence.
+
 ### Design tokens
 
 - Designer delivers a `token.css`; only update the corresponding CSS variables in `src/shared/styles/globals.css` (also regenerable via `pnpm build:tokens` from `tokens/sd-*.json`) — don't touch the components that consume them.
