@@ -11,7 +11,7 @@ const buttonVariants = cva(
         primary:
           "bg-zinc-950 !font-[500] hover:bg-zinc-800 disabled:bg-zinc-100 disabled:text-zinc-300 [&]:text-white",
         secondary:
-          "bg-white bg-clip-border !font-[550] text-zinc-800 ring-[1.5px] ring-zinc-200 hover:bg-zinc-100 disabled:bg-white disabled:text-zinc-300",
+          "bg-white bg-clip-border !font-[550] text-zinc-800 ring-[1.1px] ring-zinc-200 hover:bg-zinc-100 disabled:bg-white disabled:text-zinc-300",
         ghost:
           "!font-[400] text-zinc-800 hover:bg-zinc-100 disabled:text-zinc-300",
         outline:

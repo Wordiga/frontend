@@ -32,7 +32,7 @@ export const LoginModal = ({ children, ...props }: LoginModalProps) => {
     <Dialog {...props}>
       {children && <DialogTrigger render={children} />}
 
-      <DialogContent className="w-[480px] gap-y-8 rounded-2xl px-6 py-16">
+      <DialogContent className="ring-none! w-[480px] gap-y-8 rounded-2xl px-6 py-16 ring-0!">
         <DialogHeader className="flex flex-col items-center gap-y-3">
           <div className="h-10 w-10 rounded-xl bg-zinc-100" />
 

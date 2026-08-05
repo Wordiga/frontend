@@ -61,7 +61,7 @@ export function HeaderWorkshopSearchBar() {
                 : { type: "spring", bounce: 0.18, visualDuration: 0.32 }
             }
             aria-label="검색 조건 수정하기"
-            className="pointer-events-auto flex items-center gap-1 rounded-full bg-white py-1.5 pr-2 pl-5 ring-1 ring-zinc-200 transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-zinc-800 focus-visible:outline-none"
+            className="pointer-events-auto flex items-center gap-1 rounded-full bg-white py-1.5 pr-5 pl-5 ring-1 ring-zinc-200 transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-zinc-800 focus-visible:outline-none"
           >
             <span className="text-body-small-bold flex items-center gap-1.5 text-zinc-950">
               <CalendarIcon className="size-4" />
