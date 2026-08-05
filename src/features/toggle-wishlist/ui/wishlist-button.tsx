@@ -8,28 +8,36 @@ import { Button } from "@/shared/ui/button";
 import { useToggleWishlist } from "../model/use-toggle-wishlist";
 
 interface WishlistButtonProps {
-  spotId: string;
-  isWishlisted: boolean;
+  contentId: string;
+  /** 초기 위시 여부. 목록 API가 아직 제공하지 않아 기본 false입니다. */
+  initialWishlisted?: boolean;
+  /** 비로그인 상태에서 눌렀을 때 (예: 로그인 모달 열기) */
+  onUnauthenticated?: () => void;
   className?: string;
 }
 
 export function WishlistButton({
-  spotId,
-  isWishlisted,
+  contentId,
+  initialWishlisted = false,
+  onUnauthenticated,
   className,
 }: WishlistButtonProps) {
-  const { mutate, isPending } = useToggleWishlist(spotId);
+  const { isWishlisted, toggle, isPending } = useToggleWishlist(contentId, {
+    initialWishlisted,
+    onUnauthenticated,
+  });
 
   return (
     <Button
       variant="ghost"
       size="icon-md"
-      className={cn("active:scale-100", className)}
+      className={cn("hover:bg-transparent active:scale-100", className)}
       disabled={isPending}
       onClick={(e) => {
         e.stopPropagation(); // 카드 클릭(상세 모달)과 이벤트 분리
-        mutate(!isWishlisted);
+        toggle();
       }}
+      aria-pressed={isWishlisted}
       aria-label={isWishlisted ? "위시리스트에서 제거" : "위시리스트에 추가"}
     >
       {isWishlisted ? (

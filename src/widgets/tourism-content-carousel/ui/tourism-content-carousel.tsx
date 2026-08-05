@@ -6,33 +6,35 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-  useCarousel,
 } from "@/shared/ui/carousel";
 
-import type { TourismContent } from "@/entities/tourism-content/model/types";
+import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
 import { TourismContentCard } from "@/entities/tourism-content/ui/tourism-content-card";
 
 import { WishlistButton } from "@/features/toggle-wishlist/ui/wishlist-button";
 
 interface TourismContentCarouselProps {
-  contents: TourismContent[];
+  contents: TourismContentSummary[];
+  /** 비로그인 상태에서 하트를 눌렀을 때 (예: 로그인 모달 열기) */
+  onUnauthenticatedWish?: () => void;
 }
 
 export function TourismContentCarousel({
   contents,
+  onUnauthenticatedWish,
 }: TourismContentCarouselProps) {
   // 추후 카드 클릭 시 상세 페이지 이동 로직 추가
   return (
     <Carousel opts={{ align: "start", slidesToScroll: 4 }} className="w-full">
       <CarouselContent>
         {contents.map((content) => (
-          <CarouselItem key={content.id} className="basis-1/4">
+          <CarouselItem key={content.contentId} className="basis-1/4">
             <TourismContentCard
               content={content}
               wishlistSlot={
                 <WishlistButton
-                  spotId={content.id}
-                  isWishlisted={content.isWishlisted}
+                  contentId={content.contentId}
+                  onUnauthenticated={onUnauthenticatedWish}
                 />
               }
             />
