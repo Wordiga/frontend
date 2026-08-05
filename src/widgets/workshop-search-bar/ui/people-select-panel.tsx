@@ -148,8 +148,11 @@ export function PeopleSelectPanel() {
       <div className="flex flex-col gap-2">
         <p className="text-body-medium-bold">성비</p>
 
+        {/* value로 undefined를 넘기면 base-ui가 첫 렌더에 "비제어"로 판정하고(useControlled는
+            controlled !== undefined 여부를 ref에 고정한다) 선택 후 제어로 바뀌어 경고가 난다.
+            미선택은 undefined가 아니라 null로 표현해 계속 제어 상태를 유지한다. */}
         <RadioGroup
-          value={genderRatio ?? undefined}
+          value={genderRatio}
           onValueChange={(value) => setGenderRatio(value as GenderRatio)}
           className="flex flex-row gap-4"
         >

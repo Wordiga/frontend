@@ -10,20 +10,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Separator } from "@/shared/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 
-import { STAY_TYPE_OPTIONS } from "../model/options";
+import { getDateLabel, getPeopleLabel } from "../model/labels";
 import { useWorkshopSearchStore } from "../model/workshop-search-store";
 
 import { DateSelectPanel } from "./date-select-panel";
 import { PeopleSelectPanel } from "./people-select-panel";
-
-const STAY_TYPE_LABEL = Object.fromEntries(
-  STAY_TYPE_OPTIONS.map((option) => [option.value, option.label]),
-);
-
-function formatMonthLabel(month: string) {
-  const [year, monthIndex] = month.split("-");
-  return `${year}년 ${Number(monthIndex)}월`;
-}
 
 interface WorkshopSearchBarProps {
   onSearch?: () => void;
@@ -38,16 +29,8 @@ export function WorkshopSearchBar({ onSearch }: WorkshopSearchBarProps) {
   const [dateOpen, setDateOpen] = useState(false);
   const [peopleOpen, setPeopleOpen] = useState(false);
 
-  const dateLabel = month
-    ? [formatMonthLabel(month), stayType ? STAY_TYPE_LABEL[stayType] : null]
-        .filter(Boolean)
-        .join(" · ")
-    : "언제 떠나시나요?";
-
-  const peopleLabel =
-    peopleCount === null
-      ? "몇 명이 떠나시나요?"
-      : `${peopleCount > 50 ? "50+" : peopleCount}명`;
+  const dateLabel = getDateLabel(month, stayType);
+  const peopleLabel = getPeopleLabel(peopleCount);
 
   const dateTooltipOpen = submitted && month === null && !dateOpen;
   const peopleTooltipOpen = submitted && peopleCount === null && !peopleOpen;
