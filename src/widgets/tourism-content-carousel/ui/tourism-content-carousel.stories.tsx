@@ -10,21 +10,26 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-  useCarousel,
 } from "@/shared/ui/carousel"; // 캐러셀은 기능확장이 되므로 레이아웃만 동일하게 재현
 
-import type { TourismContent } from "@/entities/tourism-content/model/types";
+import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
 import { TourismContentCard } from "@/entities/tourism-content/ui/tourism-content-card";
 
-const mockSpots: TourismContent[] = Array.from({ length: 10 }, (_, index) => ({
-  id: `${index + 1}`,
-  imageUrl: `https://picsum.photos/400/300?random=${index + 1}`,
-  name: `관광지 ${index + 1}`,
-  location: `지역 ${index + 1}`,
-  category: `카테고리 ${index + 1}`,
-  durationMinutes: Math.floor(Math.random() * 120) + 30,
-  isWishlisted: Math.random() > 0.65,
-}));
+const mockContents: TourismContentSummary[] = Array.from(
+  { length: 10 },
+  (_, index) => ({
+    contentId: `${index + 1}`,
+    contentTypeId: "12",
+    title: `관광지 ${index + 1}`,
+    addr1: `충청남도 아산시 ${index + 1}로`,
+    firstImage: `https://picsum.photos/400/300?random=${index + 1}`,
+    lDongSignguCd: "200",
+    mapx: 126.9891281,
+    mapy: 36.8051452,
+    categoryName: "관광지",
+    recommendationScore: 90 - index,
+  }),
+);
 
 function DummyWishlistButton({
   isWishlisted,
@@ -37,7 +42,7 @@ function DummyWishlistButton({
     <Button
       variant="ghost"
       size="icon-md"
-      className="absolute top-3 right-3 z-10 hover:bg-transparent active:scale-100"
+      className="hover:bg-transparent active:scale-100"
       onClick={(event) => {
         event.stopPropagation();
         onToggle();
@@ -55,16 +60,12 @@ function DummyWishlistButton({
 function TourismContentCarouselPreview({
   contents,
 }: {
-  contents: TourismContent[];
+  contents: TourismContentSummary[];
 }) {
-  const [items, setItems] = useState(contents);
+  const [wishlisted, setWishlisted] = useState<Record<string, boolean>>({});
 
-  const toggleWishlist = (id: string) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, isWishlisted: !item.isWishlisted } : item,
-      ),
-    );
+  const toggleWishlist = (contentId: string) => {
+    setWishlisted((prev) => ({ ...prev, [contentId]: !prev[contentId] }));
   };
 
   return (
@@ -73,14 +74,14 @@ function TourismContentCarouselPreview({
       className="w-full max-w-324 px-12"
     >
       <CarouselContent>
-        {items.map((content) => (
-          <CarouselItem key={content.id} className="basis-1/4">
+        {contents.map((content) => (
+          <CarouselItem key={content.contentId} className="basis-1/4">
             <TourismContentCard
               content={content}
               wishlistSlot={
                 <DummyWishlistButton
-                  isWishlisted={content.isWishlisted}
-                  onToggle={() => toggleWishlist(content.id)}
+                  isWishlisted={wishlisted[content.contentId]}
+                  onToggle={() => toggleWishlist(content.contentId)}
                 />
               }
             />
@@ -107,15 +108,15 @@ type Story = StoryObj<typeof TourismContentCarouselPreview>;
 
 export const Default: Story = {
   args: {
-    contents: mockSpots,
+    contents: mockContents,
   },
 };
 
 export const No_Image: Story = {
   args: {
-    contents: mockSpots.map((spot) => ({
-      ...spot,
-      imageUrl: null,
+    contents: mockContents.map((content) => ({
+      ...content,
+      firstImage: null,
     })),
   },
 };
