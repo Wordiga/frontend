@@ -20,14 +20,17 @@ interface LoginModalProps extends Omit<
 > {
   /** 트리거로 렌더링할 단일 엘리먼트. DialogTrigger가 자신의 클릭 핸들러를
    *  이 엘리먼트에 직접 병합하므로(render prop), <button> 안에 <button>이
-   *  중첩되는 잘못된 마크업을 피할 수 있다. */
-  children: ReactElement;
+   *  중첩되는 잘못된 마크업을 피할 수 있다.
+   *
+   *  생략하면 트리거 없이 렌더링되므로, open/onOpenChange로 제어하는
+   *  호출부(예: 비로그인 사용자가 하트를 눌렀을 때)에서 쓸 수 있다. */
+  children?: ReactElement;
 }
 
 export const LoginModal = ({ children, ...props }: LoginModalProps) => {
   return (
     <Dialog {...props}>
-      <DialogTrigger render={children} />
+      {children && <DialogTrigger render={children} />}
 
       <DialogContent className="w-[480px] gap-y-8 rounded-2xl px-6 py-16">
         <DialogHeader className="flex flex-col items-center gap-y-3">
