@@ -6,4 +6,11 @@
 export const env = {
   apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080",
   frontendUrl: process.env.NEXT_PUBLIC_FRONTEND_URL ?? "http://localhost:3000",
+  /**
+   * 카카오 지도 JavaScript 키.
+   * Kakao Developers 애플리케이션의 "JavaScript 키"이며,
+   * 플랫폼 > Web에 사용할 도메인(http://localhost:3000 등)을 등록해야 동작합니다.
+   * 값이 비어 있으면 지도 SDK 로드를 시도하지 않습니다.
+   */
+  kakaoMapAppKey: process.env.NEXT_PUBLIC_KAKAO_MAP_APP_KEY ?? "",
 } as const;

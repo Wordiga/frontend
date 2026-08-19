@@ -32,6 +32,8 @@ export interface TourismContentSummary {
   /** 카테고리명. 백엔드 DTO에는 있으나 api-spec.md 응답 표에는 누락되어 있어 optional로 둡니다. */
   categoryName?: string | null;
   recommendationScore: number;
+  /** 현재 로그인 회원의 위시 등록 여부. 비회원은 항상 `false`입니다. */
+  isWished: boolean;
 }
 
 export interface TourismContentListResponse {
