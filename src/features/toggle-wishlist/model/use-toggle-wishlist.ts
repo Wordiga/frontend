@@ -9,11 +9,8 @@ import { wishKeys } from "@/entities/wish/api/wish-queries";
 
 interface UseToggleWishlistOptions {
   /**
-   * 초기 위시 여부.
-   *
-   * ⚠️ 목록 API(`GET /api/v1/tourism/contents`) 응답에 위시 여부 필드가 없어서
-   * 현재는 호출부가 알 수 있는 방법이 없습니다. 백엔드에 `isWishlisted` 추가 또는
-   * "내 위시 전체 조회" API가 생기면 그 값을 넣어주세요. (docs/TODO.md 참고)
+   * 초기 위시 여부. 목록 API(`GET /api/v1/tourism/contents`) 응답의
+   * `items[].isWished`를 호출부에서 넘겨주세요.
    */
   initialWishlisted?: boolean;
   /** 비로그인 상태에서 하트를 눌렀을 때. 요청은 보내지 않습니다. */
@@ -23,7 +20,9 @@ interface UseToggleWishlistOptions {
 /**
  * 콘텐츠 하나의 위시 등록/삭제 토글.
  *
- * 서버가 위시 여부를 내려주지 않으므로 낙관적 상태를 이 훅이 직접 들고 있습니다.
+ * 낙관적 상태를 이 훅이 직접 들고 있습니다. `initialWishlisted`는 마운트 시점
+ * 값만 반영하므로, 같은 컴포넌트가 리마운트 없이 다른 `isWished` 값을 받으면
+ * (예: 목록 리페치) 여기서 별도 동기화가 필요합니다.
  * (서버 캐시를 낙관적으로 덮어쓰던 기존 구현은 목록 응답 형태가
  *  `{ items: [...] }`로 바뀌면서 더 이상 맞지 않습니다)
  */
