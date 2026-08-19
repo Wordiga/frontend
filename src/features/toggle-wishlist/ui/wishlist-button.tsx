@@ -9,7 +9,7 @@ import { useToggleWishlist } from "../model/use-toggle-wishlist";
 
 interface WishlistButtonProps {
   contentId: string;
-  /** 초기 위시 여부. 목록 API가 아직 제공하지 않아 기본 false입니다. */
+  /** 초기 위시 여부. 목록 API 응답의 `isWished`를 그대로 넘겨주세요. */
   initialWishlisted?: boolean;
   /** 비로그인 상태에서 눌렀을 때 (예: 로그인 모달 열기) */
   onUnauthenticated?: () => void;

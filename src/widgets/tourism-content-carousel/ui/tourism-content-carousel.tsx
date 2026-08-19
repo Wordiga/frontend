@@ -34,6 +34,7 @@ export function TourismContentCarousel({
               wishlistSlot={
                 <WishlistButton
                   contentId={content.contentId}
+                  initialWishlisted={content.isWished}
                   onUnauthenticated={onUnauthenticatedWish}
                 />
               }

@@ -28,6 +28,7 @@ const mockContents: TourismContentSummary[] = Array.from(
     mapy: 36.8051452,
     categoryName: "관광지",
     recommendationScore: 90 - index,
+    isWished: false,
   }),
 );
 
