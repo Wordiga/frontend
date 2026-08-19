@@ -3,30 +3,31 @@
  *
  * **지금은 백엔드를 호출하지 않고 `map-test-mock.ts`의 목 데이터를 씁니다.**
  * TourAPI 일일 한도(1000건) 때문인데, 프론트 목록 요청 1건이 업스트림 12건을 불러서
- * 무한스크롤을 몇 번 검증하면 하루치가 소진됩니다.
+ * 여러 명이 목록을 훑기만 해도 하루치가 소진됩니다.
+ * 이 브랜치는 팀 비교 테스트용이라 **백엔드 없이 바로 뜨는 쪽**을 기본으로 둡니다.
  *
  * ── 실제 백엔드로 되돌리는 방법 ────────────────────────────────
- *   1. 아래 두 곳의 `[실제 API]` 주석 블록을 해제
+ *   1. 아래 `[실제 API]` 주석 블록을 전부 해제
  *   2. 같은 이름의 목 위임 함수를 삭제
- *   3. 맨 위 `api` / `getTourismContentList` import 주석 해제
- *   4. `map-test-mock.ts` 삭제 (선택)
+ *   3. 백엔드 기동: `backend/`에서
+ *      `docker compose -f docker-compose.dev.yml up -d --build`
  * ──────────────────────────────────────────────────────────
  */
 // [실제 API]
-import { api } from "@/shared/api/instance";
+// import { api } from "@/shared/api/instance";
 
 // [실제 API]
-import { getTourismContentList as getTourismContentListFromApi } from "@/entities/tourism-content/api/tourism-content-api";
+// import { getTourismContentList as getTourismContentListFromApi } from "@/entities/tourism-content/api/tourism-content-api";
 import type {
   TourismContentListParams,
   TourismContentListResponse,
 } from "@/entities/tourism-content/model/types";
 
 import type { MapTestCategoryId } from "./map-test-category";
-// import {
-//   fetchMockSigunguList,
-//   fetchMockTourismContentList,
-// } from "./map-test-mock";
+import {
+  fetchMockSigunguList,
+  fetchMockTourismContentList,
+} from "./map-test-mock";
 
 /** `GET /api/v1/tourism/contents/sigungu` 응답 항목 (백엔드 `SigunguResponse`). */
 export interface Sigungu {
@@ -47,30 +48,30 @@ export interface MapTestListParams extends TourismContentListParams {
   category?: MapTestCategoryId | null;
 }
 
-// [실제 API] 충청남도 시군구 목록. 인증 불필요.
-
-export function getSigunguList() {
-  return api.get<Sigungu[]>("/api/v1/tourism/contents/sigungu", {
-    auth: false,
-  });
+/** 충청남도 시군구 목록. */
+export function getSigunguList(): Promise<Sigungu[]> {
+  return fetchMockSigunguList();
 }
 
-// export function getSigunguList(): Promise<Sigungu[]> {
-//   return fetchMockSigunguList();
+// [실제 API] 충청남도 시군구 목록. 인증 불필요.
+// export function getSigunguList() {
+//   return api.get<Sigungu[]>("/api/v1/tourism/contents/sigungu", {
+//     auth: false,
+//   });
 // }
+
+/** 관광 콘텐츠 목록. */
+export function getTourismContentList(
+  params: MapTestListParams = {},
+): Promise<TourismContentListResponse> {
+  return fetchMockTourismContentList(params);
+}
 
 // [실제 API] 관광 콘텐츠 목록. entities의 호출을 그대로 재사용했습니다.
 // (category는 백엔드에 없는 파라미터라 그대로는 못 넘깁니다 — 위 주석 참고)
-
-export function getTourismContentList({
-  category,
-  ...params
-}: MapTestListParams = {}) {
-  return getTourismContentListFromApi(params);
-}
-
-// export function getTourismContentList(
-//   params: MapTestListParams = {},
-// ): Promise<TourismContentListResponse> {
-//   return fetchMockTourismContentList(params);
+// export function getTourismContentList({
+//   category,
+//   ...params
+// }: MapTestListParams = {}) {
+//   return getTourismContentListFromApi(params);
 // }
