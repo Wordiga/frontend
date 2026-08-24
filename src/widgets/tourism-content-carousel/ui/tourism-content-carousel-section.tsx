@@ -7,7 +7,7 @@ import type { TourismListType } from "@/entities/tourism-content/model/types";
 
 import { TourismContentCarousel } from "./tourism-content-carousel";
 
-const SKELETON_COUNT = 4;
+const SKELETON_COUNT = 5;
 
 interface TourismContentCarouselSectionProps {
   type: TourismListType;
@@ -15,6 +15,8 @@ interface TourismContentCarouselSectionProps {
   description: string;
   /** 계절 정렬 기준일 (`YYYY-MM-DD`). 없으면 백엔드가 오늘을 사용합니다. */
   visitDate?: string;
+  /** `type="RELATED"`일 때 기준이 되는 콘텐츠 ID. */
+  referenceContentId?: string;
   size?: number;
   onUnauthenticatedWish?: () => void;
 }
@@ -40,12 +42,14 @@ export function TourismContentCarouselSection({
   title,
   description,
   visitDate,
+  referenceContentId,
   size,
   onUnauthenticatedWish,
 }: TourismContentCarouselSectionProps) {
   const { data, isPending, isError, error } = useTourismContentList({
     type,
     visitDate,
+    referenceContentId,
     size,
   });
 

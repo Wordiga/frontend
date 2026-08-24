@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import TimeIcon from "@/shared/assets/icons/time.svg?react";
+import { cn } from "@/shared/lib/utils";
 import { Card, CardContent } from "@/shared/ui/card";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
@@ -33,7 +34,10 @@ export function TourismContentCard({
 
   return (
     <Card
-      className="flex w-full max-w-[291px] min-w-0 flex-col"
+      className={cn(
+        "flex w-full max-w-[291px] min-w-0 flex-col",
+        onCardClick && "cursor-pointer",
+      )}
       onClick={() => onCardClick?.(content.contentId)}
     >
       <div className="relative aspect-3/2 w-full shrink-0">

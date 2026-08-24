@@ -1,6 +1,8 @@
 import { api } from "@/shared/api/instance";
 
 import type {
+  TourismContentDetailParams,
+  TourismContentDetailResponse,
   TourismContentListParams,
   TourismContentListResponse,
 } from "../model/types";
@@ -15,4 +17,20 @@ export function getTourismContentList(params: TourismContentListParams = {}) {
   return api.get<TourismContentListResponse>("/api/v1/tourism/contents", {
     params: { ...params },
   });
+}
+
+/**
+ * 관광 콘텐츠 통합 상세 조회 (api-spec.md 2)
+ *
+ * `GET /api/v1/tourism/contents/{contentId}` — 인증 불필요.
+ * 목록 API와 달리 `isWished`를 내려주지 않습니다.
+ */
+export function getTourismContentDetail(
+  contentId: string,
+  params: TourismContentDetailParams = {},
+) {
+  return api.get<TourismContentDetailResponse>(
+    `/api/v1/tourism/contents/${contentId}`,
+    { params: { ...params }, auth: false },
+  );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { openTourismContentDetail } from "@/shared/lib/tourism-content-url";
 import {
   Carousel,
   CarouselContent,
@@ -23,7 +24,6 @@ export function TourismContentCarousel({
   contents,
   onUnauthenticatedWish,
 }: TourismContentCarouselProps) {
-  // 추후 카드 클릭 시 상세 페이지 이동 로직 추가
   return (
     <Carousel opts={{ align: "start", slidesToScroll: 4 }} className="w-full">
       <CarouselContent>
@@ -31,6 +31,7 @@ export function TourismContentCarousel({
           <CarouselItem key={content.contentId} className="basis-1/4">
             <TourismContentCard
               content={content}
+              onCardClick={openTourismContentDetail}
               wishlistSlot={
                 <WishlistButton
                   contentId={content.contentId}
