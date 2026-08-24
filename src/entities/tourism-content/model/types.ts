@@ -127,6 +127,12 @@ export interface TourismContentDetailResponse {
   satisfaction: Satisfaction | null;
 }
 
+/** 충청남도 시군구 (api-spec.md "충청남도 시군구 목록 조회"). 천안시 동남구·서북구를 구분한 16개 항목. */
+export interface SigunguArea {
+  code: string;
+  name: string;
+}
+
 export interface TourismContentDetailParams {
   /** 집중률·계절 사진 판단 기준일 (`YYYY-MM-DD`). 없으면 백엔드가 오늘을 사용합니다. */
   visitDate?: string;

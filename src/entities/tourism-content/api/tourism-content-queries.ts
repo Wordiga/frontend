@@ -8,6 +8,7 @@ import type {
 } from "../model/types";
 
 import {
+  getSigunguList,
   getTourismContentDetail,
   getTourismContentList,
 } from "./tourism-content-api";
@@ -25,6 +26,7 @@ export const tourismContentKeys = {
   details: () => [...tourismContentKeys.all, "detail"] as const,
   detail: (contentId: string, params: TourismContentDetailParams = {}) =>
     [...tourismContentKeys.details(), contentId, params] as const,
+  sigungu: () => [...tourismContentKeys.all, "sigungu"] as const,
 };
 
 export function useTourismContentList(params: TourismContentListParams = {}) {
@@ -48,5 +50,14 @@ export function useTourismContentDetail(
     queryKey: tourismContentKeys.detail(contentId, params),
     queryFn: () => getTourismContentDetail(contentId, params),
     enabled,
+  });
+}
+
+/** 16개 고정 목록이라 세션 동안은 다시 가져올 필요가 없어 staleTime을 길게 둡니다. */
+export function useSigunguList() {
+  return useQuery({
+    queryKey: tourismContentKeys.sigungu(),
+    queryFn: () => getSigunguList(),
+    staleTime: Infinity,
   });
 }

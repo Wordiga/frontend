@@ -1,6 +1,7 @@
 import { api } from "@/shared/api/instance";
 
 import type {
+  SigunguArea,
   TourismContentDetailParams,
   TourismContentDetailResponse,
   TourismContentListParams,
@@ -33,4 +34,16 @@ export function getTourismContentDetail(
     `/api/v1/tourism/contents/${contentId}`,
     { params: { ...params }, auth: false },
   );
+}
+
+/**
+ * 충청남도 시군구 목록 조회 (api-spec.md "충청남도 시군구 목록 조회")
+ *
+ * `GET /api/v1/tourism/contents/sigungu` — 인증 불필요. `lDongSignguCd` →
+ * 시군구명 표시용 (예: 콘텐츠 상세 화면 제목 아래 지역명).
+ */
+export function getSigunguList() {
+  return api.get<SigunguArea[]>("/api/v1/tourism/contents/sigungu", {
+    auth: false,
+  });
 }
