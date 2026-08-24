@@ -10,7 +10,7 @@
 ## 필요한 화면
 
 - [마이페이지 위시리스트](mypage-wishlist.md) — 위시 콘텐츠 위치 표시
-- [콘텐츠 상세](content-detail-screen.md) — 단일 위치 표시
+- [콘텐츠 상세](tourism-content-detail-followups.md) — 단일 위치 표시. 화면 자체는 구현됨, 지도만 남음
 - AI 일정 — 하루 동선 표시 ([ai-plan-proposal-frontend.md](ai-plan-proposal-frontend.md))
 
 ## 참고할 기존 프로토타입
