@@ -1,6 +1,12 @@
 "use client";
 
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
 import { cn } from "@/shared/lib/utils";
@@ -70,6 +76,39 @@ export function TourismContentDetailSection({
   const headerRef = useRef<HTMLDivElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
 
+  // 전역 헤더(64px)만큼 스크롤을 넘기면 콘텐츠 헤더를 접는다.
+  //
+  // 원래 `useInView`(IntersectionObserver) 기반 센티널로 구현했었는데,
+  // 실제로 스크롤해도 값이 갱신되지 않는 문제가 있었다 — 디버그 배지를 띄워
+  // 직접 확인해보니 `useInView`가 최초 관찰 결과(마운트 시점) 이후로는
+  // 스크롤로 인한 변화를 전혀 반영하지 못했다(IntersectionObserver의 최초
+  // 콜백은 오지만, 이후 지속적인 관찰이 응답하지 않는 상태). 원인을 더
+  // 파고들기보다, 이 화면엔 스크롤 위치만 있으면 충분해서 rAF로 스로틀한
+  // 일반 스크롤 리스너로 바꿨다 — 옵저버 계열 API에 기대지 않아 더 견고하다.
+  const [isHeaderCollapsed, setIsHeaderCollapsed] = useState(false);
+
+  useEffect(() => {
+    let rafId: number | null = null;
+
+    const checkScroll = () => {
+      rafId = null;
+      setIsHeaderCollapsed(window.scrollY > MAIN_HEADER_HEIGHT);
+    };
+
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(checkScroll);
+    };
+
+    checkScroll(); // 새로고침으로 이미 스크롤된 상태로 열렸을 수도 있어 초기값도 확인한다.
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   useLayoutEffect(() => {
     const el = headerRef.current;
     if (!el) return;
@@ -111,19 +150,20 @@ export function TourismContentDetailSection({
           아래, 스크롤되는 본문보다는 위에 둔다. */}
       <div
         ref={headerRef}
-        className="sticky top-16 z-30 flex w-full justify-center border-b border-zinc-100 bg-white"
+        className="sticky top-16 z-30 flex w-full justify-center bg-white"
       >
-        <div className="w-full max-w-324 px-12 py-6">
+        <div className="w-full max-w-324 px-12 py-4">
           <TourismContentDetailHeader
             common={common}
             onUnauthenticatedWish={onUnauthenticatedWish}
+            collapsed={isHeaderCollapsed}
           />
         </div>
       </div>
 
       <div
         className={cn(
-          "flex w-full max-w-324 flex-col gap-6 px-12 pt-6",
+          "flex w-full max-w-324 flex-col gap-6 px-12 pt-2",
           !relatedContentSlot && "pb-24",
         )}
       >
@@ -131,6 +171,13 @@ export function TourismContentDetailSection({
 
         <div className="flex w-full items-start gap-10">
           <div className="min-w-0 flex-1">
+            <TourismContentDetailInfo common={common} details={details} />
+            <TourismContentDetailInfo common={common} details={details} />
+            <TourismContentDetailInfo common={common} details={details} />
+            <TourismContentDetailInfo common={common} details={details} />
+            <TourismContentDetailInfo common={common} details={details} />
+            <TourismContentDetailInfo common={common} details={details} />
+            <TourismContentDetailInfo common={common} details={details} />
             <TourismContentDetailInfo common={common} details={details} />
           </div>
 
