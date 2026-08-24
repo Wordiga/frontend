@@ -1,6 +1,6 @@
 # 백엔드 확인·대기 항목
 
-- **최종 확인**: 2026-08-20
+- **최종 확인**: 2026-08-24
 - 각 항목은 **백엔드 담당자에게 물어보거나, 배포를 기다려야** 진행됩니다
 
 ---
@@ -37,15 +37,9 @@ GitHub 이슈로 기록돼 있습니다 → [problem/personalized-iswished-backe
 
 ## B. 배포를 기다리는 것 — 배포되면 아래 "할 일"만 하면 됩니다
 
-### ☐ B-1. `GET /api/v1/wishes` 신설 (전체 위시 반환)
+### ~~B-1. `GET /api/v1/wishes` 신설 (전체 위시 반환)~~ — 불필요해짐 (2026-08-24)
 
-`WishController`에 아직 없습니다 — POST/DELETE/`GET /folders`/`GET /folders/{name}`만 존재. (2026-08-19 재확인)
-
-**배포되면:**
-
-- `entities/wish/api/wish-api.ts`에 `getWishes()` 추가
-- `entities/wish/api/wish-queries.ts`에 `useWishes()` 추가 (`wishKeys.all` 하위)
-- 마이페이지 위시리스트를 flat 목록으로 구성할지 재확인 → [todo/mypage-wishlist.md](../todo/mypage-wishlist.md)
+마이페이지 위시리스트가 **시 폴더 → 폴더 내부 콘텐츠** 구조로 확정돼, 기존 `GET /api/v1/wishes/folders` + `GET /api/v1/wishes/folders/{folderName}`만으로 구현 가능합니다. 신규 엔드포인트 요청 철회 → [todo/mypage-wishlist.md](../todo/mypage-wishlist.md)
 
 ### ☐ B-2. `TourismContentDto.estimatedDurationMin` 배포 (위 A-2)
 

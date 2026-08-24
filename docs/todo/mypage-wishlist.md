@@ -1,6 +1,6 @@
 # 마이페이지 위시리스트 화면
 
-- **확인**: 2026-08-05 · **최종 확인**: 2026-08-20
+- **확인**: 2026-08-05 · **최종 확인**: 2026-08-24
 - **백엔드**: `GET /api/v1/wishes/folders`, `GET /api/v1/wishes/folders/{folderName}` 구현됨 (`api-spec.md` API 5·6)
 
 ---
@@ -12,11 +12,13 @@
 
 데이터 모델은 확정됐습니다 — 저장은 **지역별 폴더**(시군구명 또는 "기본 위시리스트"), 폴더 응답에 `thumbnailUrl`(가장 최근 저장한 위시 이미지) 포함.
 
-## 기획 시 다시 정해야 할 것
+## 결정 (2026-08-24) — 폴더별 UI
 
-- **폴더별 UI로 갈지, flat 목록으로 갈지** — 저장은 폴더지만 UI는 flat일 가능성이 높습니다
-  (전체 위시를 한 번에 주는 `GET /api/v1/wishes` 신설을 요청해 둔 상태 → [checklist/backend-pending.md](../checklist/backend-pending.md))
-- 지도 표시 여부 — 응답에 `mapx`/`mapy`가 있습니다 → [map-library.md](map-library.md)
+**시(시군구) 폴더로 먼저 분류하고, 폴더 내부에 콘텐츠가 나열되는 구조로 확정.** flat 목록이 아님.
+
+- 기존 `GET /api/v1/wishes/folders` + `GET /api/v1/wishes/folders/{folderName}`로 그대로 구현 가능 — **`GET /api/v1/wishes`(flat 전체 조회) 신설은 더 이상 필요하지 않음** → [checklist/backend-pending.md](../checklist/backend-pending.md) B-1 재확인 필요
+- 지도 표시 여부 — 응답에 `mapx`/`mapy`가 있습니다 → [map-library.md](map-library.md) (카카오맵 사용 결정됨)
+- 목업은 Figma로 전달 예정 — 폴더 목록/폴더 내부 상세 등 구체 레이아웃은 목업 확인 후 정리
 
 ## 주의 — 위시 하트를 이 화면에 붙일 때
 

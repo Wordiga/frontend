@@ -1,6 +1,6 @@
 # 기획·디자인 확인 항목
 
-- **최종 확인**: 2026-08-20
+- **최종 확인**: 2026-08-24
 - 각 항목은 **답이 정해져야** 구현할 수 있습니다. 코드는 임시 동작으로 막아둔 상태입니다
 
 ---
@@ -46,13 +46,6 @@
 - **현재 동작**: 캐러셀 스켈레톤 4장 + 에러 문구를 임시 스타일로 넣었습니다
 - **필요**: 디자인 확정
 - **관련 코드**: [tourism-content-carousel-section.tsx](../../src/widgets/tourism-content-carousel/ui/tourism-content-carousel-section.tsx)
-
-## ☐ B-7. `/login` 라우트 — 전용 페이지 vs 모달 통일
-
-**404가 나고 있는 현재 문제**의 결정 항목입니다 → [problem/login-route-missing.md](../problem/login-route-missing.md)
-
-- A안: `/login` 전용 페이지 신설
-- B안: `/`로 보내고 로그인 모달 자동 오픈 (권장 — 로그인 UI가 이미 모달 하나뿐)
 
 ## ☐ B-8. 일정설계 페이지 URL이 단독으로 열렸을 때
 
