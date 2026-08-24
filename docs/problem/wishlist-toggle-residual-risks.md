@@ -1,0 +1,32 @@
+# 🟡 위시 토글에 남은 리스크 3가지
+
+- **발견**: 2026-08-19 · **최종 확인**: 2026-08-20
+- **배경**: [issue/2026-08-19-wishlist-cache-coherence.md](../issue/2026-08-19-wishlist-cache-coherence.md) — 그 설계에서 **의도적으로 남긴** 것들입니다
+
+---
+
+## 1. 하트 연타 시 동시성 (실제 버그)
+
+같은 콘텐츠를 빠르게 연속 클릭하면 요청 순서와 응답 순서가 어긋나 최종 상태가 뒤집힐 수 있습니다.
+현재 코드에는 in-flight 요청을 취소하거나 마지막 요청만 채택하는 처리가 없습니다.
+
+- 2026-08-05 이전부터 있던 문제이고, 캐시 재설계 범위에 포함하지 않았습니다.
+- 고치려면 mutation을 콘텐츠별로 직렬화하거나(예: `mutationKey` + `scope`), 클릭을 디바운스해야 합니다.
+
+## 2. `PERSONALIZED` 추천 순위가 즉시 갱신되지 않음 (의도한 트레이드오프)
+
+`onSettled`에서 `tourismContentKeys`를 일부러 invalidate하지 않습니다.
+위시 등록/삭제 시 백엔드가 개인화 추천 캐시를 지우므로(`WishService.evictUserPreferenceCache`),
+여기서 목록을 다시 불러오면 **카드가 클릭 직후 눈앞에서 재정렬**됩니다.
+
+- 지금 선택: 카드 안정성 > 추천 순위 즉시성
+- 결과: 바뀐 추천 순위는 다음 자연스러운 refetch(페이지 재방문 등) 전까지 반영되지 않습니다
+- 개인화 추천 화면이 생기면 이 판단을 다시 검토하세요
+
+## 3. `features` → `entities` 역방향 결합
+
+`useToggleWishlist`(features)가 `entities/tourism-content`의 쿼리키·응답 타입을 알아야 합니다.
+
+- `WishlistButton`을 `tourismContentKeys` 기반이 아닌 화면(예: 위시 폴더 상세, 콘텐츠 상세)에 재사용하면 **이 캐시 패치는 아무 효과가 없습니다.**
+- 그 화면을 만들 때 해당 화면의 쿼리키까지 갱신 대상에 넣거나, 위시 상태를 별도 캐시로 정규화하는 쪽으로 다시 설계해야 합니다.
+- 해당 화면: [todo/mypage-wishlist.md](../todo/mypage-wishlist.md), [todo/content-detail-screen.md](../todo/content-detail-screen.md)

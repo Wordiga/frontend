@@ -12,7 +12,7 @@ export default function Home() {
 
   const handleSearch = () => {
     // TODO: 일정설계 페이지가 만들어지면 검색 조건(workshop-search-store)을 넘겨 이동합니다.
-    // 해당 화면이 아직 기획되지 않아 라우팅을 붙이지 않았습니다. (docs/TODO.md 참고)
+    // 해당 화면이 아직 기획되지 않아 라우팅을 붙이지 않았습니다. (docs/todo/schedule-design-page.md 참고)
   };
 
   return (
