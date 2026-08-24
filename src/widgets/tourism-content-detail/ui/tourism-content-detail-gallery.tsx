@@ -43,7 +43,7 @@ function GalleryCell({
         className="h-full w-full"
       />
       {typeof overlayCount === "number" && overlayCount > 0 && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+        <div className="absolute inset-0 flex items-center justify-center bg-black/50">
           <p className="text-body-large-bold text-white">+{overlayCount}</p>
         </div>
       )}
