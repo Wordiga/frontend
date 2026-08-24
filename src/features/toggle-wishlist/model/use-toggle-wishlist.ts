@@ -1,49 +1,51 @@
 "use client";
 
-import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { useAuthStore } from "@/entities/auth/model/auth-store";
+import { tourismContentKeys } from "@/entities/tourism-content/api/tourism-content-queries";
+import type { TourismContentListResponse } from "@/entities/tourism-content/model/types";
 import { addWish, removeWish } from "@/entities/wish/api/wish-api";
 import { wishKeys } from "@/entities/wish/api/wish-queries";
 
 interface UseToggleWishlistOptions {
-  /**
-   * 초기 위시 여부. 목록 API(`GET /api/v1/tourism/contents`) 응답의
-   * `items[].isWished`를 호출부에서 넘겨주세요.
-   */
-  initialWishlisted?: boolean;
   /** 비로그인 상태에서 하트를 눌렀을 때. 요청은 보내지 않습니다. */
   onUnauthenticated?: () => void;
 }
 
+type ListSnapshot = [
+  readonly unknown[],
+  TourismContentListResponse | undefined,
+];
+
 /**
  * 콘텐츠 하나의 위시 등록/삭제 토글.
  *
- * 낙관적 상태를 이 훅이 직접 들고 있습니다. `initialWishlisted`는 마운트 시점
- * 값만 반영하므로, 같은 컴포넌트가 리마운트 없이 다른 `isWished` 값을 받으면
- * (예: 목록 리페치) 여기서 별도 동기화가 필요합니다.
- * (서버 캐시를 낙관적으로 덮어쓰던 기존 구현은 목록 응답 형태가
- *  `{ items: [...] }`로 바뀌면서 더 이상 맞지 않습니다)
+ * 낙관적 상태를 컴포넌트 로컬 state가 아니라 `tourismContentKeys` 목록 캐시에
+ * 직접 반영합니다. 이 캐시를 구독하는 `useTourismContentList` 호출부(예:
+ * `TourismContentCarouselSection`)가 전부 자동으로 리렌더링되므로, 같은
+ * contentId가 화면 여러 곳에 동시에 떠 있어도 한 번에 동기화됩니다. 호출부는
+ * `isWished`를 이 훅이 아니라 목록 데이터(`content.isWished`)에서 그대로
+ * 받아 렌더링해야 합니다.
+ *
+ * `onSettled`에서 `tourismContentKeys`는 일부러 invalidate하지 않습니다 — 위시
+ * 등록/삭제는 서버의 개인화 추천 캐시도 지우므로(`evictUserPreferenceCache`),
+ * 여기서 목록을 다시 불러오면 PERSONALIZED 목록이 클릭 직후 재정렬될 수
+ * 있습니다. 낙관적으로 써둔 `isWished` 값을 최종값으로 신뢰합니다.
+ * (docs/issue/2026-08-19-wishlist-cache-coherence.md 참고)
  */
 export function useToggleWishlist(
   contentId: string,
-  {
-    initialWishlisted = false,
-    onUnauthenticated,
-  }: UseToggleWishlistOptions = {},
+  { onUnauthenticated }: UseToggleWishlistOptions = {},
 ) {
   const queryClient = useQueryClient();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  // 이름 그대로 "초기값"입니다. 이후 변경은 따라가지 않으므로, 나중에 서버가
-  // 위시 여부를 내려주게 되면 호출부에서 key로 리마운트하거나 여기서 동기화를 추가하세요.
-  const [isWishlisted, setIsWishlisted] = useState(initialWishlisted);
 
   const { mutate, isPending } = useMutation<
     void,
     Error,
     boolean,
-    { previous: boolean }
+    { snapshots: ListSnapshot[] }
   >({
     mutationFn: async (next) => {
       if (next) {
@@ -52,28 +54,47 @@ export function useToggleWishlist(
       }
       await removeWish({ contentId });
     },
-    onMutate: (next) => {
-      const previous = isWishlisted;
-      setIsWishlisted(next);
-      return { previous };
+    onMutate: async (next) => {
+      await queryClient.cancelQueries({
+        queryKey: tourismContentKeys.lists(),
+      });
+
+      const snapshots = queryClient.getQueriesData<TourismContentListResponse>({
+        queryKey: tourismContentKeys.lists(),
+      });
+
+      queryClient.setQueriesData<TourismContentListResponse>(
+        { queryKey: tourismContentKeys.lists() },
+        (old) =>
+          old && {
+            ...old,
+            items: old.items.map((item) =>
+              item.contentId === contentId ? { ...item, isWished: next } : item,
+            ),
+          },
+      );
+
+      return { snapshots };
     },
     onError: (_error, _next, context) => {
-      if (context) setIsWishlisted(context.previous);
+      context?.snapshots.forEach(([key, data]) => {
+        queryClient.setQueryData(key, data);
+      });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: wishKeys.all });
     },
   });
 
-  const toggle = () => {
+  const toggle = (current: boolean) => {
     // 비로그인 상태에서 요청을 보내면 공통 401 처리가 페이지를 통째로 이동시킵니다.
     // 사용자가 메인 화면에서 이유 없이 튕기지 않도록 여기서 먼저 막습니다.
     if (!isAuthenticated) {
       onUnauthenticated?.();
       return;
     }
-    mutate(!isWishlisted);
+    mutate(!current);
   };
 
-  return { isWishlisted, toggle, isPending };
+  return { toggle, isPending };
 }
