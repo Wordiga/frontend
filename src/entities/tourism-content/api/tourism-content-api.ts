@@ -1,6 +1,9 @@
 import { api } from "@/shared/api/instance";
 
 import type {
+  SigunguArea,
+  TourismContentDetailParams,
+  TourismContentDetailResponse,
   TourismContentListParams,
   TourismContentListResponse,
 } from "../model/types";
@@ -14,5 +17,33 @@ import type {
 export function getTourismContentList(params: TourismContentListParams = {}) {
   return api.get<TourismContentListResponse>("/api/v1/tourism/contents", {
     params: { ...params },
+  });
+}
+
+/**
+ * 관광 콘텐츠 통합 상세 조회 (api-spec.md 2)
+ *
+ * `GET /api/v1/tourism/contents/{contentId}` — 인증 불필요.
+ * 목록 API와 달리 `isWished`를 내려주지 않습니다.
+ */
+export function getTourismContentDetail(
+  contentId: string,
+  params: TourismContentDetailParams = {},
+) {
+  return api.get<TourismContentDetailResponse>(
+    `/api/v1/tourism/contents/${contentId}`,
+    { params: { ...params }, auth: false },
+  );
+}
+
+/**
+ * 충청남도 시군구 목록 조회 (api-spec.md "충청남도 시군구 목록 조회")
+ *
+ * `GET /api/v1/tourism/contents/sigungu` — 인증 불필요. `lDongSignguCd` →
+ * 시군구명 표시용 (예: 콘텐츠 상세 화면 제목 아래 지역명).
+ */
+export function getSigunguList() {
+  return api.get<SigunguArea[]>("/api/v1/tourism/contents/sigungu", {
+    auth: false,
   });
 }

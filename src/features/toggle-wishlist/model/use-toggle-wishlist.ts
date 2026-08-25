@@ -96,5 +96,5 @@ export function useToggleWishlist(
     mutate(!current);
   };
 
-  return { toggle, isPending };
+  return { toggle, isPending, isAuthenticated };
 }

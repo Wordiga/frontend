@@ -11,7 +11,10 @@ import { AuthHydrator } from "@/entities/auth/ui/auth-hydrator";
 
 import { LoginModal } from "@/widgets/auth-modal";
 import { MainHeader } from "@/widgets/main-header";
-import { HeaderWorkshopSearchBar } from "@/widgets/workshop-search-bar";
+import {
+  HeaderWorkshopSearchBar,
+  WorkshopSearchHydrator,
+} from "@/widgets/workshop-search-bar";
 
 import "@/shared/styles/globals.css";
 
@@ -43,6 +46,7 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col">
         <QueryProvider>
           <AuthHydrator />
+          <WorkshopSearchHydrator />
           <TooltipProvider>
             <MainHeader
               loginTrigger={

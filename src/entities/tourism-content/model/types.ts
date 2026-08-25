@@ -5,8 +5,12 @@
  * (api-spec.md "1. 관광 콘텐츠 목록 조회" 기준. 임의로 이름을 바꾸지 않습니다)
  */
 
-/** 메인 화면 구역. `POPULAR`(인기) / `SEASONAL`(시기별). */
-export type TourismListType = "POPULAR" | "SEASONAL";
+/**
+ * 메인 화면 구역. `POPULAR`(인기) / `SEASONAL`(시기별) / `RELATED`(연관 콘텐츠, 콘텐츠 상세 화면).
+ * `PERSONALIZED`는 아직 쓰는 화면이 없어 추가하지 않습니다
+ * (docs/problem/personalized-iswished-backend-bug.md 수정 전까지 보류).
+ */
+export type TourismListType = "POPULAR" | "SEASONAL" | "RELATED";
 
 /** 관광타입 ID → 한글 라벨. (tourism-content-api.md의 contentTypeId 표) */
 export const CONTENT_TYPE_LABEL: Record<string, string> = {
@@ -50,7 +54,91 @@ export interface TourismContentListParams {
   keyword?: string;
   contentTypeId?: string;
   lDongSignguCd?: string;
+  /** `type=RELATED`일 때 기준이 되는 콘텐츠 ID. */
+  referenceContentId?: string;
   page?: number;
   /** 1~50. 기본 20. */
   size?: number;
+}
+
+/**
+ * 콘텐츠 상세 조회 응답 (api-spec.md "2. 관광 콘텐츠 통합 상세 조회").
+ *
+ * 이 화면(Figma node-id=1578-9964, 1582-10239/10265)에서 실제로 쓰는 필드만
+ * 선언합니다. 응답에는 `intro`(관광타입별 소개정보), `monthlyWeather`,
+ * `seasonalImages`, `capacitySatisfied`도 더 있지만 이번 화면에서는 렌더링하지
+ * 않아 타입에도 선언하지 않았습니다 — 그 값이 필요한 화면을 만들 때 함께
+ * 추가하세요 (docs/issue/2026-08-19-wishlist-cache-coherence.md의 "타입에
+ * 필드를 선언하지 않아 읽지 않았다" 실수를 반복하지 않기 위한 의도적 표시입니다).
+ *
+ * 목록 API와 달리 `isWished`를 내려주지 않습니다 (api-spec.md grep 확인) —
+ * 상세 화면의 하트는 항상 `false`로 시작합니다 → checklist/backend-pending.md A-5.
+ */
+export interface CommonDetail {
+  contentId: string;
+  contentTypeId: string;
+  title: string;
+  tel: string | null;
+  homepage: string | null;
+  firstImage: string | null;
+  addr1: string | null;
+  addr2: string | null;
+  mapx: number | null;
+  mapy: number | null;
+  overview: string | null;
+  lDongSignguCd: string | null;
+}
+
+/** 관광타입 공통 반복정보 (숙박 객실·여행코스 항목은 이번 화면에서 다루지 않습니다). */
+export interface DetailInfo {
+  serialNumber: number | null;
+  infoName: string | null;
+  infoText: string | null;
+  fieldType: string | null;
+}
+
+export interface DetailImage {
+  imageUrl: string;
+  alt?: string | null;
+}
+
+export interface SatisfactionScoreComponent {
+  score: number;
+  weight: number;
+  /** 원천 데이터가 없어 중립값(50)을 대신 채운 경우 true. */
+  imputed: boolean;
+  reason: string | null;
+  source: string | null;
+}
+
+export interface Satisfaction {
+  totalScore: number;
+  popularityScore: SatisfactionScoreComponent;
+  ageFitScore: SatisfactionScoreComponent;
+  stayFitScore: SatisfactionScoreComponent;
+  comfortScore: SatisfactionScoreComponent;
+}
+
+export interface TourismContentDetailResponse {
+  common: CommonDetail;
+  details: DetailInfo[];
+  images: DetailImage[];
+  /** `visitDate`·`participantCount`를 함께 보내야 의미 있는 값이 채워집니다. */
+  satisfaction: Satisfaction | null;
+}
+
+/** 충청남도 시군구 (api-spec.md "충청남도 시군구 목록 조회"). 천안시 동남구·서북구를 구분한 16개 항목. */
+export interface SigunguArea {
+  code: string;
+  name: string;
+}
+
+export interface TourismContentDetailParams {
+  /** 집중률·계절 사진 판단 기준일 (`YYYY-MM-DD`). 없으면 백엔드가 오늘을 사용합니다. */
+  visitDate?: string;
+  /** 만족도 산출에 참고할 인원. */
+  participantCount?: number;
+  /** `10S`~`70S`. 아직 프론트 연령대(`20s`, `50s-plus` 등) → 백엔드 코드 매핑이
+   *  정해지지 않아(checklist/planning-design-pending.md B-1) 보내지 않습니다. */
+  ageGroups?: string[];
 }

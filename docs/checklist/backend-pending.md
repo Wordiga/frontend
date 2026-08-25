@@ -33,13 +33,22 @@
 GitHub 이슈로 기록돼 있습니다 → [problem/personalized-iswished-backend-bug.md](../problem/personalized-iswished-backend-bug.md)
 개인화 추천 화면 착수 **전에** 처리돼야 합니다.
 
+### ☐ A-5. 콘텐츠 상세 조회(`GET /api/v1/tourism/contents/{contentId}`) 응답에 `isWished`를 줄 계획이 있는가?
+
+목록 API(API 1)에는 `isWished`가 있는데 상세 API(API 2)에는 없습니다 (`api-spec.md` 응답 표 전체 확인, 실 서버 응답도 동일).
+
+- **현재 프론트 동작**: 콘텐츠 상세 화면의 하트는 항상 빈 상태로 시작합니다. 로그인 후 실제로는 위시에 담아둔 콘텐츠여도 최초 진입 시 빈 하트로 보이고, 눌러야 다시 반영됩니다
+- **관련 코드**: [tourism-content-detail-header.tsx](../../src/widgets/tourism-content-detail/ui/tourism-content-detail-header.tsx)
+
 ---
 
 ## B. 배포를 기다리는 것 — 배포되면 아래 "할 일"만 하면 됩니다
 
 ### ~~B-1. `GET /api/v1/wishes` 신설 (전체 위시 반환)~~ — 불필요해짐 (2026-08-24)
 
-마이페이지 위시리스트가 **시 폴더 → 폴더 내부 콘텐츠** 구조로 확정돼, 기존 `GET /api/v1/wishes/folders` + `GET /api/v1/wishes/folders/{folderName}`만으로 구현 가능합니다. 신규 엔드포인트 요청 철회 → [todo/mypage-wishlist.md](../todo/mypage-wishlist.md)
+마이페이지 위시리스트가 **시 폴더 → 폴더 내부 콘텐츠** 구조로 확정돼, 기존 `GET /api/v1/wishes` + `GET /api/v1/wishes/{folderName}`만으로 구현 가능합니다. 신규 엔드포인트 요청 철회 → [todo/mypage-wishlist.md](../todo/mypage-wishlist.md)
+
+(경로 정정 2026-08-24: `WishController` 실제 매핑은 `/api/v1/wishes`·`/api/v1/wishes/{folderName}`이지 `/folders` 세그먼트가 없습니다 → [problem/wish-folder-api-path-mismatch.md](../problem/wish-folder-api-path-mismatch.md))
 
 ### ☐ B-2. `TourismContentDto.estimatedDurationMin` 배포 (위 A-2)
 

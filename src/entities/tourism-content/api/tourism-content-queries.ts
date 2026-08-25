@@ -2,9 +2,16 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import type { TourismContentListParams } from "../model/types";
+import type {
+  TourismContentDetailParams,
+  TourismContentListParams,
+} from "../model/types";
 
-import { getTourismContentList } from "./tourism-content-api";
+import {
+  getSigunguList,
+  getTourismContentDetail,
+  getTourismContentList,
+} from "./tourism-content-api";
 
 /**
  * 쿼리 키 팩토리.
@@ -16,11 +23,41 @@ export const tourismContentKeys = {
   lists: () => [...tourismContentKeys.all, "list"] as const,
   list: (params: TourismContentListParams) =>
     [...tourismContentKeys.lists(), params] as const,
+  details: () => [...tourismContentKeys.all, "detail"] as const,
+  detail: (contentId: string, params: TourismContentDetailParams = {}) =>
+    [...tourismContentKeys.details(), contentId, params] as const,
+  sigungu: () => [...tourismContentKeys.all, "sigungu"] as const,
 };
 
 export function useTourismContentList(params: TourismContentListParams = {}) {
   return useQuery({
     queryKey: tourismContentKeys.list(params),
     queryFn: () => getTourismContentList(params),
+  });
+}
+
+interface UseTourismContentDetailOptions {
+  /** 예: 날짜·인원이 아직 입력되지 않아 만족도 재조회가 필요 없을 때 false로 둡니다. */
+  enabled?: boolean;
+}
+
+export function useTourismContentDetail(
+  contentId: string,
+  params: TourismContentDetailParams = {},
+  { enabled = true }: UseTourismContentDetailOptions = {},
+) {
+  return useQuery({
+    queryKey: tourismContentKeys.detail(contentId, params),
+    queryFn: () => getTourismContentDetail(contentId, params),
+    enabled,
+  });
+}
+
+/** 16개 고정 목록이라 세션 동안은 다시 가져올 필요가 없어 staleTime을 길게 둡니다. */
+export function useSigunguList() {
+  return useQuery({
+    queryKey: tourismContentKeys.sigungu(),
+    queryFn: () => getSigunguList(),
+    staleTime: Infinity,
   });
 }
