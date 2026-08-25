@@ -7,7 +7,7 @@ import type { TourismListType } from "@/entities/tourism-content/model/types";
 
 import { TourismContentCarousel } from "./tourism-content-carousel";
 
-const SKELETON_COUNT = 5;
+const SKELETON_COUNT = 4;
 
 interface TourismContentCarouselSectionProps {
   type: TourismListType;
