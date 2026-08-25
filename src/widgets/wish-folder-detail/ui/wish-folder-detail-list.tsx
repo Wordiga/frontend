@@ -42,7 +42,7 @@ export function WishFolderDetailList({
       {pageCount > 1 && (
         <Pagination>
           <PaginationContent>
-            <PaginationItem>
+            <PaginationItem className="mr-2">
               <Button
                 variant="ghost"
                 size="icon-md"
@@ -51,7 +51,7 @@ export function WishFolderDetailList({
                 onClick={() => onPageChange(page - 1)}
                 aria-label="이전 페이지"
               >
-                <ChevronLeftIcon className="size-4 [&_path]:fill-zinc-800" />
+                <ChevronLeftIcon className="size-4! [&_path]:fill-zinc-800" />
               </Button>
             </PaginationItem>
 
@@ -73,7 +73,7 @@ export function WishFolderDetailList({
               ),
             )}
 
-            <PaginationItem>
+            <PaginationItem className="ml-2">
               <Button
                 variant="ghost"
                 size="icon-md"
@@ -82,7 +82,7 @@ export function WishFolderDetailList({
                 onClick={() => onPageChange(page + 1)}
                 aria-label="다음 페이지"
               >
-                <ChevronRightIcon className="size-4 [&_path]:fill-zinc-800" />
+                <ChevronRightIcon className="size-4! [&_path]:fill-zinc-800" />
               </Button>
             </PaginationItem>
           </PaginationContent>
