@@ -29,6 +29,7 @@
 
 - `WishlistButton`을 `tourismContentKeys` 기반이 아닌 화면(예: 위시 폴더 상세, 콘텐츠 상세)에 재사용하면 **이 캐시 패치는 아무 효과가 없습니다.**
 - 그 화면을 만들 때 해당 화면의 쿼리키까지 갱신 대상에 넣거나, 위시 상태를 별도 캐시로 정규화하는 쪽으로 다시 설계해야 합니다.
-- 해당 화면: [todo/mypage-wishlist.md](../todo/mypage-wishlist.md)
 
-**콘텐츠 상세 화면은 2026-08-24에 다른 방식으로 완화했습니다** — 상세 조회 API 자체에 `isWished`가 없어(checklist/backend-pending.md A-5) 애초에 캐시로 나타낼 서버값이 없으므로, 캐시 패치 대신 `WishlistButton`에 `onToggled` 콜백을 추가해 화면의 로컬 상태를 직접 갱신합니다. 같은 콘텐츠가 상세 화면에 두 번 이상 동시에 뜨지 않아 캐시 정규화 없이도 안전합니다 → [wishlist-button.tsx](../../src/features/toggle-wishlist/ui/wishlist-button.tsx), [tourism-content-detail-header.tsx](../../src/widgets/tourism-content-detail/ui/tourism-content-detail-header.tsx). 위시 폴더 화면은 여전히 미해결입니다.
+**콘텐츠 상세 화면은 2026-08-24에 다른 방식으로 완화했습니다** — 상세 조회 API 자체에 `isWished`가 없어(checklist/backend-pending.md A-5) 애초에 캐시로 나타낼 서버값이 없으므로, 캐시 패치 대신 `WishlistButton`에 `onToggled` 콜백을 추가해 화면의 로컬 상태를 직접 갱신합니다. 같은 콘텐츠가 상세 화면에 두 번 이상 동시에 뜨지 않아 캐시 정규화 없이도 안전합니다 → [wishlist-button.tsx](../../src/features/toggle-wishlist/ui/wishlist-button.tsx), [tourism-content-detail-header.tsx](../../src/widgets/tourism-content-detail/ui/tourism-content-detail-header.tsx).
+
+**위시 폴더 상세 화면은 2026-08-25에 해결했습니다** — `useToggleWishlist`/`WishlistButton`에 `folderName` 옵션을 추가해, 지정된 경우 unwish 시 `wishKeys.folder(folderName)` 캐시에서도 해당 항목을 낙관적으로 제거합니다. 두 화면(콘텐츠 상세 로컬 상태 / 위시 폴더 캐시 패치)이 서로 다른 메커니즘을 쓰지만 각자의 재현 조건(동일 콘텐츠 중복 렌더 없음)에서는 안전합니다 → [use-toggle-wishlist.ts](../../src/features/toggle-wishlist/model/use-toggle-wishlist.ts), [wish-folder-detail-card.tsx](../../src/widgets/wish-folder-detail/ui/wish-folder-detail-card.tsx). 1·2번은 여전히 미해결입니다.

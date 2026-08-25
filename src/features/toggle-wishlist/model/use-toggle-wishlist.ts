@@ -7,16 +7,25 @@ import { tourismContentKeys } from "@/entities/tourism-content/api/tourism-conte
 import type { TourismContentListResponse } from "@/entities/tourism-content/model/types";
 import { addWish, removeWish } from "@/entities/wish/api/wish-api";
 import { wishKeys } from "@/entities/wish/api/wish-queries";
+import type { Wish } from "@/entities/wish/model/types";
 
 interface UseToggleWishlistOptions {
   /** 비로그인 상태에서 하트를 눌렀을 때. 요청은 보내지 않습니다. */
   onUnauthenticated?: () => void;
+  /**
+   * 위시 폴더 상세 화면(`/wishlist/[folderName]`)에서 호출할 때 지정합니다.
+   * 해제(unwish) 시 `tourismContentKeys` 패치만으로는 이 화면에 반영되지
+   * 않으므로(docs/problem/wishlist-toggle-residual-risks.md 3번), 지정된
+   * 폴더의 `wishKeys` 캐시에서도 해당 항목을 낙관적으로 제거합니다.
+   */
+  folderName?: string;
 }
 
 type ListSnapshot = [
   readonly unknown[],
   TourismContentListResponse | undefined,
 ];
+type FolderSnapshot = [readonly unknown[], Wish[] | undefined];
 
 /**
  * 콘텐츠 하나의 위시 등록/삭제 토글.
@@ -36,7 +45,7 @@ type ListSnapshot = [
  */
 export function useToggleWishlist(
   contentId: string,
-  { onUnauthenticated }: UseToggleWishlistOptions = {},
+  { onUnauthenticated, folderName }: UseToggleWishlistOptions = {},
 ) {
   const queryClient = useQueryClient();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -45,7 +54,7 @@ export function useToggleWishlist(
     void,
     Error,
     boolean,
-    { snapshots: ListSnapshot[] }
+    { snapshots: ListSnapshot[]; folderSnapshot?: FolderSnapshot }
   >({
     mutationFn: async (next) => {
       if (next) {
@@ -74,12 +83,32 @@ export function useToggleWishlist(
           },
       );
 
-      return { snapshots };
+      let folderSnapshot: FolderSnapshot | undefined;
+
+      if (folderName && !next) {
+        const folderKey = wishKeys.folder(folderName);
+        await queryClient.cancelQueries({ queryKey: folderKey });
+
+        folderSnapshot = [
+          folderKey,
+          queryClient.getQueryData<Wish[]>(folderKey),
+        ];
+
+        queryClient.setQueryData<Wish[]>(folderKey, (old) =>
+          old?.filter((wish) => wish.contentId !== contentId),
+        );
+      }
+
+      return { snapshots, folderSnapshot };
     },
     onError: (_error, _next, context) => {
       context?.snapshots.forEach(([key, data]) => {
         queryClient.setQueryData(key, data);
       });
+      if (context?.folderSnapshot) {
+        const [key, data] = context.folderSnapshot;
+        queryClient.setQueryData(key, data);
+      }
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: wishKeys.all });

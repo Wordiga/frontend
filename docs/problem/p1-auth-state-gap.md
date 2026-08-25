@@ -16,4 +16,4 @@ P1에서 `token-storage.ts`를 no-op으로 만들면 이 검사가 **항상 `fal
 
 `hydrate()`/`isAuthenticated`를 localStorage 존재 여부가 아니라 **인증 호출 성공 여부**(`GET /api/v1/me`, `entities/auth/api/auth-api.ts`)에서 도출하도록 바꿉니다.
 
-> 같은 P1 작업에서 [`production-build-fails.md`](production-build-fails.md)의 `/login/callback` 페이지도 함께 사라질 예정입니다.
+> 같은 P1 작업에서 `/login/callback` 페이지도 함께 사라질 예정입니다 (그 페이지의 빌드 실패 문제는 2026-08-25에 먼저 고쳤습니다 → [done/2026-08-25-production-build-fails.md](../done/2026-08-25-production-build-fails.md)).

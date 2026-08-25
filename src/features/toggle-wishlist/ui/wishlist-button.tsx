@@ -25,6 +25,8 @@ interface WishlistButtonProps {
    * 낙관적으로 바뀔 다음 값을 그대로 전달합니다.
    */
   onToggled?: (next: boolean) => void;
+  /** 위시 폴더 상세 화면에서 호출할 때 지정. {@link useToggleWishlist} 참고. */
+  folderName?: string;
   className?: string;
 }
 
@@ -33,10 +35,12 @@ export function WishlistButton({
   isWished,
   onUnauthenticated,
   onToggled,
+  folderName,
   className,
 }: WishlistButtonProps) {
   const { toggle, isPending, isAuthenticated } = useToggleWishlist(contentId, {
     onUnauthenticated,
+    folderName,
   });
 
   return (
