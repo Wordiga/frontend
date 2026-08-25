@@ -46,9 +46,10 @@ export function WishFolderDetailHeader({
             type="button"
             onClick={() => onCategoryChange(filter)}
             className={cn(
-              "text-body-medium border-b-2 border-transparent px-4 py-3 whitespace-nowrap text-zinc-400",
-              filter === category &&
-                "text-body-medium-bold border-zinc-900 text-zinc-800",
+              "border-b-2 border-transparent px-4 py-3 whitespace-nowrap",
+              filter === category
+                ? "text-body-medium-bold border-zinc-900 text-zinc-800"
+                : "text-body-medium text-zinc-400",
             )}
           >
             {CATEGORY_FILTER_LABEL[filter]}
