@@ -18,6 +18,8 @@ export function useLogout() {
   return () => {
     logout();
     queryClient.clear();
-    router.replace("/login");
+    // `/login` 페이지가 없어(docs/problem/login-route-missing.md) 홈으로 이동.
+    // 로그아웃은 사용자가 의도한 동작이므로 로그인 모달을 강제로 띄우지는 않습니다.
+    router.replace("/");
   };
 }

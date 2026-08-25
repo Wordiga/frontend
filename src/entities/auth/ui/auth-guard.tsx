@@ -3,6 +3,8 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
+import { LOGIN_REQUIRED_PATH } from "@/shared/config/routes";
+
 import { useAuthStore } from "../model/auth-store";
 
 /**
@@ -21,7 +23,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (isHydrated && !isAuthenticated) {
-      router.replace("/login");
+      router.replace(LOGIN_REQUIRED_PATH);
     }
   }, [isHydrated, isAuthenticated, router]);
 

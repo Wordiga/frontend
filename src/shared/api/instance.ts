@@ -1,4 +1,5 @@
 import { env } from "@/shared/config/env";
+import { LOGIN_REQUIRED_PATH } from "@/shared/config/routes";
 import { tokenStorage } from "@/shared/lib/token-storage";
 
 import { ApiError, type ApiErrorPayload } from "./api-error";
@@ -50,7 +51,8 @@ function buildQueryString(params?: QueryParams) {
 /**
  * 401 응답 발생 시 공통 처리.
  * - 토큰 삭제 (문서 4단계 로그아웃과 동일한 처리)
- * - 로그인 페이지로 이동
+ * - 로그인 유도 화면으로 이동 (`/login` 페이지가 없어 홈 + 모달 자동 오픈으로 대체.
+ *   docs/problem/login-route-missing.md)
  *
  * 주의(FSD 레이어 규칙): shared 레이어는 entities 레이어를 import 하면 안 되므로,
  * 여기서 entities/auth의 Zustand store를 직접 건드리지 않습니다.
@@ -59,7 +61,7 @@ function buildQueryString(params?: QueryParams) {
 function handleUnauthorized() {
   tokenStorage.remove();
   if (typeof window !== "undefined") {
-    window.location.href = "/login";
+    window.location.href = LOGIN_REQUIRED_PATH;
   }
 }
 

@@ -1,10 +1,37 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+
+import { LOGIN_QUERY_PARAM } from "@/shared/config/routes";
 
 import { LoginModal } from "@/widgets/auth-modal";
 import { TourismContentCarouselSection } from "@/widgets/tourism-content-carousel";
 import { HeroWorkshopSearchBar } from "@/widgets/workshop-search-bar";
+
+/**
+ * `?login=1` 쿼리를 감지해 로그인 모달을 자동으로 엽니다. `/login` 페이지가
+ * 없어(docs/problem/login-route-missing.md) 401·AuthGuard·콜백 실패가 전부
+ * 여기로 리다이렉트됩니다. `useSearchParams()`를 쓰므로 정적 프리렌더링을
+ * 위해 <Suspense>로 감싸 부모(Home)와 분리합니다.
+ */
+function LoginQueryWatcher({
+  onLoginRequested,
+}: {
+  onLoginRequested: () => void;
+}) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    if (searchParams.get(LOGIN_QUERY_PARAM) !== "1") return;
+
+    onLoginRequested();
+    router.replace("/");
+  }, [searchParams, onLoginRequested, router]);
+
+  return null;
+}
 
 export default function Home() {
   // 비로그인 사용자가 콘텐츠 카드의 하트를 눌렀을 때 로그인을 유도합니다.
@@ -17,6 +44,10 @@ export default function Home() {
 
   return (
     <div className="flex flex-1 flex-col items-center bg-white">
+      <Suspense fallback={null}>
+        <LoginQueryWatcher onLoginRequested={() => setIsLoginOpen(true)} />
+      </Suspense>
+
       <section className="flex w-full flex-col items-center gap-8 px-6 pt-20 pb-16">
         <h1 className="text-heading-large max-w-2xl text-center text-balance text-zinc-950">
           충청남도 워크숍 일정을 만들어 보세요
