@@ -25,19 +25,17 @@ export function removeWish(request: WishMutationRequest) {
 /**
  * 위시 지역 폴더 목록 조회 (api-spec.md 5)
  *
- * `GET /api/v1/wishes/folders` — 인증 필수.
+ * `GET /api/v1/wishes` — 인증 필수.
  */
 export function getWishFolders() {
-  return api.get<WishFolder[]>("/api/v1/wishes/folders");
+  return api.get<WishFolder[]>("/api/v1/wishes");
 }
 
 /**
  * 폴더별 위시 목록 조회 (api-spec.md 6)
  *
- * `GET /api/v1/wishes/folders/{folderName}` — 인증 필수.
+ * `GET /api/v1/wishes/{folderName}` — 인증 필수.
  */
 export function getWishesByFolder(folderName: string) {
-  return api.get<Wish[]>(
-    `/api/v1/wishes/folders/${encodeURIComponent(folderName)}`,
-  );
+  return api.get<Wish[]>(`/api/v1/wishes/${encodeURIComponent(folderName)}`);
 }
