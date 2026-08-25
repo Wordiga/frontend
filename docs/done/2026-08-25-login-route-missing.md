@@ -1,5 +1,8 @@
 # 🔴 `/login` 라우트가 없어 404
 
+> `done/` — 닫힌 항목입니다. **다시 열지 않기 위해** 남깁니다.
+> **해결 (2026-08-25)**: [shared/config/routes.ts](../../src/shared/config/routes.ts)에 `LOGIN_REQUIRED_PATH`(`/?login=1`) 상수를 추가하고 세 호출부를 모두 통일. 홈 페이지([(main)/page.tsx](<../../src/app/(routes)/(main)/page.tsx>))에 `?login=1` 감지 시 로그인 모달을 자동으로 여는 `LoginQueryWatcher`를 추가했습니다.
+
 - **발견**: 2026-08-05 · **최종 확인**: 2026-08-24 (`src/app/`에 `login/callback`만 존재, `login/page.tsx` 없음)
 - **영향**: 인증 만료·인증 실패 시 사용자가 이유도 모른 채 404 페이지로 튕깁니다
 - **결정 완료(2026-08-24)**: B안 채택 — `/`로 보내고 로그인 모달 자동 오픈. 아직 미구현

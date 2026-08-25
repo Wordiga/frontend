@@ -1,7 +1,7 @@
 # 지도 라이브러리
 
-- **확인**: 2026-08-05 · **최종 확인**: 2026-08-24
-- **결정 완료(2026-08-24)**: 카카오맵 사용. `test/kakao-map-offset`·`test/kakao-map-compare` 브랜치(`src/app/(routes)/map-test-offset/`)의 오프셋 페이지네이션 목록 연동 방식을 참고해 구현
+- **확인**: 2026-08-05 · **최종 확인**: 2026-08-25
+- **결정 완료(2026-08-24)**: 카카오맵 사용.
 
 ---
 
@@ -9,15 +9,20 @@
 
 ## 필요한 화면
 
-- [마이페이지 위시리스트](mypage-wishlist.md) — 위시 콘텐츠 위치 표시
+- ~~위시리스트 폴더 상세~~ — **구현 완료(2026-08-25)**. [wish-folder-detail-map.tsx](../../src/widgets/wish-folder-detail/ui/wish-folder-detail-map.tsx) 참고 (아래 "구현 메모")
 - [콘텐츠 상세](tourism-content-detail-followups.md) — 단일 위치 표시. 화면 자체는 구현됨, 지도만 남음
 - AI 일정 — 하루 동선 표시 ([ai-plan-proposal-frontend.md](ai-plan-proposal-frontend.md))
 
-## 참고할 기존 프로토타입
+## 구현 메모 (2026-08-25, 위시 폴더 상세 화면)
 
-`map-test-offset` 테스트 라우트에 카카오맵 SDK 연동·마커·시군구 필터·오프셋 페이지네이션이 이미 구현돼 있습니다 (`kakao-map.tsx`, `kakao-map-sdk.ts`, `sigungu-filter.tsx`, `marker-icon.ts`, `map-offset-api.ts`, `map-offset-queries.ts`). 아직 `develop`에는 병합되지 않은 테스트 브랜치이므로, 실제 화면에 붙일 때는 이 패턴을 옮겨오는 작업이 필요합니다.
+이 문서가 언급하던 `test/kakao-map-offset` 브랜치는 **로컬에 git 저장소 자체가 없어 실제로는 참고하지 못했습니다** — 새로 작성했습니다.
+
+- SDK 로더: [shared/lib/kakao-map-sdk.ts](../../src/shared/lib/kakao-map-sdk.ts) — `<script autoload=false>` 삽입 후 `kakao.maps.load`로 초기화, Promise 캐싱으로 1회만 로드.
+- 최소 타입 선언: [shared/lib/kakao-maps.d.ts](../../src/shared/lib/kakao-maps.d.ts) (공식 `@types` 패키지 없음, 실제 쓰는 표면만 선언).
+- 마커: `kakao.maps.CustomOverlay` + `react-dom/client`의 `createRoot`로 실제 React 컴포넌트를 마운트하는 방식 — Tailwind 토큰·기존 컴포넌트(`ImageWithFallback`)를 그대로 재사용할 수 있어, 마커 콘텐츠를 문자열/인라인 스타일로 직접 조립하지 않아도 됩니다. 이후 다른 화면(콘텐츠 상세, AI 일정)에서도 이 패턴을 재사용하세요.
+- SSR 대응: `"use client"` + `containerRef`가 마운트된 이후(`useEffect`)에만 SDK를 로드하므로 별도 `dynamic(..., { ssr: false })` 불필요.
+- SDK 로드 실패(네트워크 차단 등) 시 지도 영역에 안내 문구만 보여주고 나머지 화면은 정상 동작 — 검증 시 샌드박스 브라우저에서 `dapi.kakao.com`으로 나가는 요청 자체가 막혀 있어(네트워크 아웃바운드 제한으로 추정) 실제 지도 타일 렌더링은 확인하지 못했습니다. 로컬(`localhost:3000`, `.env`에 등록된 도메인)에서 직접 확인 필요.
 
 ## 남은 것
 
-- API 키 발급·도메인 등록 주체
-- SSR 대응 — Next.js App Router에서 지도 SDK는 클라이언트 전용이므로 `dynamic(..., { ssr: false })` 또는 `"use client"` 처리가 필요합니다 (프로토타입에서 이미 이렇게 처리했는지 확인 필요)
+- ~~API 키 발급·도메인 등록 주체~~ — `.env`에 `NEXT_PUBLIC_KAKAO_MAP_APP_KEY`가 이미 있어 해결됨(발급 주체는 불명확하나 로컬 개발엔 지장 없음)

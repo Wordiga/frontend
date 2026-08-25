@@ -46,9 +46,9 @@ GitHub 이슈로 기록돼 있습니다 → [problem/personalized-iswished-backe
 
 ### ~~B-1. `GET /api/v1/wishes` 신설 (전체 위시 반환)~~ — 불필요해짐 (2026-08-24)
 
-마이페이지 위시리스트가 **시 폴더 → 폴더 내부 콘텐츠** 구조로 확정돼, 기존 `GET /api/v1/wishes` + `GET /api/v1/wishes/{folderName}`만으로 구현 가능합니다. 신규 엔드포인트 요청 철회 → [todo/mypage-wishlist.md](../todo/mypage-wishlist.md)
+마이페이지 위시리스트가 **시 폴더 → 폴더 내부 콘텐츠** 구조로 확정돼, 기존 `GET /api/v1/wishes` + `GET /api/v1/wishes/{folderName}`만으로 구현 가능합니다. 신규 엔드포인트 요청 철회. 화면 구현 완료(2026-08-25) → `/wishlist`, `/wishlist/[folderName]`
 
-(경로 정정 2026-08-24: `WishController` 실제 매핑은 `/api/v1/wishes`·`/api/v1/wishes/{folderName}`이지 `/folders` 세그먼트가 없습니다 → [problem/wish-folder-api-path-mismatch.md](../problem/wish-folder-api-path-mismatch.md))
+(경로 정정 2026-08-24, 수정 완료 2026-08-25 → [done/2026-08-25-wish-folder-api-path-mismatch.md](../done/2026-08-25-wish-folder-api-path-mismatch.md))
 
 ### ☐ B-2. `TourismContentDto.estimatedDurationMin` 배포 (위 A-2)
 

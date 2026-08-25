@@ -1,5 +1,8 @@
 # 🔴 `pnpm build`가 `/login/callback`에서 실패 — 프로덕션 빌드 불가
 
+> `done/` — 닫힌 항목입니다. **다시 열지 않기 위해** 남깁니다.
+> **해결 (2026-08-25)**: `/login` 라우트 문제를 고치는 김에 권고대로 [login/callback/page.tsx](../../src/app/login/callback/page.tsx)를 `<Suspense>`로 감쌌습니다. `pnpm build` 통과 확인.
+
 - **발견**: 2026-08-05 · **최종 확인**: 2026-08-20 (`login/callback/page.tsx`에 `<Suspense>` 없음)
 - **영향**: **프로덕션 빌드를 아예 돌릴 수 없습니다.** 배포가 막힙니다
 
