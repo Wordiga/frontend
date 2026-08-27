@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { QueryProvider } from "@/shared/api/query-provider";
+
 import type { Wish } from "@/entities/wish/model/types";
 
 import { WishFolderDetailMap } from "./wish-folder-detail-map";
@@ -69,9 +71,11 @@ export const Default: Story = {
   },
   decorators: [
     (Story) => (
-      <div style={{ height: "600px", width: "100%" }}>
-        <Story />
-      </div>
+      <QueryProvider>
+        <div style={{ height: "600px", width: "100%" }}>
+          <Story />
+        </div>
+      </QueryProvider>
     ),
   ],
 };

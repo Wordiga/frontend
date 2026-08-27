@@ -1,0 +1,168 @@
+name: CD
+
+on:
+  # GitHub Actions 화면에서만 수동으로 실행합니다.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: cd-frontend
+  cancel-in-progress: true
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION }}
+  EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+  IMAGE: glosona/wordiga-frontend
+
+jobs:
+  test-build-push-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        # lockfile에 고정된 의존성만 설치합니다.
+        run: pnpm install --frozen-lockfile
+
+      - name: Install browser
+        # 컴포넌트 테스트에 필요한 Chromium을 설치합니다.
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run checks
+        # lint와 컴포넌트 테스트를 실행합니다.
+        run: |
+          pnpm lint
+          pnpm exec vitest run
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Load frontend production configuration
+        # Parameter Store의 Frontend env 묶음에서 빌드 설정을 읽습니다.
+        shell: bash
+        run: |
+          set -euo pipefail
+          ENV_FILE=$(mktemp)
+          trap 'rm -f "$ENV_FILE"' EXIT
+          aws ssm get-parameter --name "/wordiga/prod/frontend" --with-decryption --query 'Parameter.Value' --output text > "$ENV_FILE"
+          load_value() {
+            local variable=$1 value
+            value=$(awk -F= -v key="$variable" '$1 == key {print substr($0, index($0, "=") + 1); exit}' "$ENV_FILE")
+            [ -n "$value" ] && [ "$value" != "None" ]
+            echo "::add-mask::$value"
+            printf '%s=%s\n' "$variable" "$value" >> "$GITHUB_ENV"
+          }
+          load_value NEXT_PUBLIC_API_BASE_URL
+          load_value NEXT_PUBLIC_KAKAO_MAP_APP_KEY
+
+      - name: Build smoke-test image
+        # 운영 설정으로 로컬 테스트 이미지를 만듭니다.
+        run: |
+          docker build -t wordiga-frontend:smoke \
+            --build-arg NEXT_PUBLIC_API_BASE_URL \
+            --build-arg NEXT_PUBLIC_KAKAO_MAP_APP_KEY .
+
+      - name: Run container smoke test
+        # 임시 컨테이너의 첫 화면 응답을 확인합니다.
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name wordiga-frontend-smoke -p 3000:3000 wordiga-frontend:smoke
+          for _ in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3000/ >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker logs wordiga-frontend-smoke
+          exit 1
+
+      - name: Clean up smoke container
+        # 성공 여부와 관계없이 임시 컨테이너를 제거합니다.
+        if: always()
+        run: docker rm -f wordiga-frontend-smoke 2>/dev/null || true
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: glosona
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push ARM64 image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/arm64
+          push: true
+          build-args: |
+            NEXT_PUBLIC_API_BASE_URL=${{ env.NEXT_PUBLIC_API_BASE_URL }}
+            NEXT_PUBLIC_KAKAO_MAP_APP_KEY=${{ env.NEXT_PUBLIC_KAKAO_MAP_APP_KEY }}
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Ensure deployment server is online
+        # 중지된 배포 서버만 임시로 시작하고 SSM 연결을 기다립니다.
+        shell: bash
+        run: |
+          set -euo pipefail
+          STATE=$(aws ec2 describe-instances --instance-ids "$EC2_INSTANCE_ID" --query 'Reservations[0].Instances[0].State.Name' --output text)
+          if [ "$STATE" = "stopped" ]; then
+            echo "STOP_AFTER_DEPLOY=true" >> "$GITHUB_ENV"
+            aws ec2 start-instances --instance-ids "$EC2_INSTANCE_ID" >/dev/null
+            aws ec2 wait instance-running --instance-ids "$EC2_INSTANCE_ID"
+          fi
+          for _ in {1..30}; do
+            STATUS=$(aws ssm describe-instance-information --filters "Key=InstanceIds,Values=$EC2_INSTANCE_ID" --query 'InstanceInformationList[0].PingStatus' --output text)
+            [ "$STATUS" = "Online" ] && exit 0
+            sleep 5
+          done
+          exit 1
+
+      - name: Deploy frontend through SSM
+        # 현재 SHA 이미지를 교체하고 Caddy를 보장합니다.
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEPLOY_SHA='${{ github.sha }}'
+          REMOTE_COMMAND="set -eu; trap 'rm -rf /run/wordiga' EXIT; cd /opt/wordiga; ./render-env.sh; FRONTEND_IMAGE_TAG=$DEPLOY_SHA docker compose pull frontend; FRONTEND_IMAGE_TAG=$DEPLOY_SHA docker compose up -d --no-deps frontend; docker compose up -d --no-deps caddy; curl --fail --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:3000/"
+          PARAMETERS=$(jq -cn --arg command "$REMOTE_COMMAND" '{commands:[$command]}')
+          COMMAND_ID=$(aws ssm send-command \
+            --instance-ids "$EC2_INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --comment "Deploy frontend $DEPLOY_SHA" \
+            --parameters "$PARAMETERS" \
+            --query 'Command.CommandId' --output text)
+          aws ssm wait command-executed --command-id "$COMMAND_ID" --instance-id "$EC2_INSTANCE_ID"
+          aws ssm get-command-invocation --command-id "$COMMAND_ID" --instance-id "$EC2_INSTANCE_ID"
+
+      - name: Restore stopped state
+        # CD가 시작한 서버만 다시 중지합니다.
+        if: always() && env.STOP_AFTER_DEPLOY == 'true'
+        run: aws ec2 stop-instances --instance-ids "$EC2_INSTANCE_ID"
