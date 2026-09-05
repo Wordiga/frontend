@@ -20,6 +20,17 @@ interface Props {
   durationMinutes?: number | null;
   onCardClick?: (contentId: string) => void;
   wishlistSlot?: ReactNode;
+  /**
+   * 제목 줄 오른쪽에 붙일 내용 (예: 일정설계 화면의 "90% 적합").
+   * 화면마다 문구·스타일이 달라 카드가 모양을 정하지 않고 자리만 내줍니다.
+   */
+  trailingSlot?: ReactNode;
+  /**
+   * 지역명(시군구). 주면 전체 주소(`addr1`) 대신 이 값으로 부제목을 만듭니다
+   * — 목록 API가 `lDongSignguCd`만 주므로 시군구명 변환은 호출부가 합니다.
+   */
+  regionName?: string | null;
+  className?: string;
 }
 
 export function TourismContentCard({
@@ -27,16 +38,22 @@ export function TourismContentCard({
   durationMinutes,
   onCardClick,
   wishlistSlot,
+  trailingSlot,
+  regionName,
+  className,
 }: Props) {
   const category =
     content.categoryName ?? CONTENT_TYPE_LABEL[content.contentTypeId];
-  const subtitle = [content.addr1, category].filter(Boolean).join(" · ");
+  const subtitle = [regionName ?? content.addr1, category]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <Card
       className={cn(
         "flex w-full max-w-[291px] min-w-0 flex-col",
         onCardClick && "cursor-pointer",
+        className,
       )}
       onClick={() => onCardClick?.(content.contentId)}
     >
@@ -52,9 +69,12 @@ export function TourismContentCard({
         )}
       </div>
       <CardContent className="flex min-w-0 flex-col">
-        <p className="text-body-small h-5.25 w-full min-w-0 truncate text-zinc-500">
-          {subtitle}
-        </p>
+        <div className="flex min-w-0 items-start gap-1">
+          <p className="text-body-small h-5.25 min-w-0 flex-1 truncate text-zinc-500">
+            {subtitle}
+          </p>
+          {trailingSlot && <div className="shrink-0">{trailingSlot}</div>}
+        </div>
         <p className="text-body-large-bold h-6.75 w-full min-w-0 truncate text-zinc-900">
           {content.title}
         </p>

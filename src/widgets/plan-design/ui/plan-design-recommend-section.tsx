@@ -1,0 +1,67 @@
+"use client";
+
+import { Button } from "@/shared/ui/button";
+
+import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
+import { TourismContentCard } from "@/entities/tourism-content/ui/tourism-content-card";
+
+import { WishlistButton } from "@/features/toggle-wishlist/ui/wishlist-button";
+
+interface Props {
+  title: string;
+  contents: TourismContentSummary[];
+  getRegionName: (content: TourismContentSummary) => string | null;
+  /** "더 많은 ~ 찾아보기" 버튼 문구. */
+  moreLabel: string;
+  onMore: () => void;
+  onUnauthenticatedWish?: () => void;
+  onCardHover?: (contentId: string | null) => void;
+}
+
+/** 추천 탭의 한 구획 — 제목 + 카드 그리드 + "더 많은 ~ 찾아보기". */
+export function PlanDesignRecommendSection({
+  title,
+  contents,
+  getRegionName,
+  moreLabel,
+  onMore,
+  onUnauthenticatedWish,
+  onCardHover,
+}: Props) {
+  if (contents.length === 0) return null;
+
+  return (
+    <section className="flex w-full flex-col gap-6 px-10 pt-2">
+      <h2 className="text-heading-small text-zinc-800">{title}</h2>
+
+      <div className="grid w-full grid-cols-2 gap-x-3 gap-y-6">
+        {contents.map((content) => (
+          <div
+            key={content.contentId}
+            onMouseEnter={() => onCardHover?.(content.contentId)}
+            onMouseLeave={() => onCardHover?.(null)}
+          >
+            <TourismContentCard
+              content={content}
+              className="max-w-none"
+              regionName={getRegionName(content)}
+              wishlistSlot={
+                <WishlistButton
+                  contentId={content.contentId}
+                  isWished={content.isWished}
+                  onUnauthenticated={onUnauthenticatedWish}
+                />
+              }
+            />
+          </div>
+        ))}
+      </div>
+
+      <div className="flex justify-center">
+        <Button variant="outline" size="md" onClick={onMore}>
+          {moreLabel}
+        </Button>
+      </div>
+    </section>
+  );
+}

@@ -29,10 +29,19 @@ export const tourismContentKeys = {
   sigungu: () => [...tourismContentKeys.all, "sigungu"] as const,
 };
 
-export function useTourismContentList(params: TourismContentListParams = {}) {
+interface UseTourismContentListOptions {
+  /** 예: 일정설계 화면에서 지금 보이지 않는 탭의 목록은 받아오지 않을 때 false. */
+  enabled?: boolean;
+}
+
+export function useTourismContentList(
+  params: TourismContentListParams = {},
+  { enabled = true }: UseTourismContentListOptions = {},
+) {
   return useQuery({
     queryKey: tourismContentKeys.list(params),
     queryFn: () => getTourismContentList(params),
+    enabled,
   });
 }
 
