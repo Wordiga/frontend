@@ -58,6 +58,20 @@ export interface TourismContentListParams {
   lDongSignguCd?: string;
   /** `type=RELATED`일 때 기준이 되는 콘텐츠 ID. */
   referenceContentId?: string;
+  /** `true`이면 참가 인원을 수용할 수 있는 숙박 콘텐츠만 반환합니다. */
+  capacitySatisfied?: boolean;
+  /**
+   * 숙박 수용 가능 여부(`capacitySatisfied`) 계산에 쓰는 인원. 기본 10.
+   * 상세 조회와 마찬가지로 목록의 만족도 점수에는 영향을 주지 않습니다.
+   */
+  participantCount?: number;
+  /**
+   * 로그인 회원의 목록 만족도 산출에 쓰는 연령대 코드 (`10S`~`70S`).
+   * 프론트 연령대 옵션(`20s`, `50s-plus` 등) → 이 코드로의 변환은
+   * `features/generate-plan/lib/search-condition-mapper.ts`의
+   * `toAgeGroupCodes()`를 재사용하세요 (변환 규칙을 한 곳에만 둡니다).
+   */
+  ageGroups?: string[];
   page?: number;
   /** 1~50. 기본 20. */
   size?: number;
