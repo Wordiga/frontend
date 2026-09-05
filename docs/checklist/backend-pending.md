@@ -50,6 +50,19 @@ GitHub 이슈로 기록돼 있습니다 → [problem/personalized-iswished-backe
   응답 DTO에서 빠놓은 것인지, 아니면 TourAPI 특성상 총 개수를 알 수 없어 의도적으로 버린 것인지
 - **관련**: [team-review-pending.md](team-review-pending.md) T-5
 
+### ☐ A-7. 목록 응답의 `lDongSignguCd`가 실서버에서 항상 `null`입니다
+
+명세에는 `items[].lDongSignguCd`(법정동 시군구 코드)가 있지만, 로컬 백엔드 응답을
+직접 확인한 결과 **모두 `null`** 이었습니다 (2026-09-05, `type=SEASONAL` 응답 샘플).
+
+- **막힌 것**: 일정설계 카드의 부제목이 목업상 "보령시 · 관광지"인데, 코드가 없으면
+  시군구명을 붙일 수 없습니다
+- **현재 프론트 동작**: 코드가 없으면 `addr1`에 들어 있는 시군구명을 찾아 대신 씁니다
+  (가장 긴 이름 우선 — "천안시"보다 "천안시 서북구") →
+  [region-name.ts](../../src/entities/tourism-content/lib/region-name.ts)
+- **물어볼 것**: 채울 계획이 있는지. 안 준다면 지역 필터(`lDongSignguCd` 쿼리)는
+  정상 동작하는데 응답에만 없는 것이라 불일치가 이상합니다
+
 ---
 
 ## B. 배포를 기다리는 것 — 배포되면 아래 "할 일"만 하면 됩니다

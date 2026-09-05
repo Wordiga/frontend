@@ -90,3 +90,23 @@
 
 - **정해야 할 것**: 계정 관리가 별도 페이지인지 헤더 드롭다운인지, 탈퇴 확인 UX(모달/재입력 등)
 - **관련 코드**: [use-delete-account.ts](../../src/features/delete-account/model/use-delete-account.ts) — 화면이 정해지면 이 훅을 가져다 붙이기만 하면 됩니다
+
+## ☐ B-11. 적합도 그라데이션 색 토큰이 없습니다
+
+일정설계 카드의 "90% 적합"은 목업에서 파랑(#7ab6ff) → 보라(#6200d9) 그라데이션
+텍스트인데, `tokens.css`에는 zinc 계열·red·black/white밖에 없습니다.
+
+- **현재 프론트 동작**: 색을 하드코딩하지 않는다는 원칙(CLAUDE.md)에 따라
+  **zinc-900 단색**으로 표시합니다
+- **필요**: 디자이너가 적합도 그라데이션 토큰을 `token.css`에 담아 주면 값만 반영하면 됩니다
+- **관련 코드**: [plan-design-content-list.tsx](../../src/widgets/plan-design/ui/plan-design-content-list.tsx)의 `FitScore`
+
+## ☐ B-12. 일정설계 "추천" 탭의 구획 구성
+
+목업에는 "겨울에 가장 인기 있는 관광지", "여럿이서 가기 좋은 맛집/카페" 두 구획이 있지만,
+그 제목이 고정 문구인지 계절·조건에 따라 바뀌는지, 어떤 목록을 붙일지 정해지지 않았습니다.
+백엔드는 구획 제목을 내려주지 않습니다.
+
+- **현재 프론트 동작**: 목업 문구를 그대로 쓰고, 각각 `SEASONAL`·`POPULAR` 목록을
+  임시로 짝지워 둔 상태입니다 (구획 구성은 파일 상단 배열 하나로 모아둔 설정값)
+- **관련 코드**: [plan-design-section.tsx](../../src/widgets/plan-design/ui/plan-design-section.tsx)의 `RECOMMEND_SECTIONS`
