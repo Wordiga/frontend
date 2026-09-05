@@ -53,3 +53,4 @@ App Router의 클라이언트 사이드 내비게이션(`router.push`, `<Link>`)
 - 일정설계 페이지 기획·디자인
 - 검색 조건 → `POST /api/v1/plans/generate` 파라미터 변환 (매핑 규칙 확정 후)
 - 생성된 일정 화면 → [ai-plan-proposal-frontend.md](ai-plan-proposal-frontend.md)
+- 콘텐츠 필터링 기능 (결정: 2026-09-05) — 별도 검색 결과 페이지 대신 이 페이지 안에 흡수. `GET /api/v1/tourism/contents`의 `keyword`/`contentTypeId`/`lDongSignguCd` 필터·`page`/`hasNext` 페이지네이션을 그대로 씁니다 → [search-result-list.md](search-result-list.md)
