@@ -33,9 +33,11 @@ export interface TourismContentSummary {
   lDongSignguCd: string | null;
   mapx: number | null;
   mapy: number | null;
-  /** 카테고리명. 백엔드 DTO에는 있으나 api-spec.md 응답 표에는 누락되어 있어 optional로 둡니다. */
-  categoryName?: string | null;
+  /** 관광타입 한글명. */
+  categoryName: string | null;
   recommendationScore: number;
+  /** 로그인 회원 기준 만족도. 원천 데이터가 모두 없으면 `null`. 비회원은 항상 `null`. */
+  satisfaction: Satisfaction | null;
   /** 현재 로그인 회원의 위시 등록 여부. 비회원은 항상 false. */
   isWished: boolean;
 }
@@ -117,6 +119,8 @@ export interface Satisfaction {
   ageFitScore: SatisfactionScoreComponent;
   stayFitScore: SatisfactionScoreComponent;
   comfortScore: SatisfactionScoreComponent;
+  /** 만족도 계산 시각. */
+  calculatedAt: string;
 }
 
 export interface TourismContentDetailResponse {
