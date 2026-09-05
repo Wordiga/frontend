@@ -1,18 +1,17 @@
 # 백엔드 확인·대기 항목
 
-- **최종 확인**: 2026-08-24
+- **최종 확인**: 2026-09-05
 - 각 항목은 **백엔드 담당자에게 물어보거나, 배포를 기다려야** 진행됩니다
 
 ---
 
 ## A. 물어봐야 할 것
 
-### ☐ A-1. `categoryName`은 정식 응답 필드인가?
+### ~~A-1. `categoryName`은 정식 응답 필드인가?~~ — 해결됨 (2026-09-05)
 
-실제 `TourismContentDto`에는 `categoryName`이 있는데 `api-spec.md` 응답 표에는 빠져 있습니다.
+`api-spec.md` a71e639(2026-09-02) 갱신으로 `items[].categoryName`이 정식 응답 필드로 등재됐습니다.
+`TourismContentSummary.categoryName`의 `?`를 제거했습니다 (여전히 nullable이라 `??` 라벨 대체 로직은 유지).
 
-- **현재 프론트 동작**: optional로 선언하고, 없으면 `contentTypeId` → 한글 라벨 매핑으로 대체
-- **정식이면**: `api-spec.md`에 반영하고, `TourismContentSummary.categoryName`의 `?`를 걷어냅니다
 - **관련 코드**: [types.ts](../../src/entities/tourism-content/model/types.ts)
 
 ### ☐ A-2. 관람 소요시간(`estimatedDurationMin`)을 줄 계획이 있는가?
@@ -57,6 +56,4 @@ GitHub 이슈로 기록돼 있습니다 → [problem/personalized-iswished-backe
 - `entities/tourism-content/model/types.ts`의 `TourismContentSummary`에 `estimatedDurationMin: number | null` 추가
 - `widgets/tourism-content-carousel/ui/tourism-content-carousel-section.tsx`에서 `durationMinutes={content.estimatedDurationMin}` 연결
 
-### ☐ B-3. `categoryName` 공식화 (위 A-1)
-
-**확정되면:** `TourismContentSummary.categoryName`의 `?` 제거
+### ~~B-3. `categoryName` 공식화 (위 A-1)~~ — 해결됨 (2026-09-05)
