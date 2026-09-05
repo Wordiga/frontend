@@ -110,3 +110,26 @@
 - **현재 프론트 동작**: 목업 문구를 그대로 쓰고, 각각 `SEASONAL`·`POPULAR` 목록을
   임시로 짝지워 둔 상태입니다 (구획 구성은 파일 상단 배열 하나로 모아둔 설정값)
 - **관련 코드**: [plan-design-section.tsx](../../src/widgets/plan-design/ui/plan-design-section.tsx)의 `RECOMMEND_SECTIONS`
+
+## ☐ B-13. 장소 상세 모달의 "예상 혼잡도" 차트 — 데이터 없음
+
+스크롤 목업(Figma node-id=1861-17359) 하단에 시간대별 방문량 꿨은꽑선 차트와
+요일 토글이 있지만, `api-spec.md`에 해당 데이터가 없습니다
+(혼잡·congestion·시간대·요일 전부 확인). 상세 응답의 `monthlyWeather`는 월별 기후라 다릅니다.
+
+- **결정(2026-09-05)**: 이번 구현 범위에서 **제외**. 모달에 해당 구획을 넣지 않았습니다
+- **정해야 할 것**: 백엔드가 시간대·요일별 혼잡도를 줄 계획이 있는지.
+  없다면 목업에서 그 구획을 뺄야 합니다
+- **관련 코드**: [plan-design-detail-modal.tsx](../../src/widgets/plan-design/ui/plan-design-detail-modal.tsx)
+
+## ☐ B-14. 상세정보 줄의 문구·접힘 기준
+
+관광타입별로 어떤 `intro` 필드를 보여줄지는 [tourism-content-display-fields.md](../tourism-content-display-fields.md)로
+정해졌지만, **각 줄의 문구와 어떤 줄을 접을지**는 아직 미정입니다.
+
+- **현재 프론트 동작**: 규칙을 컴포넌트가 아니라 표 하나에 모아둔 상태입니다
+  ([intro-display.ts](../../src/entities/tourism-content/lib/intro-display.ts)의 `ROW_SPECS_BY_CONTENT_TYPE`).
+  문구·순서·접힘 여부를 바꾸려면 그 표만 고치면 됩니다
+- 응답이 맥락 없이 값만 주는 필드(주차 `"가능"`, 체크인 `"15:00"`)에는 `fieldLabels`로
+  말을 붙였고, `"0"`/`"1"` 플래그 필드는 `FLAG_LABELS`로 바꿔 놓았습니다
+  (그대로 찍으면 화면에 `0, 0, 0`으로 나오던 것을 수정) — 문구 확정안을 받으면 갱신 필요
