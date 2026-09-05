@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 
 import { useKakaoMap } from "@/shared/lib/use-kakao-map";
@@ -26,6 +26,8 @@ interface Props {
   hoveredContentId?: string | null;
   onMarkerHover?: (contentId: string | null) => void;
   onMarkerClick?: (contentId: string) => void;
+  /** 지도 영역 안에 띄울 상세 모달. 지도가 자기 안쪽 여백에 배치합니다. */
+  detailModalSlot?: ReactNode;
 }
 
 /** 미리보기 카드 크기 — 마커 위에 띄우면서 지도 안쪽으로 clamp하는 데 씁니다. */
@@ -53,6 +55,7 @@ export function PlanDesignMap({
   hoveredContentId,
   onMarkerHover,
   onMarkerClick,
+  detailModalSlot,
 }: Props) {
   const { containerRef, mapRef, isReady, loadFailed, zoomBy } = useKakaoMap();
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -129,7 +132,7 @@ export function PlanDesignMap({
         </p>
       )}
 
-      {hovered && previewOffset && (
+      {hovered && previewOffset && !detailModalSlot && (
         <div
           className="absolute z-30"
           style={{ left: previewOffset.left, top: previewOffset.top }}
@@ -154,6 +157,8 @@ export function PlanDesignMap({
       >
         <Search className="size-4" />이 지역에서 검색
       </button>
+
+      {detailModalSlot}
 
       <MapZoomControls
         className="absolute right-5 bottom-5 z-30"

@@ -25,6 +25,8 @@ interface Props {
   onPageChange: (page: number) => void;
   onUnauthenticatedWish?: () => void;
   onCardHover?: (contentId: string | null) => void;
+  /** 카드를 누르면 지도 위에 상세 모달을 엽니다. */
+  onCardClick?: (contentId: string) => void;
 }
 
 /**
@@ -50,6 +52,7 @@ export function PlanDesignContentList({
   onPageChange,
   onUnauthenticatedWish,
   onCardHover,
+  onCardClick,
 }: Props) {
   // 목록 API가 총 개수를 주지 않아(hasNext만 제공) 전체 페이지 수를 알 수 없습니다.
   // 지금까지 확인된 범위(1 ~ 현재 페이지, 다음이 있으면 +1)만 번호로 그립니다.
@@ -68,6 +71,7 @@ export function PlanDesignContentList({
           >
             <TourismContentCard
               content={content}
+              onCardClick={onCardClick}
               className="max-w-none"
               regionName={getRegionName(content)}
               trailingSlot={

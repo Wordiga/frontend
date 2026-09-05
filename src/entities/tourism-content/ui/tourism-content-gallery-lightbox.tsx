@@ -6,7 +6,7 @@ import CloseIcon from "@/shared/assets/icons/close.svg?react";
 import { Dialog, DialogContent } from "@/shared/ui/dialog";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
-import type { DetailImage } from "@/entities/tourism-content/model/types";
+import type { DetailImage } from "../model/types";
 
 interface TourismContentGalleryLightboxProps {
   images: DetailImage[];
@@ -18,6 +18,9 @@ interface TourismContentGalleryLightboxProps {
 
 /**
  * 갤러리 이미지 클릭 시 여는 전체화면 라이트박스 (Figma node-id=1655-13269).
+ *
+ * 콘텐츠 상세 화면과 일정설계 모달 둘 다 쓰며, widgets끼리는 import할 수 없어
+ * entities에 둡니다 (FSD: widgets → entities는 허용 방향).
  * 첫 장/마지막 장에서는 해당 방향 화살표를 숨깁니다.
  */
 export function TourismContentGalleryLightbox({
@@ -80,7 +83,7 @@ export function TourismContentGalleryLightbox({
             <div className="relative h-[624px] max-h-[70vh] w-[937px] max-w-[80vw]">
               <ImageWithFallback
                 src={current.imageUrl}
-                alt={current.alt ?? title}
+                alt={current.imageName ?? title}
                 className="h-full w-full"
               />
             </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { AnimatePresence } from "motion/react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
 import CalendarIcon from "@/shared/assets/icons/calendar_1.svg?react";
@@ -20,6 +21,7 @@ import {
 } from "../model/plan-tabs";
 
 import { PlanDesignContentList } from "./plan-design-content-list";
+import { PlanDesignDetailModal } from "./plan-design-detail-modal";
 import { PlanDesignHeader } from "./plan-design-header";
 import { PlanDesignMap } from "./plan-design-map";
 import { PlanDesignRecommendSection } from "./plan-design-recommend-section";
@@ -80,6 +82,9 @@ export function PlanDesignSection({ onUnauthenticatedWish }: Props) {
   const [sigunguCode, setSigunguCode] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [hoveredContentId, setHoveredContentId] = useState<string | null>(null);
+  const [selectedContentId, setSelectedContentId] = useState<string | null>(
+    null,
+  );
 
   const isRecommended = activeTab === "RECOMMENDED";
   const { data: sigunguList } = useSigunguList();
@@ -148,14 +153,21 @@ export function PlanDesignSection({ onUnauthenticatedWish }: Props) {
     );
   }, [isRecommended, categoryList.data, seasonal.data, popular.data]);
 
+  const selectedContent =
+    visibleContents.find(
+      (content) => content.contentId === selectedContentId,
+    ) ?? null;
+
   const handleTabChange = (tab: PlanTabId) => {
     setActiveTab(tab);
     setPage(1);
+    setSelectedContentId(null);
   };
 
   const handleSigunguChange = (code: string | null) => {
     setSigunguCode(code);
     setPage(1);
+    setSelectedContentId(null);
   };
 
   return (
@@ -202,6 +214,7 @@ export function PlanDesignSection({ onUnauthenticatedWish }: Props) {
                   onMore={() => handleTabChange(section.moreTab)}
                   onUnauthenticatedWish={onUnauthenticatedWish}
                   onCardHover={setHoveredContentId}
+                  onCardClick={setSelectedContentId}
                 />
               ))}
             </div>
@@ -216,9 +229,13 @@ export function PlanDesignSection({ onUnauthenticatedWish }: Props) {
               getRegionName={getRegionName}
               page={page}
               hasNext={categoryList.data?.hasNext ?? false}
-              onPageChange={setPage}
+              onPageChange={(next) => {
+                setPage(next);
+                setSelectedContentId(null);
+              }}
               onUnauthenticatedWish={onUnauthenticatedWish}
               onCardHover={setHoveredContentId}
+              onCardClick={setSelectedContentId}
             />
           )}
       </div>
@@ -239,6 +256,22 @@ export function PlanDesignSection({ onUnauthenticatedWish }: Props) {
             getRegionName={getRegionName}
             hoveredContentId={hoveredContentId}
             onMarkerHover={setHoveredContentId}
+            onMarkerClick={setSelectedContentId}
+            detailModalSlot={
+              // 닫힘/열림만 애니메이션합니다. 다른 카드로 바뀌는 건 내용 교체라
+              // key를 주지 않습니다 — key를 주면 바뀔 때마다 이전 모달이 exit를
+              // 기다리며 살아있어 모달이 쌓입니다.
+              <AnimatePresence>
+                {selectedContent && (
+                  <PlanDesignDetailModal
+                    content={selectedContent}
+                    regionName={getRegionName(selectedContent)}
+                    onClose={() => setSelectedContentId(null)}
+                    onUnauthenticatedWish={onUnauthenticatedWish}
+                  />
+                )}
+              </AnimatePresence>
+            }
           />
         </div>
       </div>

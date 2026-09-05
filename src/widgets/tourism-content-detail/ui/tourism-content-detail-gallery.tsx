@@ -6,8 +6,7 @@ import { cn } from "@/shared/lib/utils";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
 import type { DetailImage } from "@/entities/tourism-content/model/types";
-
-import { TourismContentGalleryLightbox } from "./tourism-content-gallery-lightbox";
+import { TourismContentGalleryLightbox } from "@/entities/tourism-content/ui/tourism-content-gallery-lightbox";
 
 const GRID_SLOT_COUNT = 5;
 
@@ -39,7 +38,7 @@ function GalleryCell({
     >
       <ImageWithFallback
         src={image?.imageUrl ?? null}
-        alt={image?.alt ?? alt}
+        alt={image?.imageName ?? alt}
         className="h-full w-full"
       />
       {typeof overlayCount === "number" && overlayCount > 0 && (

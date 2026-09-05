@@ -115,7 +115,13 @@ export interface DetailInfo {
 
 export interface DetailImage {
   imageUrl: string;
-  alt?: string | null;
+  /**
+   * 대체 텍스트로 쓰는 이미지명.
+   *
+   * 이전에는 `alt`로 선언돼 있었지만 **응답에 없는 필드**였습니다
+   * (항상 undefined로 폴백만 타고 있었음) → docs/tourism-content-display-fields.md
+   */
+  imageName?: string | null;
 }
 
 export interface SatisfactionScoreComponent {
@@ -137,10 +143,83 @@ export interface Satisfaction {
   calculatedAt: string;
 }
 
+/**
+ * 관광타입별 소개정보(`intro`).
+ *
+ * 백엔드는 관광타입마다 **모양이 다른 객체 하나**를 내려줍니다
+ * (api-spec.md의 `IntroDetail` 표 8개). 타입별로 인터페이스를 쪼개면
+ * 판별자(discriminant)가 없어 좁힐 수가 없으므로, **전부 선택적 필드 하나**로
+ * 선언하고 어떤 타입에서 어떤 필드를 쓸지는
+ * `lib/intro-display.ts`의 표가 책임집니다.
+ *
+ * 여기 선언한 것은 **화면에서 쓰기로 결정한 필드만**입니다
+ * → docs/tourism-content-display-fields.md (응답에는 더 많은 필드가 있습니다)
+ */
+export interface TourismContentIntro {
+  // 공통적으로 여러 타입에 나타나는 필드
+  checkCreditCard?: string | null;
+  infoCenter?: string | null;
+  parking?: string | null;
+  parkingFee?: string | null;
+  restDate?: string | null;
+  useTime?: string | null;
+  useFee?: string | null;
+  openTime?: string | null;
+
+  // 관광지 12
+  experienceGuide?: string | null;
+  heritage1?: string | null;
+  heritage2?: string | null;
+  heritage3?: string | null;
+  useSeason?: string | null;
+
+  // 문화시설 14
+  discountInfo?: string | null;
+
+  // 행사·공연·축제 15
+  eventStartDate?: string | null;
+  eventEndDate?: string | null;
+  eventPlace?: string | null;
+
+  // 레포츠 28
+  openPeriod?: string | null;
+
+  // 숙박 32
+  accomCount?: string | null;
+  checkInTime?: string | null;
+  checkOutTime?: string | null;
+  checkCooking?: string | null;
+  pickup?: string | null;
+  roomCount?: string | null;
+  reservationUrl?: string | null;
+  roomType?: string | null;
+  subFacility?: string | null;
+  barbecue?: string | null;
+  beverage?: string | null;
+  campfire?: string | null;
+  karaoke?: string | null;
+  publicBath?: string | null;
+  seminar?: string | null;
+  sports?: string | null;
+
+  // 쇼핑 38
+  saleItem?: string | null;
+  restroom?: string | null;
+  fairDay?: string | null;
+
+  // 음식점 39
+  firstMenu?: string | null;
+  packing?: string | null;
+  seat?: string | null;
+  smoking?: string | null;
+}
+
 export interface TourismContentDetailResponse {
   common: CommonDetail;
   details: DetailInfo[];
   images: DetailImage[];
+  /** 관광타입별 소개정보. 타입에 따라 채워지는 필드가 다릅니다. */
+  intro: TourismContentIntro | null;
   /**
    * `visitDate`·`ageGroups`에 따라 값이 달라집니다. `participantCount`는
    * 영향을 주지 않습니다 (checklist/planning-design-pending.md 참고).

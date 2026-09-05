@@ -16,6 +16,8 @@ interface Props {
   onMore: () => void;
   onUnauthenticatedWish?: () => void;
   onCardHover?: (contentId: string | null) => void;
+  /** 카드를 누르면 지도 위에 상세 모달을 엽니다. */
+  onCardClick?: (contentId: string) => void;
 }
 
 /** 추천 탭의 한 구획 — 제목 + 카드 그리드 + "더 많은 ~ 찾아보기". */
@@ -27,6 +29,7 @@ export function PlanDesignRecommendSection({
   onMore,
   onUnauthenticatedWish,
   onCardHover,
+  onCardClick,
 }: Props) {
   if (contents.length === 0) return null;
 
@@ -43,6 +46,7 @@ export function PlanDesignRecommendSection({
           >
             <TourismContentCard
               content={content}
+              onCardClick={onCardClick}
               className="max-w-none"
               regionName={getRegionName(content)}
               wishlistSlot={
