@@ -1,6 +1,6 @@
 # 기획·디자인 확인 항목
 
-- **최종 확인**: 2026-08-24
+- **최종 확인**: 2026-09-05
 - 각 항목은 **답이 정해져야** 구현할 수 있습니다. 코드는 임시 동작으로 막아둔 상태입니다
 
 ---
@@ -57,3 +57,19 @@
   - 그 자리에서 조건을 다시 받는다 / 링크 공유가 동작해야 한다 → 확정 조건을 URL 쿼리로도 실어야 합니다
 - **판단 기준**: 만든 일정 링크를 남에게 공유하는 게 이 서비스에서 흔한 행동인가?
 - 상세: [todo/schedule-design-page.md](../todo/schedule-design-page.md)
+
+## ☐ B-9. 콘텐츠 상세 화면 인원수 입력이 만족도에 영향을 주지 않음
+
+`api-spec.md` a71e639(2026-09-02) 갱신으로 상세 조회(`GET /api/v1/tourism/contents/{contentId}`)의
+`participantCount`는 만족도(`satisfaction`) 점수에 전혀 반영되지 않고, 숙박 콘텐츠의
+`capacitySatisfied` 계산에만 쓰인다는 점이 명시되었습니다. 만족도는 `visitDate`·`ageGroups`로만 달라집니다.
+
+- **현재 프론트 동작**: [contents/[contentId]/page.tsx](<../../src/app/(routes)/contents/[contentId]/page.tsx>)의
+  `WorkshopSearchCard`가 날짜와 인원수를 함께 입력받아야 만족도 조회를 활성화하지만(`hasSearchInput`),
+  실제로 조회에는 날짜만 보냅니다. 인원수는 게이트 조건으로만 쓰이고 결과에는 영향이 없습니다
+  (dead parameter라 이번에 조회 호출에서 제거함 — [problem/stale-backend-api-doc.md](../problem/stale-backend-api-doc.md)와
+  같은 패턴 재발 방지 차원).
+- **정해야 할 것**: 인원수 입력을 이 화면에 계속 둘지, 두더라도 만족도가 아닌 다른 용도(예: 숙박
+  콘텐츠의 `capacitySatisfied` 안내)로 쓸지, 아니면 만족도 조회는 날짜만으로 충분하다고 보고 인원수
+  입력 자체를 없앨지 기획 확인 필요
+- UI 문구/레이아웃 변경은 보류. 코드는 실제 동작(인원수 미반영)에 맞게 정정 완료
