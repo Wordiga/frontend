@@ -20,6 +20,7 @@ const mockContent: TourismContentSummary = {
   mapy: 36.8051452,
   categoryName: "관광지",
   recommendationScore: 88.3,
+  satisfaction: null,
   isWished: false,
 };
 
