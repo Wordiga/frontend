@@ -39,6 +39,17 @@ GitHub 이슈로 기록돼 있습니다 → [problem/personalized-iswished-backe
 - **현재 프론트 동작**: 콘텐츠 상세 화면의 하트는 항상 빈 상태로 시작합니다. 로그인 후 실제로는 위시에 담아둔 콘텐츠여도 최초 진입 시 빈 하트로 보이고, 눌러야 다시 반영됩니다
 - **관련 코드**: [tourism-content-detail-header.tsx](../../src/widgets/tourism-content-detail/ui/tourism-content-detail-header.tsx)
 
+### ☐ A-6. 관광 콘텐츠 목록 응답에 총 개수를 추가해 줄 수 있는가?
+
+`GET /api/v1/tourism/contents` 응답은 `page`·`size`·`hasNext`만 주고
+총 개수(`totalElements`) 또는 총 페이지 수(`totalPages`)를 주지 않습니다.
+
+- **막히는 것**: 일정설계 화면이 페이지네이션 방식으로 정해졌는데, 총 개수가 없으면
+  `1 2 3 … 12` 같은 **번호 목록을 그릴 수 없고** 이전/다음 버튼만 가능합니다
+- **물어볼 것**: Spring `Page`를 쓰고 있다면 `totalElements`는 이미 계산되고 있을 텐데
+  응답 DTO에서 빠놓은 것인지, 아니면 TourAPI 특성상 총 개수를 알 수 없어 의도적으로 버린 것인지
+- **관련**: [team-review-pending.md](team-review-pending.md) T-5
+
 ---
 
 ## B. 배포를 기다리는 것 — 배포되면 아래 "할 일"만 하면 됩니다

@@ -24,5 +24,5 @@
 (위시 폴더 코드 — [issue/2026-08-05-wish-api-contract-mismatch.md](../issue/2026-08-05-wish-api-contract-mismatch.md)).
 검색/개인화 화면 작업의 **일부로** 추가하세요.
 
-- 단, `ListType` 확장은 이미 워킹트리에 미커밋으로 존재합니다 → [problem/uncommitted-working-tree.md](../problem/uncommitted-working-tree.md)
+- **2026-09-05 진행**: 이 표의 파라미터 확장(`capacitySatisfied`·`participantCount`·`ageGroups`)은 일정설계 화면 작업의 일부로 **완료**했습니다. `ListType`은 `RELATED`까지 반영돼 있고 `PERSONALIZED`만 남았습니다
 - `PERSONALIZED`를 실제로 호출하기 전에 백엔드 `isWished` 버그 확인 필수 → [problem/personalized-iswished-backend-bug.md](../problem/personalized-iswished-backend-bug.md)

@@ -1,56 +1,64 @@
-# 일정설계 페이지 — 검색하기 버튼의 목적지
+# 일정설계 페이지
 
-- **확인**: 2026-08-05 · **최종 확인**: 2026-08-20 (`handleSearch`가 여전히 비어 있음)
-- **선행 결정**: 검색 조건 → API 파라미터 매핑 → [checklist/planning-design-pending.md](../checklist/planning-design-pending.md) B-1
+- **확인**: 2026-08-05 · **최종 확인**: 2026-09-05 (코드 대조 후 전면 정정)
+- **결정 완료(2026-09-05)**: 검색 조건 → API 파라미터 매핑. 팀 회의 재논의 대상은 [checklist/team-review-pending.md](../checklist/team-review-pending.md)
+- 메인화면에서 날짜·인원을 넣고 "검색하기"를 누르면 나오는 화면입니다. 취소된
+  "검색 결과 목록"(1번)의 필터링·목록 기능도 여기로 흡수됐습니다 → [search-result-list.md](search-result-list.md)
 
 ---
 
-## 현재 상태
+## 2026-09-05 정정 — 이전 문서가 틀렸던 부분
 
-[page.tsx](<../../src/app/(routes)/(main)/page.tsx>)의 `handleSearch`가 비어 있습니다.
-사용자가 날짜·인원을 고르고 "검색하기"를 눌러도 아무 일도 일어나지 않습니다.
+이 문서에는 코드와 맞지 않는 서술이 두 군데 있었습니다. 둘 다 **지금은 사실이 아닙니다.**
 
-입력값은 `workshop-search-store`(Zustand)에 유지되고 있습니다.
+| 이전 서술                                                              | 실제                                                                                                                                                               |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| "`index.ts`가 UI 컴포넌트 3개만 export하고 스토어는 내보내지 않습니다" | [index.ts](../../src/widgets/workshop-search-bar/index.ts)가 이미 `useWorkshopSearchStore`를 export합니다                                                          |
+| "새로고침·URL 직접 입력·새 탭이면 스토어가 초기값으로 돌아갑니다"      | 스토어가 `persist`(localStorage `workshop-search-storage`)로 바뀌어 **유지됩니다** → [store](../../src/widgets/workshop-search-bar/model/workshop-search-store.ts) |
 
-## 검색 조건을 어떻게 넘길 것인가
+## 검색 조건은 어떻게 전달되나 — 이미 됩니다
 
-`workshop-search-store`는 모듈 최상위에서 `create()`를 호출하는 **모듈 싱글턴**입니다
-(Context Provider로 감싸지 않았고, 인스턴스별로 만들지도 않습니다).
+`workshop-search-store`는 `zustand/middleware`의 `persist`를 씁니다.
+`skipHydration: true` + `WorkshopSearchHydrator`가 마운트 후 명시적으로 rehydrate하는 구조입니다
+(SSR hydration mismatch 회피).
 
-App Router의 클라이언트 사이드 내비게이션(`router.push`, `<Link>`)은 JS 번들을 다시 로드하지 않으므로
-**모듈이 살아있고 스토어 값도 유지됩니다. 라우트를 건너 전달됩니다.**
+| 진입 경로                      | 검색 조건                         |
+| ------------------------------ | --------------------------------- |
+| 메인화면에서 "검색하기" 클릭   | ✅ 유지됨                         |
+| 새로고침(F5)                   | ✅ 유지됨 (localStorage)          |
+| URL 직접 입력 · 북마크 · 새 탭 | ✅ 유지됨 (localStorage)          |
+| **다른 사람에게 링크 공유**    | ❌ 비어 있음 (그 사람의 브라우저) |
 
-> 2026-08-20 정정: 이전 문서에는 "Zustand로는 라우트 간 전달이 안 된다"고 적혀 있었으나 **사실이 아닙니다.**
-> 코드를 확인하지 않고 쓰인 문장이었습니다.
+남은 결정은 **링크 공유** 한 가지뿐입니다 → [checklist/planning-design-pending.md](../checklist/planning-design-pending.md) B-8.
+스토어에 값이 없을 때 무엇을 보여줄지는 어차피 정의해야 하고(첫 방문자도 같은 상태),
+공유가 필요해지면 그때 "입력 중 상태는 스토어, 확정 조건은 URL 쿼리"로 나누면 됩니다.
 
-### 그래서 지금 구조로 그냥 됩니다 — 한 줄만 열면
+## 검색 조건 → 요청 본문 변환 — 구현 완료
 
-[index.ts](../../src/widgets/workshop-search-bar/index.ts)가 UI 컴포넌트 3개만 export하고 스토어는 내보내지 않습니다.
-일정설계 페이지에서 읽으려면 슬라이스 공개 API에 스토어를 추가하세요. `app` → `widgets` 방향이라 FSD 규칙 위반이 아닙니다.
+[features/generate-plan/lib/search-condition-mapper.ts](../../src/features/generate-plan/lib/search-condition-mapper.ts)
+가 담당합니다. 변환 규칙은 전부 그 파일 상단의 상수·표에 모여 있어 규칙이 바뀌면 거기만 고치면 됩니다.
 
-### 진짜 정해야 할 것 — 콜드 로드
+| 검색바 값           | 요청 본문                  | 규칙                                                    |
+| ------------------- | -------------------------- | ------------------------------------------------------- |
+| `month` (`2026-08`) | `startDate` (`2026-08-01`) | **해당 월 1일** (콘텐츠 상세의 `visitDate` 규칙과 동일) |
+| `stayType`          | `endDate`, `stayNights`    | `day-trip`=0박, `1n2d`=1박, `2n3d`=2박                  |
+| `peopleCount`       | `participantCount`         | 50 초과는 **50으로 보냄** (표기는 `50+` 유지)           |
+| `ageGroups`         | `ageGroups` (`10S`~`70S`)  | `50s-plus` → `50S`,`60S`,`70S`                          |
+| `genderRatio`       | —                          | **보내지 않음** (요청 본문에 성별 필드가 없음)          |
 
-스토어는 **모듈이 새로 평가되는 순간 초기값(전부 `null`)** 으로 돌아갑니다.
-
-| 진입 경로                      | 검색 조건    |
-| ------------------------------ | ------------ |
-| 메인화면에서 "검색하기" 클릭   | ✅ 유지됨    |
-| 새로고침(F5)                   | ❌ 비어 있음 |
-| URL 직접 입력 · 북마크 · 새 탭 | ❌ 비어 있음 |
-| 링크 공유받아 접속             | ❌ 비어 있음 |
-
-**일정설계 페이지 URL이 단독으로 열렸을 때 무엇을 보여줄지**가 결정 사항입니다.
-
-- 조건이 없으면 `/`로 돌려보내고 검색바를 채우게 한다 → 스토어만으로 충분합니다
-- 새로고침·공유가 동작해야 한다 → 그때 URL 쿼리 파라미터가 필요합니다.
-  이 경우에도 스토어를 버릴 필요는 없습니다. **입력 중 상태는 스토어, 확정된 조건은 URL**로 나누는 조합이 자연스럽습니다
-
-계획서 공유가 서비스 성격상 흔한 시나리오라면 후자를 권하지만,
-**"URL을 안 쓰려고 Zustand를 넣었다"는 원래 의도가 틀린 게 아닙니다** — 정상 이동 경로에서는 그대로 동작합니다.
+- `visitMonth`는 `startDate`에서 파생돼 중복 전송하지 않습니다(백엔드가 `startDate`의 월을 씁니다).
+- `title`도 생략합니다 — 백엔드가 `{시군구} {MMdd}`로 자동 생성합니다.
+- 위 결정 중 **T-1(시작일)·T-2(인원 하한)·T-3(연령 매핑)·T-4(성별)** 는 팀 회의에 올릴 항목입니다
+  → [checklist/team-review-pending.md](../checklist/team-review-pending.md)
 
 ## 남은 것
 
-- 일정설계 페이지 기획·디자인
-- 검색 조건 → `POST /api/v1/plans/generate` 파라미터 변환 (매핑 규칙 확정 후)
-- 생성된 일정 화면 → [ai-plan-proposal-frontend.md](ai-plan-proposal-frontend.md)
-- 콘텐츠 필터링 기능 (결정: 2026-09-05) — 별도 검색 결과 페이지 대신 이 페이지 안에 흡수. `GET /api/v1/tourism/contents`의 `keyword`/`contentTypeId`/`lDongSignguCd` 필터·`page`/`hasNext` 페이지네이션을 그대로 씁니다 → [search-result-list.md](search-result-list.md)
+- **화면 기획·디자인** — Figma 목업 + 상세 지시 대기 중
+- **목록·필터링** — `TourismContentListParams`는 확장 완료(`capacitySatisfied`·`participantCount`·`ageGroups`).
+  페이지네이션은 목록 API가 총 개수를 안 줘서 번호 매기기가 불가능합니다 → [checklist/backend-pending.md](../checklist/backend-pending.md) A-6
+- **장바구니 UI** — 콘텐츠 선택(최대 10개, **배열 순서 = 우선순위**). Figma에 해당 UI가 있어 그때 구현
+- **로그인 게이트** — `POST /plans/generate`는 인증 필수. 비로그인 상태로 생성을 누르면 **로그인 모달**을 띄웁니다(기존 패턴과 동일)
+- **전용 로딩 화면** — AI 응답 타임아웃이 45초라 일반 스피너로는 부족. Figma에 전용 화면 있음
+- **생성된 일정 화면** → [ai-plan-proposal-frontend.md](ai-plan-proposal-frontend.md)
+
+`handleSearch`([page.tsx](<../../src/app/(routes)/(main)/page.tsx>))는 아직 비어 있습니다 — 이동할 라우트가 생기면 연결합니다.

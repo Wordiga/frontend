@@ -24,4 +24,4 @@
 ## 할 일
 
 - 개인화 추천 화면 착수 **전에** 백엔드 수정 배포 확인 → [checklist/backend-pending.md](../checklist/backend-pending.md)
-- 워킹트리에 `TourismListType`의 `PERSONALIZED` 확장이 미커밋 상태로 있습니다 → [uncommitted-working-tree.md](uncommitted-working-tree.md)
+- `TourismListType`에는 `PERSONALIZED`가 **아직 없습니다** — 쓰는 화면이 생길 때 그 작업의 일부로 추가합니다 ([types.ts](../../src/entities/tourism-content/model/types.ts))

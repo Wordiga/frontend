@@ -1,21 +1,26 @@
 # 기획·디자인 확인 항목
 
 - **최종 확인**: 2026-09-05
+- 팀 회의에서 다시 논의하기로 한 **잠정 결정**은 별도 파일에 있습니다 → [team-review-pending.md](team-review-pending.md)
 - 각 항목은 **답이 정해져야** 구현할 수 있습니다. 코드는 임시 동작으로 막아둔 상태입니다
 
 ---
 
-## ☐ B-1. 검색바 입력값 → API 파라미터 매핑 규칙
+## ~~B-1. 검색바 입력값 → API 파라미터 매핑 규칙~~ — 결정 완료 (2026-09-05)
 
-일정설계 페이지에서 쓸 값이라 아직 변환 코드를 넣지 않았습니다 → [todo/schedule-design-page.md](../todo/schedule-design-page.md)
+`POST /api/v1/plans/generate` 요청 본문으로의 변환 규칙이 모두 정해졌고,
+[features/generate-plan/lib/search-condition-mapper.ts](../../src/features/generate-plan/lib/search-condition-mapper.ts)에
+구현했습니다.
 
-| 프론트 스토어                          | API 파라미터                       | **정해야 할 것**                                                                                                                                                                                                                                                                                                                                                                          |
-| -------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ~~`month` (`2026-08`)~~                | ~~`visitDate` (`2026-08-20`)`~~    | **결정(2026-08-24): 해당 월 1일로 고정.** 콘텐츠 상세 화면의 만족도 조회에 이미 적용 → [tourism-content-detail-section.tsx](../../src/widgets/tourism-content-detail/ui/tourism-content-detail-section.tsx) 소비처는 [contents/[contentId]/page.tsx](<../../src/app/(routes)/contents/[contentId]/page.tsx>). 일정설계 페이지의 `POST /api/v1/plans/generate`에도 같은 규칙을 쓰면 됩니다 |
-| `stayType` (`day-trip`/`1n2d`/`2n3d`)  | `startDate`~`endDate`              | 시작일을 어떻게 정할지                                                                                                                                                                                                                                                                                                                                                                    |
-| `ageGroups` (`20s`, `50s-plus`)        | `ageGroups` (`20S`, `30S`)         | `50s-plus`에 대응하는 API 값                                                                                                                                                                                                                                                                                                                                                              |
-| `genderRatio` (`male`/`female`/`even`) | `maleRatio`+`femaleRatio` (합 100) | "남성 많음"이 몇 %인지 (70/30? 60/40?)                                                                                                                                                                                                                                                                                                                                                    |
-| `peopleCount` (UI 최대 `50+`)          | `participantCount` (1~100)         | `50+` 선택 시 서버로 보낼 값                                                                                                                                                                                                                                                                                                                                                              |
+| 프론트 스토어                 | API 파라미터              | 결정                                                     |
+| ----------------------------- | ------------------------- | -------------------------------------------------------- |
+| ~~`month` (`2026-08`)~~       | ~~`visitDate`~~           | **해당 월 1일** (2026-08-24, 콘텐츠 상세에 이미 적용)    |
+| `month` + `stayType`          | `startDate`~`endDate`     | 시작일 = **해당 월 1일**, 종료일 = 시작일 + 숙박수 (T-1) |
+| `ageGroups` (`50s-plus`)      | `ageGroups` (`10S`~`70S`) | `50s-plus` → **`50S`,`60S`,`70S`** (T-3)                 |
+| `genderRatio`                 | —                         | **보내지 않음** — 요청 본문에 성별 필드가 없음 (T-4)     |
+| `peopleCount` (UI 최대 `50+`) | `participantCount`        | 50 초과는 **50으로 전송**, 표기는 `50+` 유지 (T-2)       |
+
+**전부 잠정 결정이라 팀 회의 안건으로 올려둡니다** → [team-review-pending.md](team-review-pending.md)
 
 ## ☐ B-2. 비로그인 사용자가 하트를 눌렀을 때
 
@@ -47,15 +52,20 @@
 - **필요**: 디자인 확정
 - **관련 코드**: [tourism-content-carousel-section.tsx](../../src/widgets/tourism-content-carousel/ui/tourism-content-carousel-section.tsx)
 
-## ☐ B-8. 일정설계 페이지 URL이 단독으로 열렸을 때
+## ☐ B-8. 검색 조건 없이 일정설계 페이지에 들어왔을 때
 
-검색 조건은 `workshop-search-store`(Zustand 모듈 싱글턴)에 있고, **메인화면에서 이동하는 정상 경로에서는 그대로 유지됩니다.**
-다만 새로고침·URL 직접 입력·링크 공유로 진입하면 스토어가 초기값으로 돌아갑니다.
+**2026-09-05 정정**: 이전에는 "새로고침·URL 직접 입력·새 탭이면 스토어가 초기값으로 돌아간다"고
+적혀 있었으나 **사실이 아닙니다.** `workshop-search-store`는 `persist`(localStorage
+`workshop-search-storage`)를 쓰고 있어 그 경로에서도 조건이 유지됩니다.
 
-- **정해야 할 것**: 조건 없이 들어온 사용자에게 무엇을 보여줄지
-  - `/`로 되돌려보낸다 → 지금 구조(스토어만)로 충분합니다
-  - 그 자리에서 조건을 다시 받는다 / 링크 공유가 동작해야 한다 → 확정 조건을 URL 쿼리로도 실어야 합니다
+실제로 조건이 비는 경우는 두 가지뿐입니다.
+
+- **다른 사람에게 링크를 공유**했을 때 (받는 쪽 브라우저에는 저장된 값이 없음)
+- 검색을 한 번도 안 한 **첫 방문자**가 URL로 바로 들어왔을 때
+
+- **정해야 할 것**: 이때 무엇을 보여줄지 — `/`로 되돌려보낼지, 그 자리에서 조건을 다시 받을지
 - **판단 기준**: 만든 일정 링크를 남에게 공유하는 게 이 서비스에서 흔한 행동인가?
+  (흔하다면 확정 조건을 URL 쿼리로도 실어야 합니다. 입력 중 상태는 스토어에 그대로 두면 됩니다)
 - 상세: [todo/schedule-design-page.md](../todo/schedule-design-page.md)
 
 ## ☐ B-9. 콘텐츠 상세 화면 인원수 입력이 만족도에 영향을 주지 않음
