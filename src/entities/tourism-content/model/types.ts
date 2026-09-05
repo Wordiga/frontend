@@ -123,7 +123,10 @@ export interface TourismContentDetailResponse {
   common: CommonDetail;
   details: DetailInfo[];
   images: DetailImage[];
-  /** `visitDate`·`participantCount`를 함께 보내야 의미 있는 값이 채워집니다. */
+  /**
+   * `visitDate`·`ageGroups`에 따라 값이 달라집니다. `participantCount`는
+   * 영향을 주지 않습니다 (checklist/planning-design-pending.md 참고).
+   */
   satisfaction: Satisfaction | null;
 }
 
@@ -136,7 +139,10 @@ export interface SigunguArea {
 export interface TourismContentDetailParams {
   /** 집중률·계절 사진 판단 기준일 (`YYYY-MM-DD`). 없으면 백엔드가 오늘을 사용합니다. */
   visitDate?: string;
-  /** 만족도 산출에 참고할 인원. */
+  /**
+   * 숙박 콘텐츠의 수용 가능 여부(`capacitySatisfied`) 계산에만 쓰이는 인원.
+   * 만족도(`satisfaction`) 점수에는 반영되지 않습니다 (api-spec.md a71e639 명시).
+   */
   participantCount?: number;
   /** `10S`~`70S`. 아직 프론트 연령대(`20s`, `50s-plus` 등) → 백엔드 코드 매핑이
    *  정해지지 않아(checklist/planning-design-pending.md B-1) 보내지 않습니다. */
