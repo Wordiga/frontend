@@ -3,6 +3,7 @@
 import { Coffee, MapPin, Utensils } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/button";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
 import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
@@ -38,15 +39,17 @@ export function PlanDesignMapMarker({
   const Icon = MARKER_ICON_BY_CONTENT_TYPE[content.contentTypeId] ?? MapPin;
 
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
       onClick={onClick}
       aria-label={content.title}
       className={cn(
-        "flex size-8 items-center justify-center rounded-full border border-zinc-300 bg-white shadow-lg transition-colors",
-        (isHovered || isSelected) && "border-zinc-900 bg-zinc-900",
+        "size-8 rounded-full border border-zinc-300 bg-white shadow-lg transition-colors hover:bg-white",
+        (isHovered || isSelected) &&
+          "border-zinc-900 bg-zinc-900 hover:bg-zinc-900",
       )}
     >
       <Icon
@@ -55,7 +58,7 @@ export function PlanDesignMapMarker({
           (isHovered || isSelected) && "text-white",
         )}
       />
-    </button>
+    </Button>
   );
 }
 
@@ -80,12 +83,13 @@ export function PlanDesignMapPreviewCard({
     .join(" · ");
 
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       onClick={onClick}
-      className="flex w-[274px] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left shadow-lg"
+      className="h-auto w-[274px] flex-col items-stretch gap-0 overflow-hidden rounded-2xl border border-zinc-200 bg-white p-0 text-left whitespace-normal shadow-lg hover:bg-white"
     >
       <div className="relative aspect-3/2 w-full shrink-0">
         <ImageWithFallback src={content.firstImage} alt={content.title} />
@@ -98,6 +102,6 @@ export function PlanDesignMapPreviewCard({
           {content.title}
         </p>
       </div>
-    </button>
+    </Button>
   );
 }

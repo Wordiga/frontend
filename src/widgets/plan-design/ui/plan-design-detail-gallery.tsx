@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/button";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
 import type { DetailImage } from "@/entities/tourism-content/model/types";
@@ -30,11 +31,12 @@ function GalleryCell({
   onClick: () => void;
 }) {
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
       onClick={onClick}
       className={cn(
-        "relative block h-full w-full cursor-pointer overflow-hidden border border-black-6 p-0",
+        "relative h-full w-full cursor-pointer overflow-hidden rounded-none border border-black-6 p-0 hover:bg-transparent",
         className,
       )}
     >
@@ -48,7 +50,7 @@ function GalleryCell({
           <p className="text-body-large-bold text-white">+{overlayCount}</p>
         </div>
       )}
-    </button>
+    </Button>
   );
 }
 

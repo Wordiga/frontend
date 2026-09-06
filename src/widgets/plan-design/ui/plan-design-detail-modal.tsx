@@ -131,14 +131,16 @@ export function PlanDesignDetailModal({
     >
       {/* 상단 바는 스크롤과 무관하게 항상 자리를 지키고, 제목만 나중에 들어옵니다. */}
       <div className="flex shrink-0 items-center gap-2 px-4 py-3">
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-md"
           aria-label="뒤로"
           onClick={onClose}
-          className="flex size-8 shrink-0 items-center justify-center rounded-full hover:bg-zinc-50"
+          className="rounded-full hover:bg-zinc-50"
         >
           <ChevronLeft className="size-5 text-zinc-800" />
-        </button>
+        </Button>
 
         <div className="min-w-0 flex-1">
           <AnimatePresence>
@@ -162,14 +164,16 @@ export function PlanDesignDetailModal({
           onUnauthenticated={onUnauthenticatedWish}
         />
 
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-md"
           aria-label="닫기"
           onClick={onClose}
-          className="flex size-8 shrink-0 items-center justify-center rounded-full hover:bg-zinc-50"
+          className="rounded-full hover:bg-zinc-50"
         >
           <X className="size-5 text-zinc-800" />
-        </button>
+        </Button>
       </div>
 
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">

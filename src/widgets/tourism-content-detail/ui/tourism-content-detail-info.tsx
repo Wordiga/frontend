@@ -6,6 +6,7 @@ import ChevronDownIcon from "@/shared/assets/icons/chevron_down.svg?react";
 import ChevronUpIcon from "@/shared/assets/icons/chevron_up.svg?react";
 import TimeIcon from "@/shared/assets/icons/time.svg?react";
 import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/button";
 
 import type {
   CommonDetail,
@@ -25,9 +26,10 @@ function CopyButton({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
 
   return (
-    <button
+    <Button
       type="button"
-      className="text-body-small shrink-0 text-zinc-500 underline"
+      variant="ghost"
+      className="text-body-small h-auto shrink-0 rounded px-1 py-0 text-zinc-500 underline"
       onClick={() => {
         void navigator.clipboard.writeText(value);
         setCopied(true);
@@ -35,7 +37,7 @@ function CopyButton({ value }: { value: string }) {
       }}
     >
       {copied ? "복사됨" : "복사"}
-    </button>
+    </Button>
   );
 }
 
@@ -75,9 +77,12 @@ function DetailInfoRow({ info }: { info: DetailInfo }) {
         </span>
       </div>
       {isLong && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-sm"
           aria-label={expanded ? "접기" : "펼치기"}
+          aria-expanded={expanded}
           onClick={() => setExpanded((prev) => !prev)}
           className="shrink-0"
         >
@@ -86,7 +91,7 @@ function DetailInfoRow({ info }: { info: DetailInfo }) {
           ) : (
             <ChevronDownIcon className="size-4.5" />
           )}
-        </button>
+        </Button>
       )}
     </InfoRow>
   );

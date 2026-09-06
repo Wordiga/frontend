@@ -3,6 +3,7 @@
 import { LocateFixed, Minus, Plus } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/button";
 
 interface Props {
   onZoomIn: () => void;
@@ -22,33 +23,39 @@ export function MapZoomControls({
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <div className="flex w-10 flex-col overflow-hidden rounded-full border border-zinc-200 bg-white shadow-lg">
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           aria-label="지도 확대"
           onClick={onZoomIn}
-          className="flex items-center justify-center p-2.5 hover:bg-zinc-50"
+          className="rounded-none hover:bg-zinc-50"
         >
           <Plus className="size-5 text-zinc-800" />
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           aria-label="지도 축소"
           onClick={onZoomOut}
-          className="flex items-center justify-center border-t border-zinc-200 p-2.5 hover:bg-zinc-50"
+          className="rounded-none border-t border-zinc-200 hover:bg-zinc-50"
         >
           <Minus className="size-5 text-zinc-800" />
-        </button>
+        </Button>
       </div>
 
       {onReset && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           aria-label="원래 위치로 돌아가기"
           onClick={onReset}
-          className="flex size-10 items-center justify-center rounded-full border border-zinc-200 bg-white shadow-lg hover:bg-zinc-50"
+          className="border border-zinc-200 bg-white shadow-lg hover:bg-zinc-50"
         >
           <LocateFixed className="size-5 text-zinc-800" />
-        </button>
+        </Button>
       )}
     </div>
   );
