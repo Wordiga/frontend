@@ -42,7 +42,7 @@
 장소 상세 모달의 **관광타입별 `intro` 필드 목록**은 `api-spec.md`와
 [tourism-content-display-fields.md](../tourism-content-display-fields.md)를 근거로 짜였는데,
 **관광공사 API 장애로 실응답과 대조하지 못했습니다**
-(→ [tourism-api-down-mock-mode.md](tourism-api-down-mock-mode.md)).
+(→ [backend-full-mock-mode.md](backend-full-mock-mode.md)).
 
 명세가 낛을 수 있다는 게 확인된 이상, **API 복구 직후 타입별로 응답을 한 번씩
 직접 뽑아 대조하세요.** 문자열 파싱 가정도 같이 확인해야 합니다
@@ -54,12 +54,14 @@
   `HANDOFF.md`나 옵셔 브랜치 README의 `docker compose ...` 안내는 과거 기록입니다
 - 로컬에서 배포 API를 부를 때는 CORS 프록시를 거칩니다
   → [cors-dev-proxy-workaround.md](cors-dev-proxy-workaround.md)
-- **로그인은 배포 웹사이트에서 받은 토큰을 로컬 브라우저에 직접 넣어 씁니다.**
-  OAuth 리다이렉트가 로컬로 돌아오지 않아서 생긴 우회법입니다
+- **목 모드가 꺼져 있을 때는** 로그인을 배포 웹사이트에서 받은 토큰을 로컬 브라우저에
+  직접 넣어 씁니다. OAuth 리다이렉트가 로컬로 돌아오지 않아서 생긴 우회법입니다
   (토큰 키는 [token-storage.ts](../../src/shared/lib/token-storage.ts) 참고).
   따라서 **로그인이 필요한 화면도 로컬에서 테스트할 수 있습니다** —
   CORS 문서의 "로그인 없이 되는 화면만 테스트할 수 있다"는 이젠 맞지 않습니다
-- 관광 콘텐츠 조회만 목 데이터를 쓰고, 그 외(로그인·위시·일정·카카오지도)는 정상입니다
+- 2026-09-06부터는 관광 콘텐츠뿐 아니라 **로그인·위시·일정 생성·`/me`·회원탈퇴까지
+  전부 목 데이터로 처리할 수 있습니다** → [backend-full-mock-mode.md](backend-full-mock-mode.md).
+  카카오지도만 목 모드와 무관하게 항상 정상입니다
 
 ## 할 일
 

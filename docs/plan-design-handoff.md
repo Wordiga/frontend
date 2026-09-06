@@ -12,18 +12,18 @@
 
 ## 0. 먼저 알아야 할 개발 환경 (중요)
 
-| 항목        | 상태                                                                                                                                                       |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 백엔드      | **AWS 배포본을 씁니다.** 로컬 Docker 안 띄웁니다 (`HANDOFF.md`의 docker compose 안내는 과거 기록)                                                          |
-| CORS        | 로컬 → 배포 API는 `next.config.ts`의 `rewrites()` 프록시 경유 → [cors-dev-proxy-workaround.md](problem/cors-dev-proxy-workaround.md)                       |
-| 로그인      | **배포 사이트에서 받은 토큰을 로컬 브라우저에 직접 넣어** 씁니다. OAuth 리다이렉트가 로컬로 안 돌아와서 생긴 우회법. 로그인 필요한 화면도 로컬 테스트 가능 |
-| 관광 데이터 | **관광공사 API 장애 → 목 데이터 모드로 개발 중** → [tourism-api-down-mock-mode.md](problem/tourism-api-down-mock-mode.md)                                  |
-| 그 외       | 로그인·위시·일정·카카오지도는 정상                                                                                                                         |
+| 항목        | 상태                                                                                                                                                                              |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 백엔드      | **AWS 배포본을 씁니다.** 로컬 Docker 안 띄웁니다 (`HANDOFF.md`의 docker compose 안내는 과거 기록)                                                                                 |
+| CORS        | 로컬 → 배포 API는 `next.config.ts`의 `rewrites()` 프록시 경유 → [cors-dev-proxy-workaround.md](problem/cors-dev-proxy-workaround.md)                                              |
+| 로그인      | 목 모드에서는 로그인 버튼 클릭 즉시 가짜 로그인. 목 모드가 아니면 배포 사이트에서 받은 토큰을 로컬 브라우저에 직접 넣어 씁니다(OAuth 리다이렉트가 로컬로 안 돌아와서 생긴 우회법) |
+| 백엔드 전체 | **공공데이터포털 API 장애 + QA 대응 → 로그인 포함 전체 목 데이터 모드** → [backend-full-mock-mode.md](problem/backend-full-mock-mode.md)                                          |
+| 카카오지도  | 정상 (목 모드와 무관)                                                                                                                                                             |
 
 `.env`는 gitignore입니다. 목 모드를 쓰려면 아래 한 줄이 필요합니다(없으면 실 API를 부르고 실패합니다).
 
 ```
-NEXT_PUBLIC_USE_MOCK_TOURISM_API=true
+NEXT_PUBLIC_USE_MOCK_API=true
 ```
 
 **`backend/docs`(api-spec.md 포함)에 outdated한 항목이 있습니다.** 명세를 그대로 믿지 말고

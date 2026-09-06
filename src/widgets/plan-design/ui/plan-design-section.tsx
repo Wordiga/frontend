@@ -7,6 +7,7 @@ import { getApiErrorMessage } from "@/shared/api/api-error";
 
 import {
   useSigunguList,
+  useTourismCategories,
   useTourismContentList,
 } from "@/entities/tourism-content/api/tourism-content-queries";
 import { resolveRegionName } from "@/entities/tourism-content/lib/region-name";
@@ -16,7 +17,7 @@ import type { WorkshopSearchCondition } from "@/features/generate-plan/model/typ
 
 import {
   DEFAULT_PLAN_TAB,
-  getTabContentTypeId,
+  getTabThemeCode,
   type PlanTabId,
 } from "../model/plan-tabs";
 
@@ -89,6 +90,9 @@ export function PlanDesignSection({
 }: Props) {
   const [activeTab, setActiveTab] = useState<PlanTabId>(DEFAULT_PLAN_TAB);
   const [sigunguCode, setSigunguCode] = useState<string | null>(null);
+  const [selectedCategoryCodes, setSelectedCategoryCodes] = useState<string[]>(
+    [],
+  );
   const [page, setPage] = useState(1);
   const [hoveredContentId, setHoveredContentId] = useState<string | null>(null);
   const [selectedContentId, setSelectedContentId] = useState<string | null>(
@@ -96,7 +100,17 @@ export function PlanDesignSection({
   );
 
   const isRecommended = activeTab === "RECOMMENDED";
+  const activeThemeCode = getTabThemeCode(activeTab);
   const { data: sigunguList } = useSigunguList();
+  const { data: themeCategoryGroups } = useTourismCategories();
+
+  // 활성 테마의 세부 카테고리만 헤더 칩으로 보여줍니다 (추천 탭은 테마가 없어 빈 배열).
+  const activeCategories = useMemo(
+    () =>
+      themeCategoryGroups?.find((group) => group.theme.code === activeThemeCode)
+        ?.categories ?? [],
+    [themeCategoryGroups, activeThemeCode],
+  );
 
   const getRegionName = useCallback(
     (content: TourismContentSummary) =>
@@ -125,7 +139,9 @@ export function PlanDesignSection({
   const categoryList = useTourismContentList(
     {
       type: "POPULAR",
-      contentTypeId: getTabContentTypeId(activeTab),
+      theme: activeThemeCode,
+      category:
+        selectedCategoryCodes.length > 0 ? selectedCategoryCodes : undefined,
       lDongSignguCd: sigunguCode ?? undefined,
       // 백엔드 `page`는 0부터입니다. 화면은 1부터 세므로 여기서 한 번만 변환합니다.
       page: page - 1,
@@ -169,12 +185,29 @@ export function PlanDesignSection({
 
   const handleTabChange = (tab: PlanTabId) => {
     setActiveTab(tab);
+    setSelectedCategoryCodes([]);
     setPage(1);
     setSelectedContentId(null);
   };
 
   const handleSigunguChange = (code: string | null) => {
     setSigunguCode(code);
+    setPage(1);
+    setSelectedContentId(null);
+  };
+
+  const handleCategoryToggle = (code: string) => {
+    setSelectedCategoryCodes((current) =>
+      current.includes(code)
+        ? current.filter((selected) => selected !== code)
+        : [...current, code],
+    );
+    setPage(1);
+    setSelectedContentId(null);
+  };
+
+  const handleClearCategories = () => {
+    setSelectedCategoryCodes([]);
     setPage(1);
     setSelectedContentId(null);
   };
@@ -188,6 +221,10 @@ export function PlanDesignSection({
           onSigunguChange={handleSigunguChange}
           activeTab={activeTab}
           onTabChange={handleTabChange}
+          categories={activeCategories}
+          selectedCategoryCodes={selectedCategoryCodes}
+          onCategoryToggle={handleCategoryToggle}
+          onClearCategories={handleClearCategories}
         />
 
         {isPending && <PlanDesignSkeleton />}

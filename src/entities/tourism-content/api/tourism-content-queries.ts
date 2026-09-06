@@ -9,6 +9,7 @@ import type {
 
 import {
   getSigunguList,
+  getTourismCategories,
   getTourismContentDetail,
   getTourismContentList,
 } from "./tourism-content-api";
@@ -27,6 +28,7 @@ export const tourismContentKeys = {
   detail: (contentId: string, params: TourismContentDetailParams = {}) =>
     [...tourismContentKeys.details(), contentId, params] as const,
   sigungu: () => [...tourismContentKeys.all, "sigungu"] as const,
+  categories: () => [...tourismContentKeys.all, "categories"] as const,
 };
 
 interface UseTourismContentListOptions {
@@ -67,6 +69,18 @@ export function useSigunguList() {
   return useQuery({
     queryKey: tourismContentKeys.sigungu(),
     queryFn: () => getSigunguList(),
+    staleTime: Infinity,
+  });
+}
+
+/**
+ * 테마·카테고리 옵션. 일정설계 화면 상단 탭(테마)·하단 칩(카테고리)이 씁니다.
+ * 고정 정책 목록이라 세션 동안은 다시 가져올 필요가 없어 staleTime을 길게 둡니다.
+ */
+export function useTourismCategories() {
+  return useQuery({
+    queryKey: tourismContentKeys.categories(),
+    queryFn: () => getTourismCategories(),
     staleTime: Infinity,
   });
 }

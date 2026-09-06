@@ -27,6 +27,8 @@ const mockContents: TourismContentSummary[] = Array.from(
     mapx: 126.9891281,
     mapy: 36.8051452,
     categoryName: "관광지",
+    theme: { code: "ATTRACTION_EXPERIENCE", name: "관광지/체험" },
+    category: { code: "HS", name: "역사관광" },
     recommendationScore: 90 - index,
     satisfaction: null,
     isWished: false,

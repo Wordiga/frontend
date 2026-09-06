@@ -25,7 +25,7 @@ import type { WorkshopSearchCondition } from "@/features/generate-plan/model/typ
 import { useGeneratePlan } from "@/features/generate-plan/model/use-generate-plan";
 
 import { usePlanCartStore } from "../model/plan-cart-store";
-import { getPlanTabForContentType, PLAN_TABS } from "../model/plan-tabs";
+import { getPlanTabForTheme, PLAN_TABS } from "../model/plan-tabs";
 
 import { PlanCartCard } from "./plan-cart-card";
 
@@ -156,7 +156,7 @@ export function PlanCartDrawer({
                 {CART_GROUP_TABS.map((tab) => {
                   const groupItems = items.filter(
                     (item) =>
-                      getPlanTabForContentType(item.contentTypeId) === tab.id,
+                      getPlanTabForTheme(item.theme?.code ?? null) === tab.id,
                   );
 
                   return (

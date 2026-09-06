@@ -137,7 +137,7 @@
 
 **단, 문자열 파싱 가정은 아직 실데이터로 검증되지 않았습니다** — 관광공사 API 장애로
 목 데이터로만 확인했습니다. 복구 직후 아래를 다시 확인하세요
-(→ [problem/tourism-api-down-mock-mode.md](../problem/tourism-api-down-mock-mode.md)):
+(→ [problem/backend-full-mock-mode.md](../problem/backend-full-mock-mode.md)):
 
 1. `<br>`로 줄이 나뉘고 **첫 줄이 요약, 나머지가 펼침 내용**이다
 2. 요금은 한 줄 안에서 `/`로 갈린다

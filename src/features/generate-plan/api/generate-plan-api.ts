@@ -1,6 +1,11 @@
 import { api } from "@/shared/api/instance";
+import { env } from "@/shared/config/env";
 
 import type { GeneratePlanRequest, GeneratePlanResponse } from "../model/types";
+
+// ⚠️ [임시] 백엔드 전체 목 모드 동안만 쓰는 임시 경로입니다.
+// → docs/problem/backend-full-mock-mode.md
+import { generateMockPlan } from "./generate-plan-mock";
 
 /**
  * AI 일정 생성 및 저장 (api-spec.md 7)
@@ -13,5 +18,7 @@ import type { GeneratePlanRequest, GeneratePlanResponse } from "../model/types";
  * 일반 스피너가 아니라 전용 로딩 화면이 필요합니다.
  */
 export function generatePlan(body: GeneratePlanRequest) {
+  if (env.useMockApi) return generateMockPlan(body);
+
   return api.post<GeneratePlanResponse>("/api/v1/plans/generate", body);
 }
