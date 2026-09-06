@@ -9,10 +9,7 @@ import { useIsOutOfView } from "@/shared/lib/use-is-out-of-view";
 import { Button } from "@/shared/ui/button";
 
 import { useTourismContentDetail } from "@/entities/tourism-content/api/tourism-content-queries";
-import {
-  buildCommonRows,
-  buildIntroRows,
-} from "@/entities/tourism-content/lib/intro-display";
+import { buildDetailRows } from "@/entities/tourism-content/lib/intro-display";
 import {
   CONTENT_TYPE_LABEL,
   type TourismContentSummary,
@@ -76,10 +73,9 @@ export function PlanDesignDetailModal({
     content.categoryName ?? CONTENT_TYPE_LABEL[content.contentTypeId];
   const subtitle = [regionName, category].filter(Boolean).join(" · ");
 
-  const introRows = data
-    ? buildIntroRows(content.contentTypeId, data.intro)
+  const detailRows = data
+    ? buildDetailRows(content.contentTypeId, data.intro, data.common)
     : [];
-  const commonRows = data ? buildCommonRows(data.common) : [];
 
   const addToPlanButton = (
     <Button size="lg" className="w-full" disabled>
@@ -180,7 +176,7 @@ export function PlanDesignDetailModal({
                 <PlanDesignFitScore satisfaction={content.satisfaction} />
               )}
 
-              <PlanDesignDetailInfo rows={[...introRows, ...commonRows]} />
+              <PlanDesignDetailInfo rows={detailRows} />
 
               {data.common.overview && (
                 <div className="flex flex-col gap-2 border-t border-zinc-100 pt-4">

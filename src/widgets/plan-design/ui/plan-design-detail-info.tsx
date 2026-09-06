@@ -39,12 +39,6 @@ function InfoRow({ row }: { row: IntroDisplayRow }) {
 
       <div className="flex min-w-0 flex-1 items-start gap-2">
         <div className="flex min-w-0 flex-1 items-start gap-1">
-          {row.label && (
-            <span className="text-body-medium-bold shrink-0 text-zinc-800">
-              {row.label}
-            </span>
-          )}
-
           {row.href ? (
             <a
               href={row.href}
