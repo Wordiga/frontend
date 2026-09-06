@@ -125,6 +125,12 @@ NEXT_PUBLIC_USE_MOCK_API=true
 - 시군구 17곳에 흩뿌린 좌표 → 지도 마커 확인용
 - 사진 개수 1/2/3/4/5장 → 갤러리 분기 확인용, 일부는 `firstImage: null`로 폴백 확인
 - 250ms 지연 → 스켈레톤·로딩 상태 확인용
+- **시군구 17 × 관광타입 8 × 6건 = 816건** — 일정설계 화면에서 지역 + 테마(탭)를 같이
+  걸러도(탭 하나당 대표 관광타입 1개만 조회) 결과가 비어 보이지 않도록 모든 조합에 최소
+  6건씩 채웠습니다 (2026-09-07 확장, 이전엔 54건 고정 시드라 조합에 따라 비어 보였습니다)
+- **사진은 `picsum.photos` 시드 이미지**(`mockImageUrl()`)를 씁니다 — 콘텐츠마다, 같은
+  콘텐츠 안의 사진마다도 전부 다른 사진이 나옵니다. 실 콘텐츠 ID 없이는 진짜 TourAPI
+  이미지 URL을 알 수 없어 대신 씁니다(`next.config.ts`에 `picsum.photos` 허용 추가)
 
 ### 실제와 다른 점 (알고 두는 것)
 
@@ -148,6 +154,7 @@ NEXT_PUBLIC_USE_MOCK_API=true
    - 각 `*-api.ts`의 목 import·`if (env.useMockApi)` 분기 제거 (5개 파일)
    - `src/features/auth-login/model/use-oauth.ts`의 목 분기 제거
    - `src/shared/config/env.ts`의 `useMockApi` 제거
+   - `next.config.ts`의 `picsum.photos` remotePattern 제거
    - 이 문서 삭제
 3. 복구 직후 **파싱 가정을 실데이터로 검증**하세요 — 목은 어디까지나 흉내입니다
    → [checklist/planning-design-pending.md](../checklist/planning-design-pending.md) B-14

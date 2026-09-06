@@ -2,7 +2,7 @@ import { mockDelay } from "@/shared/api/mock/mock-delay";
 import {
   getMockContentDetailParts,
   MOCK_CONTENTS,
-  MOCK_IMAGE_URLS,
+  mockImageUrl,
   SIGUNGU_LIST,
 } from "@/shared/api/mock/tourism-catalog";
 
@@ -79,7 +79,7 @@ export function getMockTourismContentDetail(
   // 실 API는 visitDate·ageGroups로 만족도를 다시 계산하지만, 목은 고정값을 돌려줍니다.
   _params: TourismContentDetailParams = {},
 ): Promise<TourismContentDetailResponse> {
-  const { summary, seed, seedIndex } = getMockContentDetailParts(contentId);
+  const { summary, seed, imageCount } = getMockContentDetailParts(contentId);
 
   return mockDelay({
     common: {
@@ -97,8 +97,8 @@ export function getMockTourismContentDetail(
       lDongSignguCd: summary.lDongSignguCd,
     },
     details: [],
-    images: Array.from({ length: seed.imageCount }, (_, index) => ({
-      imageUrl: MOCK_IMAGE_URLS[(seedIndex + index) % MOCK_IMAGE_URLS.length],
+    images: Array.from({ length: imageCount }, (_, index) => ({
+      imageUrl: mockImageUrl(`${summary.contentId}-img-${index}`),
       imageName: `${summary.title} 사진 ${index + 1}`,
     })),
     intro: seed.intro,

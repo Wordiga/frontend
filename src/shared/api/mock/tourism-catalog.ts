@@ -11,6 +11,10 @@
  * 동일하도록 맞췄습니다 — 그래서 각 entity의 mock 파일에서 그대로 반환해도
  * 구조적으로 타입이 맞습니다. 실 API가 돌아오면 이 파일과 이를 참조하는
  * `*-mock.ts` 파일들을 통째로 지우면 됩니다.
+ *
+ * **시군구(17) × 관광타입(8) 조합마다 여러 건씩 만듭니다** — 일정설계 화면에서
+ * 특정 지역 + 특정 테마(탭)를 같이 골라도 결과가 비어 보이지 않게 하려는 목적입니다
+ * (탭 하나당 대표 관광타입 1개만 조회하므로, 그 타입이 지역마다 몇 건은 있어야 함).
  */
 
 export interface MockSatisfactionScoreComponent {
@@ -107,28 +111,30 @@ const CATEGORY_NAME: Record<string, string> = {
   "39": "음식점",
 };
 
+/** 목록·상세·장바구니가 조회하는 관광타입 8종 전부 — 지역×타입 조합 생성에 씁니다. */
+const CONTENT_TYPE_IDS = Object.keys(CATEGORY_NAME);
+
 interface MockSeed {
   title: string;
   contentTypeId: string;
-  sigunguCode: string;
   intro: MockTourismContentIntro;
   homepage?: string;
   tel?: string;
-  imageCount: number;
 }
 
 /**
- * 관광타입별로 하나씩은 있도록 짠 씨앗 데이터.
+ * 관광타입별 상세정보 템플릿. 타입 `12`는 두 갈래(문화유산 여부·연락처 유무)를
+ * 확인할 수 있게 두 개를 뒀습니다 — 나머지는 하나씩입니다.
  *
- * 상세정보 규칙(`entities/tourism-content/lib/intro-display.ts`)의 모든 갈래를
- * 한 번씩 지나가도록 값을 골랐습니다.
+ * 상세정보 규칙(`entities/tourism-content/lib/intro-display.ts`)의 갈래를
+ * 지나가도록 값을 골랐습니다: `<br>`로 이어진 여러 줄, `/`로 나열된 요금,
+ * `가능(최초 60분 무료)`처럼 붙어 오는 주차 문자열, `"0"`/`"1"` 여부 플래그,
+ * 앵커 여러 개가 든 홈페이지, 연락처 없음(`infoCenter` 폴백) 등.
  */
 const SEEDS: MockSeed[] = [
   {
     title: "상화원",
     contentTypeId: "12",
-    sigunguCode: "180",
-    imageCount: 5,
     homepage:
       '<a href="http://www.sanghwawon.com" target="_blank">http://www.sanghwawon.com</a><a href="https://instagram.com/sanghwawon">인스타그램</a><a href="https://pf.kakao.com/sanghwawon">카카오채널</a>',
     tel: "041-931-9200",
@@ -149,8 +155,6 @@ const SEEDS: MockSeed[] = [
   {
     title: "천흥사지 당간지주",
     contentTypeId: "12",
-    sigunguCode: "133",
-    imageCount: 1,
     tel: "041-521-5169",
     intro: {
       useTime: "상시 개방<br>기상 악화 시 출입이 제한될 수 있습니다.",
@@ -165,8 +169,6 @@ const SEEDS: MockSeed[] = [
   {
     title: "백제문화체험박물관",
     contentTypeId: "14",
-    sigunguCode: "150",
-    imageCount: 3,
     homepage:
       '<a href="https://www.baekje-museum.kr" target="_blank">https://www.baekje-museum.kr</a>',
     tel: "041-840-8290",
@@ -185,8 +187,6 @@ const SEEDS: MockSeed[] = [
   {
     title: "천안흥타령춤축제",
     contentTypeId: "15",
-    sigunguCode: "133",
-    imageCount: 4,
     homepage:
       '<a href="https://www.cheonanfestival.com" target="_blank">https://www.cheonanfestival.com</a><a href="https://blog.naver.com/cheonanfest">블로그</a>',
     tel: "041-900-7021",
@@ -200,10 +200,15 @@ const SEEDS: MockSeed[] = [
     },
   },
   {
+    title: "백제 문화유산 순례길",
+    contentTypeId: "25",
+    intro: {
+      infoCenter: "041-830-2523",
+    },
+  },
+  {
     title: "안면도 짚트랙",
     contentTypeId: "28",
-    sigunguCode: "430",
-    imageCount: 2,
     intro: {
       useTime: "09:00 - 17:00",
       openPeriod: "3월 ~ 11월 (동절기 휴장)",
@@ -217,8 +222,6 @@ const SEEDS: MockSeed[] = [
   {
     title: "신라스테이 천안",
     contentTypeId: "32",
-    sigunguCode: "133",
-    imageCount: 5,
     homepage:
       '<a href="https://www.shillastay.com/cheonan" target="_blank">https://www.shillastay.com/cheonan</a>',
     tel: "041-590-1000",
@@ -244,8 +247,6 @@ const SEEDS: MockSeed[] = [
   {
     title: "예산 전통시장",
     contentTypeId: "38",
-    sigunguCode: "410",
-    imageCount: 2,
     tel: "041-339-8283",
     intro: {
       fairDay: "매월 5, 10일",
@@ -261,8 +262,6 @@ const SEEDS: MockSeed[] = [
   {
     title: "공주집",
     contentTypeId: "39",
-    sigunguCode: "150",
-    imageCount: 3,
     tel: "041-856-0093",
     intro: {
       openTime:
@@ -279,121 +278,148 @@ const SEEDS: MockSeed[] = [
       smoking: "금연",
     },
   },
-  {
-    title: "백제 문화유산 순례길",
-    contentTypeId: "25",
-    sigunguCode: "330",
-    imageCount: 1,
-    intro: {
-      infoCenter: "041-830-2523",
-    },
-  },
 ];
 
-/**
- * 목 갤러리에 쓸 이미지.
- *
- * **아무 호스트나 쓸 수 없습니다** — `next/image`는 `next.config.ts`의
- * `remotePatterns`에 없는 호스트를 만나면 렌더 중에 예외를 던져서 페이지가
- * 통째로 죽습니다. 이미 허용된 관광공사 이미지 호스트를 그대로 씁니다.
- */
-export const MOCK_IMAGE_URLS = [
-  "https://tong.visitkorea.or.kr/cms/resource/35/4056635_image2_1.jpg",
-  "https://tong.visitkorea.or.kr/cms/resource/92/2860492_image2_1.jpg",
-  "https://tong.visitkorea.or.kr/cms/resource/23/2678623_image2_1.jpg",
-  "https://tong.visitkorea.or.kr/cms/resource/44/2664544_image2_1.jpg",
-  "https://tong.visitkorea.or.kr/cms/resource/57/2669657_image2_1.jpg",
-];
-
-/** 목록을 채울 만큼 씨앗을 늘립니다. 시군구를 돌려가며 붙여 지도에 흩어지게 합니다. */
-export const MOCK_CONTENTS: MockTourismContentSummary[] = Array.from(
-  { length: 54 },
-  (_, index) => {
-    const seed = SEEDS[index % SEEDS.length];
-    const round = Math.floor(index / SEEDS.length);
-    const sigunguCode =
-      round === 0
-        ? seed.sigunguCode
-        : SIGUNGU_LIST[(index * 5 + round) % SIGUNGU_LIST.length].code;
-    const center = SIGUNGU_CENTER[sigunguCode];
-
-    const spreadX = (((index * 37) % 100) - 50) / 900;
-    const spreadY = (((index * 53) % 100) - 50) / 900;
-
-    return {
-      contentId: `mock-${index + 1}`,
-      contentTypeId: seed.contentTypeId,
-      title: round === 0 ? seed.title : `${seed.title} ${round + 1}호점`,
-      addr1: `충청남도 ${SIGUNGU_LIST.find((area) => area.code === sigunguCode)?.name ?? ""} 목데이터로 ${index + 1}`,
-      firstImage:
-        index % 5 === 4
-          ? null
-          : MOCK_IMAGE_URLS[index % MOCK_IMAGE_URLS.length],
-      lDongSignguCd: null,
-      mapx: center.mapx + spreadX,
-      mapy: center.mapy + spreadY,
-      categoryName: CATEGORY_NAME[seed.contentTypeId] ?? null,
-      recommendationScore: 95 - (index % 30),
-      satisfaction:
-        index % 4 === 3
-          ? null
-          : {
-              totalScore: 72 + (index % 25),
-              popularityScore: {
-                score: 80,
-                weight: 0.3,
-                imputed: false,
-                reason: "최근 3개월 방문 수요가 상위 10%입니다.",
-                source: "mock",
-              },
-              ageFitScore: {
-                score: 74,
-                weight: 0.3,
-                imputed: false,
-                reason: "선택한 연령대의 재방문율이 높습니다.",
-                source: "mock",
-              },
-              stayFitScore: {
-                score: 60,
-                weight: 0.2,
-                imputed: true,
-                reason: null,
-                source: null,
-              },
-              comfortScore: {
-                score: 68,
-                weight: 0.2,
-                imputed: false,
-                reason: "단체 이동 동선이 짧습니다.",
-                source: "mock",
-              },
-              calculatedAt: "2026-09-06T09:00:00",
-            },
-      isWished: index % 7 === 0,
-    };
+/** 관광타입 ID → 그 타입의 시드 템플릿(들). `12`만 2개, 나머지는 1개씩입니다. */
+const SEEDS_BY_TYPE: Record<string, MockSeed[]> = SEEDS.reduce(
+  (map, seed) => {
+    (map[seed.contentTypeId] ??= []).push(seed);
+    return map;
   },
+  {} as Record<string, MockSeed[]>,
 );
 
-export function mockSeedIndexOf(contentId: string): number {
-  const index = Number(contentId.replace("mock-", "")) - 1;
-  return Number.isNaN(index) ? 0 : index;
+/**
+ * `picsum.photos`의 시드 기반 랜덤 이미지. 문자열 시드마다 다른 사진이 고정으로
+ * 나와서 **콘텐츠마다 서로 다른 사진**을 쉽게 만들 수 있습니다(`next.config.ts`
+ * `remotePatterns`에 등록됨). 실 TourAPI 이미지 호스트(`tong.visitkorea.or.kr`)는
+ * 실제 콘텐츠 ID 없이는 유효한 URL을 알 수 없어 대신 씁니다.
+ */
+export function mockImageUrl(seed: string, width = 640, height = 480): string {
+  return `https://picsum.photos/seed/${encodeURIComponent(seed)}/${width}/${height}`;
 }
 
-function mockSeedOf(contentId: string): MockSeed {
-  return SEEDS[mockSeedIndexOf(contentId) % SEEDS.length];
+/** 지역×타입 조합마다 만드는 건수. 6이면 카드 그리드(2×3) 한 페이지를 채웁니다. */
+const ITEMS_PER_REGION_TYPE = 6;
+
+interface GeneratedContent {
+  summary: MockTourismContentSummary;
+  seed: MockSeed;
+  imageCount: number;
 }
+
+function buildCatalog(): GeneratedContent[] {
+  const generated: GeneratedContent[] = [];
+  let index = 0;
+
+  for (const sigungu of SIGUNGU_LIST) {
+    const center = SIGUNGU_CENTER[sigungu.code];
+
+    CONTENT_TYPE_IDS.forEach((contentTypeId, typeIndex) => {
+      const variants = SEEDS_BY_TYPE[contentTypeId];
+
+      for (let n = 0; n < ITEMS_PER_REGION_TYPE; n++) {
+        const seed = variants[n % variants.length];
+        const contentId = `mock-${index + 1}`;
+
+        // 같은 지역 안에서도 마커가 겹치지 않도록 타입·순번 조합으로 흩뿌립니다.
+        const spreadX = (((index * 37 + typeIndex * 11) % 100) - 50) / 900;
+        const spreadY = (((index * 53 + typeIndex * 7) % 100) - 50) / 900;
+
+        const title =
+          n === 0
+            ? `${sigungu.name} ${seed.title}`
+            : `${sigungu.name} ${seed.title} ${n + 1}호점`;
+
+        const summary: MockTourismContentSummary = {
+          contentId,
+          contentTypeId,
+          title,
+          addr1: `충청남도 ${sigungu.name} 목데이터로 ${index + 1}`,
+          // 5건 중 1건은 대표 이미지 없음 → `ImageWithFallback` 폴백 확인용.
+          firstImage: index % 5 === 4 ? null : mockImageUrl(contentId),
+          lDongSignguCd: null,
+          mapx: center.mapx + spreadX,
+          mapy: center.mapy + spreadY,
+          categoryName: CATEGORY_NAME[contentTypeId] ?? null,
+          recommendationScore: 60 + ((index * 7) % 40),
+          satisfaction:
+            index % 4 === 3
+              ? null
+              : {
+                  totalScore: 72 + (index % 25),
+                  popularityScore: {
+                    score: 80,
+                    weight: 0.3,
+                    imputed: false,
+                    reason: "최근 3개월 방문 수요가 상위 10%입니다.",
+                    source: "mock",
+                  },
+                  ageFitScore: {
+                    score: 74,
+                    weight: 0.3,
+                    imputed: false,
+                    reason: "선택한 연령대의 재방문율이 높습니다.",
+                    source: "mock",
+                  },
+                  stayFitScore: {
+                    score: 60,
+                    weight: 0.2,
+                    imputed: true,
+                    reason: null,
+                    source: null,
+                  },
+                  comfortScore: {
+                    score: 68,
+                    weight: 0.2,
+                    imputed: false,
+                    reason: "단체 이동 동선이 짧습니다.",
+                    source: "mock",
+                  },
+                  calculatedAt: "2026-09-06T09:00:00",
+                },
+          isWished: index % 7 === 0,
+        };
+
+        generated.push({
+          summary,
+          seed,
+          // 사진 개수 1~5장을 골고루 섞어 갤러리 분기(1/2/3장+)를 확인합니다.
+          imageCount: 1 + (index % 5),
+        });
+
+        index++;
+      }
+    });
+  }
+
+  return generated;
+}
+
+const CATALOG = buildCatalog();
+
+/** 17개 시군구 × 8개 관광타입 × {@link ITEMS_PER_REGION_TYPE}건. */
+export const MOCK_CONTENTS: MockTourismContentSummary[] = CATALOG.map(
+  (item) => item.summary,
+);
+
+const CATALOG_BY_ID = new Map(
+  CATALOG.map((item) => [item.summary.contentId, item]),
+);
 
 export function findMockContent(
   contentId: string,
 ): MockTourismContentSummary | undefined {
-  return MOCK_CONTENTS.find((item) => item.contentId === contentId);
+  return CATALOG_BY_ID.get(contentId)?.summary;
 }
 
 export function getMockContentDetailParts(contentId: string) {
-  const summary = findMockContent(contentId) ?? MOCK_CONTENTS[0];
-  const seed = mockSeedOf(summary.contentId);
-  const seedIndex = mockSeedIndexOf(summary.contentId);
-  return { summary, seed, seedIndex };
+  const entry = CATALOG_BY_ID.get(contentId) ?? CATALOG[0];
+  return {
+    summary: entry.summary,
+    seed: entry.seed,
+    imageCount: entry.imageCount,
+  };
 }
 
 /**

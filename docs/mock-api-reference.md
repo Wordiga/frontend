@@ -31,14 +31,14 @@
     {
       "contentId": "mock-1",
       "contentTypeId": "12",
-      "title": "상화원",
-      "addr1": "충청남도 보령시 목데이터로 1",
-      "firstImage": "https://tong.visitkorea.or.kr/cms/resource/35/4056635_image2_1.jpg",
+      "title": "천안시 상화원",
+      "addr1": "충청남도 천안시 목데이터로 1",
+      "firstImage": "https://picsum.photos/seed/mock-1/640/480",
       "lDongSignguCd": null,
-      "mapx": 126.6127,
-      "mapy": 36.3333,
+      "mapx": 127.1139,
+      "mapy": 36.8151,
       "categoryName": "관광지",
-      "recommendationScore": 95,
+      "recommendationScore": 67,
       "satisfaction": {
         "totalScore": 72,
         "...": "SatisfactionScoreComponent 4종"
@@ -52,8 +52,12 @@
 }
 ```
 
-54건 고정 시드(`shared/api/mock/tourism-catalog.ts`)를 `contentTypeId`·`lDongSignguCd`(→ `addr1`
-문자열 매칭)·`keyword`로 필터링, `type=SEASONAL`이면 뒤집어서 정렬만 다르게 흉내 냅니다.
+**시군구 17 × 관광타입 8 × 6건 = 816건** 고정 시드(`shared/api/mock/tourism-catalog.ts`)를
+`contentTypeId`·`lDongSignguCd`(→ `addr1` 문자열 매칭)·`keyword`로 필터링, `type=SEASONAL`이면
+뒤집어서 정렬만 다르게 흉내 냅니다. **모든 시군구가 8개 관광타입 각각 6건씩 가지고 있어**, 일정설계
+화면에서 지역 + 테마(탭)를 같이 걸러도 결과가 비어 보이지 않습니다. 대표 이미지는 `picsum.photos`
+시드 이미지(`mockImageUrl()`)라 콘텐츠마다 서로 다른 사진이 나옵니다 — 5건 중 1건은 `firstImage: null`로
+폴백 확인용으로 비워둡니다.
 
 ### `GET /api/v1/tourism/contents/{contentId}`
 
@@ -62,20 +66,20 @@
   "common": {
     "contentId": "mock-1",
     "contentTypeId": "12",
-    "title": "상화원",
+    "title": "천안시 상화원",
     "tel": "041-931-9200",
     "homepage": "<a href=\"http://www.sanghwawon.com\">...</a>",
-    "addr1": "충청남도 보령시 목데이터로 1",
-    "mapx": 126.6127,
-    "mapy": 36.3333,
-    "overview": "상화원은(는) 목 데이터로 만든 설명입니다. ...",
+    "addr1": "충청남도 천안시 목데이터로 1",
+    "mapx": 127.1139,
+    "mapy": 36.8151,
+    "overview": "천안시 상화원은(는) 목 데이터로 만든 설명입니다. ...",
     "lDongSignguCd": null
   },
   "details": [],
   "images": [
     {
-      "imageUrl": "https://tong.visitkorea.or.kr/...jpg",
-      "imageName": "상화원 사진 1"
+      "imageUrl": "https://picsum.photos/seed/mock-1-img-0/640/480",
+      "imageName": "천안시 상화원 사진 1"
     }
   ],
   "intro": {
@@ -86,6 +90,9 @@
   "satisfaction": { "totalScore": 72, "...": "..." }
 }
 ```
+
+사진 1~5장을 콘텐츠마다 다르게 섞어 갤러리 분기(1장/2장/3장+)를 확인합니다. 각 사진도
+`{contentId}-img-{순번}`을 시드로 써서 같은 콘텐츠 안에서도 서로 다른 사진이 나옵니다.
 
 ### `GET /api/v1/tourism/contents/sigungu`
 
