@@ -1,21 +1,26 @@
 # 기획·디자인 확인 항목
 
-- **최종 확인**: 2026-08-24
+- **최종 확인**: 2026-09-05
+- 팀 회의에서 다시 논의하기로 한 **잠정 결정**은 별도 파일에 있습니다 → [team-review-pending.md](team-review-pending.md)
 - 각 항목은 **답이 정해져야** 구현할 수 있습니다. 코드는 임시 동작으로 막아둔 상태입니다
 
 ---
 
-## ☐ B-1. 검색바 입력값 → API 파라미터 매핑 규칙
+## ~~B-1. 검색바 입력값 → API 파라미터 매핑 규칙~~ — 결정 완료 (2026-09-05)
 
-일정설계 페이지에서 쓸 값이라 아직 변환 코드를 넣지 않았습니다 → [todo/schedule-design-page.md](../todo/schedule-design-page.md)
+`POST /api/v1/plans/generate` 요청 본문으로의 변환 규칙이 모두 정해졌고,
+[features/generate-plan/lib/search-condition-mapper.ts](../../src/features/generate-plan/lib/search-condition-mapper.ts)에
+구현했습니다.
 
-| 프론트 스토어                          | API 파라미터                       | **정해야 할 것**                                                                                                                                                                                                                                                                                                                                                                          |
-| -------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ~~`month` (`2026-08`)~~                | ~~`visitDate` (`2026-08-20`)`~~    | **결정(2026-08-24): 해당 월 1일로 고정.** 콘텐츠 상세 화면의 만족도 조회에 이미 적용 → [tourism-content-detail-section.tsx](../../src/widgets/tourism-content-detail/ui/tourism-content-detail-section.tsx) 소비처는 [contents/[contentId]/page.tsx](<../../src/app/(routes)/contents/[contentId]/page.tsx>). 일정설계 페이지의 `POST /api/v1/plans/generate`에도 같은 규칙을 쓰면 됩니다 |
-| `stayType` (`day-trip`/`1n2d`/`2n3d`)  | `startDate`~`endDate`              | 시작일을 어떻게 정할지                                                                                                                                                                                                                                                                                                                                                                    |
-| `ageGroups` (`20s`, `50s-plus`)        | `ageGroups` (`20S`, `30S`)         | `50s-plus`에 대응하는 API 값                                                                                                                                                                                                                                                                                                                                                              |
-| `genderRatio` (`male`/`female`/`even`) | `maleRatio`+`femaleRatio` (합 100) | "남성 많음"이 몇 %인지 (70/30? 60/40?)                                                                                                                                                                                                                                                                                                                                                    |
-| `peopleCount` (UI 최대 `50+`)          | `participantCount` (1~100)         | `50+` 선택 시 서버로 보낼 값                                                                                                                                                                                                                                                                                                                                                              |
+| 프론트 스토어                 | API 파라미터              | 결정                                                     |
+| ----------------------------- | ------------------------- | -------------------------------------------------------- |
+| ~~`month` (`2026-08`)~~       | ~~`visitDate`~~           | **해당 월 1일** (2026-08-24, 콘텐츠 상세에 이미 적용)    |
+| `month` + `stayType`          | `startDate`~`endDate`     | 시작일 = **해당 월 1일**, 종료일 = 시작일 + 숙박수 (T-1) |
+| `ageGroups` (`50s-plus`)      | `ageGroups` (`10S`~`70S`) | `50s-plus` → **`50S`,`60S`,`70S`** (T-3)                 |
+| `genderRatio`                 | —                         | **보내지 않음** — 요청 본문에 성별 필드가 없음 (T-4)     |
+| `peopleCount` (UI 최대 `50+`) | `participantCount`        | 50 초과는 **50으로 전송**, 표기는 `50+` 유지 (T-2)       |
+
+**전부 잠정 결정이라 팀 회의 안건으로 올려둡니다** → [team-review-pending.md](team-review-pending.md)
 
 ## ☐ B-2. 비로그인 사용자가 하트를 눌렀을 때
 
@@ -47,13 +52,119 @@
 - **필요**: 디자인 확정
 - **관련 코드**: [tourism-content-carousel-section.tsx](../../src/widgets/tourism-content-carousel/ui/tourism-content-carousel-section.tsx)
 
-## ☐ B-8. 일정설계 페이지 URL이 단독으로 열렸을 때
+## ☐ B-8. 검색 조건 없이 일정설계 페이지에 들어왔을 때
 
-검색 조건은 `workshop-search-store`(Zustand 모듈 싱글턴)에 있고, **메인화면에서 이동하는 정상 경로에서는 그대로 유지됩니다.**
-다만 새로고침·URL 직접 입력·링크 공유로 진입하면 스토어가 초기값으로 돌아갑니다.
+**2026-09-05 정정**: 이전에는 "새로고침·URL 직접 입력·새 탭이면 스토어가 초기값으로 돌아간다"고
+적혀 있었으나 **사실이 아닙니다.** `workshop-search-store`는 `persist`(localStorage
+`workshop-search-storage`)를 쓰고 있어 그 경로에서도 조건이 유지됩니다.
 
-- **정해야 할 것**: 조건 없이 들어온 사용자에게 무엇을 보여줄지
-  - `/`로 되돌려보낸다 → 지금 구조(스토어만)로 충분합니다
-  - 그 자리에서 조건을 다시 받는다 / 링크 공유가 동작해야 한다 → 확정 조건을 URL 쿼리로도 실어야 합니다
+실제로 조건이 비는 경우는 두 가지뿐입니다.
+
+- **다른 사람에게 링크를 공유**했을 때 (받는 쪽 브라우저에는 저장된 값이 없음)
+- 검색을 한 번도 안 한 **첫 방문자**가 URL로 바로 들어왔을 때
+
+- **정해야 할 것**: 이때 무엇을 보여줄지 — `/`로 되돌려보낼지, 그 자리에서 조건을 다시 받을지
 - **판단 기준**: 만든 일정 링크를 남에게 공유하는 게 이 서비스에서 흔한 행동인가?
+  (흔하다면 확정 조건을 URL 쿼리로도 실어야 합니다. 입력 중 상태는 스토어에 그대로 두면 됩니다)
 - 상세: [todo/schedule-design-page.md](../todo/schedule-design-page.md)
+
+## ☐ B-9. 콘텐츠 상세 화면 인원수 입력이 만족도에 영향을 주지 않음
+
+`api-spec.md` a71e639(2026-09-02) 갱신으로 상세 조회(`GET /api/v1/tourism/contents/{contentId}`)의
+`participantCount`는 만족도(`satisfaction`) 점수에 전혀 반영되지 않고, 숙박 콘텐츠의
+`capacitySatisfied` 계산에만 쓰인다는 점이 명시되었습니다. 만족도는 `visitDate`·`ageGroups`로만 달라집니다.
+
+- **현재 프론트 동작**: [contents/[contentId]/page.tsx](<../../src/app/(routes)/contents/[contentId]/page.tsx>)의
+  `WorkshopSearchCard`가 날짜와 인원수를 함께 입력받아야 만족도 조회를 활성화하지만(`hasSearchInput`),
+  실제로 조회에는 날짜만 보냅니다. 인원수는 게이트 조건으로만 쓰이고 결과에는 영향이 없습니다
+  (dead parameter라 이번에 조회 호출에서 제거함 — [problem/stale-backend-api-doc.md](../problem/stale-backend-api-doc.md)와
+  같은 패턴 재발 방지 차원).
+- **정해야 할 것**: 인원수 입력을 이 화면에 계속 둘지, 두더라도 만족도가 아닌 다른 용도(예: 숙박
+  콘텐츠의 `capacitySatisfied` 안내)로 쓸지, 아니면 만족도 조회는 날짜만으로 충분하다고 보고 인원수
+  입력 자체를 없앨지 기획 확인 필요
+- UI 문구/레이아웃 변경은 보류. 코드는 실제 동작(인원수 미반영)에 맞게 정정 완료
+
+## ☐ B-10. 계정 관리(회원탈퇴) 화면 기획·디자인
+
+`DELETE /api/v1/me`(회원탈퇴, api-spec.md 17) API는 준비됐지만(`features/delete-account`) 이걸 노출할 화면이 없어 실제 탈퇴 버튼은 아직 어디에도 붙이지 않았습니다. 로그아웃은 [main-header.tsx](../../src/widgets/main-header/ui/main-header.tsx)에 바로 연결했지만(별도 UI 결정이 필요 없는 단순 동작), 탈퇴는 확인 절차가 있어야 하는 화면이라 보류합니다.
+
+- **정해야 할 것**: 계정 관리가 별도 페이지인지 헤더 드롭다운인지, 탈퇴 확인 UX(모달/재입력 등)
+- **관련 코드**: [use-delete-account.ts](../../src/features/delete-account/model/use-delete-account.ts) — 화면이 정해지면 이 훅을 가져다 붙이기만 하면 됩니다
+
+## ☐ B-11. 적합도 그라데이션 색 토큰이 없습니다
+
+일정설계 카드의 "90% 적합"은 목업에서 파랑(#7ab6ff) → 보라(#6200d9) 그라데이션
+텍스트인데, `tokens.css`에는 zinc 계열·red·black/white밖에 없습니다.
+
+- **현재 프론트 동작**: 색을 하드코딩하지 않는다는 원칙(CLAUDE.md)에 따라
+  **zinc-900 단색**으로 표시합니다
+- **필요**: 디자이너가 적합도 그라데이션 토큰을 `token.css`에 담아 주면 값만 반영하면 됩니다
+- **관련 코드**: [plan-design-content-list.tsx](../../src/widgets/plan-design/ui/plan-design-content-list.tsx)의 `FitScore`
+
+## ☐ B-12. 일정설계 "추천" 탭의 구획 구성
+
+목업에는 "겨울에 가장 인기 있는 관광지", "여럿이서 가기 좋은 맛집/카페" 두 구획이 있지만,
+그 제목이 고정 문구인지 계절·조건에 따라 바뀌는지, 어떤 목록을 붙일지 정해지지 않았습니다.
+백엔드는 구획 제목을 내려주지 않습니다.
+
+- **현재 프론트 동작**: 목업 문구를 그대로 쓰고, 각각 `SEASONAL`·`POPULAR` 목록을
+  임시로 짝지워 둔 상태입니다 (구획 구성은 파일 상단 배열 하나로 모아둔 설정값)
+- **관련 코드**: [plan-design-section.tsx](../../src/widgets/plan-design/ui/plan-design-section.tsx)의 `RECOMMEND_SECTIONS`
+
+## ☐ B-13. 장소 상세 모달의 "예상 혼잡도" 차트 — 데이터 없음
+
+스크롤 목업(Figma node-id=1861-17359) 하단에 시간대별 방문량 꿨은꽑선 차트와
+요일 토글이 있지만, `api-spec.md`에 해당 데이터가 없습니다
+(혼잡·congestion·시간대·요일 전부 확인). 상세 응답의 `monthlyWeather`는 월별 기후라 다릅니다.
+
+- **결정(2026-09-05)**: 이번 구현 범위에서 **제외**. 모달에 해당 구획을 넣지 않았습니다
+- **정해야 할 것**: 백엔드가 시간대·요일별 혼잡도를 줄 계획이 있는지.
+  없다면 목업에서 그 구획을 뺄야 합니다
+- **관련 코드**: [plan-design-detail-modal.tsx](../../src/widgets/plan-design/ui/plan-design-detail-modal.tsx)
+
+## ~~B-14. 상세정보 줄의 문구·접힘 기준~~ — 결정 완료 (2026-09-06)
+
+기획이 타입별 모달 세부구성과 라벨 접힘/펼침 정책을 주어 반영했습니다.
+규칙은 [intro-display.ts](../../src/entities/tourism-content/lib/intro-display.ts) 한 파일에 모여 있습니다.
+
+다음 세 가지를 추가로 확정받았습니다:
+
+| 항목               | 결정                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| 전화번호 출처      | **`common.tel` 사용.** `tel`이 비면 `infoCenter`로 폴백하고, 둘 다 있으면 한 줄만 보입니다(같은 번호가 두 번 나오지 않게) |
+| 행사·축제(15) 배치 | 현재 구현 유지 — 기본 배치 + 행사 기간·장소를 앞에 남김                                                                   |
+| 휴무일 "휴무" 부착 | 현재 구현 유지 — 원문에 휴무/휴관/휴점/휴업이 없으면 "휴무"를 붙입니다                                                    |
+
+**단, 문자열 파싱 가정은 아직 실데이터로 검증되지 않았습니다** — 관광공사 API 장애로
+목 데이터로만 확인했습니다. 복구 직후 아래를 다시 확인하세요
+(→ [problem/tourism-api-down-mock-mode.md](../problem/tourism-api-down-mock-mode.md)):
+
+1. `<br>`로 줄이 나뉘고 **첫 줄이 요약, 나머지가 펼침 내용**이다
+2. 요금은 한 줄 안에서 `/`로 갈린다
+3. 주차가 `가능(최초 60분 무료)`처럼 붙어 온다
+4. 휴게시간·입장마감 줄을 `휴게|브레이크|라스트오더|입장 마감|주문 마감`으로 판별한다
+5. 홈페이지가 `<a href="...">인스타그램</a>` 앵커로 온다
+6. `연중무휴|연중개방|없음|무휴`를 연중무휴로 본다
+
+## ☐ B-15. 일정 생성 성공 후 결과를 보여줄 화면이 없음
+
+장바구니의 "이대로 일정 생성하기"는 `POST /api/v1/plans/generate`를 호출하지만, 생성된
+일정(요일별 코스, 예상 비용 등)을 보여줄 "내 일정" 화면이 아직 없습니다
+(`docs/todo/ai-plan-proposal-frontend.md`).
+
+- **현재 프론트 동작**: drawer 안에서 제목·기간만 담은 간단한 완료 안내를 보여주고
+  "확인"을 누르면 drawer를 닫습니다(장바구니는 비우지 않습니다). AI 응답 대기(최대 45초) 중에는
+  drawer 안에서 스피너 + 안내 문구로 대체합니다 — 별도 전용 로딩 화면 목업은 아직 없습니다
+- **정해야 할 것**: "내 일정" 상세 화면이 생기면 성공 시 그 화면으로 이동시킬지,
+  지금처럼 drawer 안에서 끝낼지. 생성 성공 후 장바구니를 비울지도 함께 결정 필요
+- **관련 코드**: [plan-cart-drawer.tsx](../../src/widgets/plan-design/ui/plan-cart-drawer.tsx)
+
+## ☐ B-16. 이미 담은 장소를 상세 모달에서 다시 눌렀을 때의 버튼 모양
+
+Figma 목업(node-id=1861-17359 등)에는 "일정에 장소 담기" 버튼의 **비활성(자리만 잡음)** 상태만
+있고, 이미 담은 상태의 버튼 모양(라벨·색)은 없습니다.
+
+- **현재 프론트 동작**: 이미 담겨 있으면 `secondary` variant + "담았어요"로 바뀌고,
+  다시 누르면 장바구니에서 뺍니다(토글). 최대 개수(`MAX_SELECTED_CONTENT_COUNT`)에
+  닿으면 새로 담는 것만 버튼을 비활성화하고 안내 문구를 보여줍니다
+- **관련 코드**: [plan-design-detail-modal.tsx](../../src/widgets/plan-design/ui/plan-design-detail-modal.tsx)의 `addToPlanButton`

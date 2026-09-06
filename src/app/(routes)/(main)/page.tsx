@@ -34,12 +34,14 @@ function LoginQueryWatcher({
 }
 
 export default function Home() {
+  const router = useRouter();
   // 비로그인 사용자가 콘텐츠 카드의 하트를 눌렀을 때 로그인을 유도합니다.
   const [isLoginOpen, setIsLoginOpen] = useState(false);
 
   const handleSearch = () => {
-    // TODO: 일정설계 페이지가 만들어지면 검색 조건(workshop-search-store)을 넘겨 이동합니다.
-    // 해당 화면이 아직 기획되지 않아 라우팅을 붙이지 않았습니다. (docs/todo/schedule-design-page.md 참고)
+    // 검색 조건은 `workshop-search-store`(localStorage persist)에 남아 있어
+    // 일정설계 화면이 그대로 읽습니다 — 여기서 따로 실어 보낼 것이 없습니다.
+    router.push("/plan");
   };
 
   return (

@@ -1,18 +1,17 @@
 # 백엔드 확인·대기 항목
 
-- **최종 확인**: 2026-08-24
+- **최종 확인**: 2026-09-05
 - 각 항목은 **백엔드 담당자에게 물어보거나, 배포를 기다려야** 진행됩니다
 
 ---
 
 ## A. 물어봐야 할 것
 
-### ☐ A-1. `categoryName`은 정식 응답 필드인가?
+### ~~A-1. `categoryName`은 정식 응답 필드인가?~~ — 해결됨 (2026-09-05)
 
-실제 `TourismContentDto`에는 `categoryName`이 있는데 `api-spec.md` 응답 표에는 빠져 있습니다.
+`api-spec.md` a71e639(2026-09-02) 갱신으로 `items[].categoryName`이 정식 응답 필드로 등재됐습니다.
+`TourismContentSummary.categoryName`의 `?`를 제거했습니다 (여전히 nullable이라 `??` 라벨 대체 로직은 유지).
 
-- **현재 프론트 동작**: optional로 선언하고, 없으면 `contentTypeId` → 한글 라벨 매핑으로 대체
-- **정식이면**: `api-spec.md`에 반영하고, `TourismContentSummary.categoryName`의 `?`를 걷어냅니다
 - **관련 코드**: [types.ts](../../src/entities/tourism-content/model/types.ts)
 
 ### ☐ A-2. 관람 소요시간(`estimatedDurationMin`)을 줄 계획이 있는가?
@@ -40,6 +39,30 @@ GitHub 이슈로 기록돼 있습니다 → [problem/personalized-iswished-backe
 - **현재 프론트 동작**: 콘텐츠 상세 화면의 하트는 항상 빈 상태로 시작합니다. 로그인 후 실제로는 위시에 담아둔 콘텐츠여도 최초 진입 시 빈 하트로 보이고, 눌러야 다시 반영됩니다
 - **관련 코드**: [tourism-content-detail-header.tsx](../../src/widgets/tourism-content-detail/ui/tourism-content-detail-header.tsx)
 
+### ☐ A-6. 관광 콘텐츠 목록 응답에 총 개수를 추가해 줄 수 있는가?
+
+`GET /api/v1/tourism/contents` 응답은 `page`·`size`·`hasNext`만 주고
+총 개수(`totalElements`) 또는 총 페이지 수(`totalPages`)를 주지 않습니다.
+
+- **막히는 것**: 일정설계 화면이 페이지네이션 방식으로 정해졌는데, 총 개수가 없으면
+  `1 2 3 … 12` 같은 **번호 목록을 그릴 수 없고** 이전/다음 버튼만 가능합니다
+- **물어볼 것**: Spring `Page`를 쓰고 있다면 `totalElements`는 이미 계산되고 있을 텐데
+  응답 DTO에서 빠놓은 것인지, 아니면 TourAPI 특성상 총 개수를 알 수 없어 의도적으로 버린 것인지
+- **관련**: [team-review-pending.md](team-review-pending.md) T-5
+
+### ☐ A-7. 목록 응답의 `lDongSignguCd`가 실서버에서 항상 `null`입니다
+
+명세에는 `items[].lDongSignguCd`(법정동 시군구 코드)가 있지만, 로컬 백엔드 응답을
+직접 확인한 결과 **모두 `null`** 이었습니다 (2026-09-05, `type=SEASONAL` 응답 샘플).
+
+- **막힌 것**: 일정설계 카드의 부제목이 목업상 "보령시 · 관광지"인데, 코드가 없으면
+  시군구명을 붙일 수 없습니다
+- **현재 프론트 동작**: 코드가 없으면 `addr1`에 들어 있는 시군구명을 찾아 대신 씁니다
+  (가장 긴 이름 우선 — "천안시"보다 "천안시 서북구") →
+  [region-name.ts](../../src/entities/tourism-content/lib/region-name.ts)
+- **물어볼 것**: 채울 계획이 있는지. 안 준다면 지역 필터(`lDongSignguCd` 쿼리)는
+  정상 동작하는데 응답에만 없는 것이라 불일치가 이상합니다
+
 ---
 
 ## B. 배포를 기다리는 것 — 배포되면 아래 "할 일"만 하면 됩니다
@@ -57,6 +80,4 @@ GitHub 이슈로 기록돼 있습니다 → [problem/personalized-iswished-backe
 - `entities/tourism-content/model/types.ts`의 `TourismContentSummary`에 `estimatedDurationMin: number | null` 추가
 - `widgets/tourism-content-carousel/ui/tourism-content-carousel-section.tsx`에서 `durationMinutes={content.estimatedDurationMin}` 연결
 
-### ☐ B-3. `categoryName` 공식화 (위 A-1)
-
-**확정되면:** `TourismContentSummary.categoryName`의 `?` 제거
+### ~~B-3. `categoryName` 공식화 (위 A-1)~~ — 해결됨 (2026-09-05)

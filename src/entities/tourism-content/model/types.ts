@@ -33,9 +33,11 @@ export interface TourismContentSummary {
   lDongSignguCd: string | null;
   mapx: number | null;
   mapy: number | null;
-  /** 카테고리명. 백엔드 DTO에는 있으나 api-spec.md 응답 표에는 누락되어 있어 optional로 둡니다. */
-  categoryName?: string | null;
+  /** 관광타입 한글명. */
+  categoryName: string | null;
   recommendationScore: number;
+  /** 로그인 회원 기준 만족도. 원천 데이터가 모두 없으면 `null`. 비회원은 항상 `null`. */
+  satisfaction: Satisfaction | null;
   /** 현재 로그인 회원의 위시 등록 여부. 비회원은 항상 false. */
   isWished: boolean;
 }
@@ -56,6 +58,20 @@ export interface TourismContentListParams {
   lDongSignguCd?: string;
   /** `type=RELATED`일 때 기준이 되는 콘텐츠 ID. */
   referenceContentId?: string;
+  /** `true`이면 참가 인원을 수용할 수 있는 숙박 콘텐츠만 반환합니다. */
+  capacitySatisfied?: boolean;
+  /**
+   * 숙박 수용 가능 여부(`capacitySatisfied`) 계산에 쓰는 인원. 기본 10.
+   * 상세 조회와 마찬가지로 목록의 만족도 점수에는 영향을 주지 않습니다.
+   */
+  participantCount?: number;
+  /**
+   * 로그인 회원의 목록 만족도 산출에 쓰는 연령대 코드 (`10S`~`70S`).
+   * 프론트 연령대 옵션(`20s`, `50s-plus` 등) → 이 코드로의 변환은
+   * `features/generate-plan/lib/search-condition-mapper.ts`의
+   * `toAgeGroupCodes()`를 재사용하세요 (변환 규칙을 한 곳에만 둡니다).
+   */
+  ageGroups?: string[];
   page?: number;
   /** 1~50. 기본 20. */
   size?: number;
@@ -99,7 +115,13 @@ export interface DetailInfo {
 
 export interface DetailImage {
   imageUrl: string;
-  alt?: string | null;
+  /**
+   * 대체 텍스트로 쓰는 이미지명.
+   *
+   * 이전에는 `alt`로 선언돼 있었지만 **응답에 없는 필드**였습니다
+   * (항상 undefined로 폴백만 타고 있었음) → docs/tourism-content-display-fields.md
+   */
+  imageName?: string | null;
 }
 
 export interface SatisfactionScoreComponent {
@@ -117,13 +139,91 @@ export interface Satisfaction {
   ageFitScore: SatisfactionScoreComponent;
   stayFitScore: SatisfactionScoreComponent;
   comfortScore: SatisfactionScoreComponent;
+  /** 만족도 계산 시각. */
+  calculatedAt: string;
+}
+
+/**
+ * 관광타입별 소개정보(`intro`).
+ *
+ * 백엔드는 관광타입마다 **모양이 다른 객체 하나**를 내려줍니다
+ * (api-spec.md의 `IntroDetail` 표 8개). 타입별로 인터페이스를 쪼개면
+ * 판별자(discriminant)가 없어 좁힐 수가 없으므로, **전부 선택적 필드 하나**로
+ * 선언하고 어떤 타입에서 어떤 필드를 쓸지는
+ * `lib/intro-display.ts`의 표가 책임집니다.
+ *
+ * 여기 선언한 것은 **화면에서 쓰기로 결정한 필드만**입니다
+ * → docs/tourism-content-display-fields.md (응답에는 더 많은 필드가 있습니다)
+ */
+export interface TourismContentIntro {
+  // 공통적으로 여러 타입에 나타나는 필드
+  checkCreditCard?: string | null;
+  infoCenter?: string | null;
+  parking?: string | null;
+  parkingFee?: string | null;
+  restDate?: string | null;
+  useTime?: string | null;
+  useFee?: string | null;
+  openTime?: string | null;
+
+  // 관광지 12
+  experienceGuide?: string | null;
+  heritage1?: string | null;
+  heritage2?: string | null;
+  heritage3?: string | null;
+  useSeason?: string | null;
+
+  // 문화시설 14
+  discountInfo?: string | null;
+
+  // 행사·공연·축제 15
+  eventStartDate?: string | null;
+  eventEndDate?: string | null;
+  eventPlace?: string | null;
+
+  // 레포츠 28
+  openPeriod?: string | null;
+
+  // 숙박 32
+  accomCount?: string | null;
+  checkInTime?: string | null;
+  checkOutTime?: string | null;
+  checkCooking?: string | null;
+  pickup?: string | null;
+  roomCount?: string | null;
+  reservationUrl?: string | null;
+  roomType?: string | null;
+  subFacility?: string | null;
+  barbecue?: string | null;
+  beverage?: string | null;
+  campfire?: string | null;
+  karaoke?: string | null;
+  publicBath?: string | null;
+  seminar?: string | null;
+  sports?: string | null;
+
+  // 쇼핑 38
+  saleItem?: string | null;
+  restroom?: string | null;
+  fairDay?: string | null;
+
+  // 음식점 39
+  firstMenu?: string | null;
+  packing?: string | null;
+  seat?: string | null;
+  smoking?: string | null;
 }
 
 export interface TourismContentDetailResponse {
   common: CommonDetail;
   details: DetailInfo[];
   images: DetailImage[];
-  /** `visitDate`·`participantCount`를 함께 보내야 의미 있는 값이 채워집니다. */
+  /** 관광타입별 소개정보. 타입에 따라 채워지는 필드가 다릅니다. */
+  intro: TourismContentIntro | null;
+  /**
+   * `visitDate`·`ageGroups`에 따라 값이 달라집니다. `participantCount`는
+   * 영향을 주지 않습니다 (checklist/planning-design-pending.md 참고).
+   */
   satisfaction: Satisfaction | null;
 }
 
@@ -136,7 +236,10 @@ export interface SigunguArea {
 export interface TourismContentDetailParams {
   /** 집중률·계절 사진 판단 기준일 (`YYYY-MM-DD`). 없으면 백엔드가 오늘을 사용합니다. */
   visitDate?: string;
-  /** 만족도 산출에 참고할 인원. */
+  /**
+   * 숙박 콘텐츠의 수용 가능 여부(`capacitySatisfied`) 계산에만 쓰이는 인원.
+   * 만족도(`satisfaction`) 점수에는 반영되지 않습니다 (api-spec.md a71e639 명시).
+   */
   participantCount?: number;
   /** `10S`~`70S`. 아직 프론트 연령대(`20s`, `50s-plus` 등) → 백엔드 코드 매핑이
    *  정해지지 않아(checklist/planning-design-pending.md B-1) 보내지 않습니다. */

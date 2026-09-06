@@ -46,3 +46,6 @@ storybook-static
 .secrets
 
 .vscode/
+
+# 개인 작업 메모 (커밋 대상 아님)
+docs/todo/roadmap.md

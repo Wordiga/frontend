@@ -11,6 +11,7 @@ import { AuthHydrator } from "@/entities/auth/ui/auth-hydrator";
 
 import { LoginModal } from "@/widgets/auth-modal";
 import { MainHeader } from "@/widgets/main-header";
+import { PlanCartHydrator } from "@/widgets/plan-design";
 import {
   HeaderWorkshopSearchBar,
   WorkshopSearchHydrator,
@@ -47,6 +48,7 @@ export default function RootLayout({
         <QueryProvider>
           <AuthHydrator />
           <WorkshopSearchHydrator />
+          <PlanCartHydrator />
           <TooltipProvider>
             <MainHeader
               loginTrigger={

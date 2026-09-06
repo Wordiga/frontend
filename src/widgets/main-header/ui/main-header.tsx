@@ -10,6 +10,8 @@ import { Button } from "@/shared/ui/button";
 import { useMyProfile } from "@/entities/auth/api/auth-queries";
 import { useAuthStore } from "@/entities/auth/model/auth-store";
 
+import { useLogout } from "@/features/auth-logout/model/use-logout";
+
 interface MainHeaderProps {
   /** 로그인/회원가입 버튼 자리에 렌더링할 트리거 엘리먼트 (widgets/auth-modal의 LoginModal).
    *  widgets 레이어는 형제 슬라이스를 import할 수 없어, 상위(app) 레이어에서 주입받는다. */
@@ -24,6 +26,7 @@ export function MainHeader({ loginTrigger, searchSlot }: MainHeaderProps) {
   const isHydrated = useAuthStore((state) => state.isHydrated);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const { data: profile } = useMyProfile();
+  const logout = useLogout();
 
   return (
     <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-border bg-white px-6">
@@ -56,6 +59,12 @@ export function MainHeader({ loginTrigger, searchSlot }: MainHeaderProps) {
               {profile.nickname}님
             </span>
           </div>
+        )}
+
+        {isHydrated && isAuthenticated && (
+          <Button variant="ghost" size="md" onClick={logout}>
+            로그아웃
+          </Button>
         )}
 
         {isHydrated && !isAuthenticated && loginTrigger}

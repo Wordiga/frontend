@@ -56,11 +56,14 @@ export default function ContentDetailPage() {
   const hasSearchInput = month !== null && peopleCount !== null;
 
   // 월만 고른 경우 방문일을 해당 월 1일로 고정합니다 (checklist/planning-design-pending.md B-1).
+  //
+  // participantCount는 만족도 점수에 반영되지 않아(api-spec.md a71e639) 보내지
+  // 않습니다 — 인원수 입력을 만족도 조회에 쓸지는 기획 확인 필요
+  // (checklist/planning-design-pending.md B-9).
   const satisfactionQuery = useTourismContentDetail(
     contentId,
     {
       visitDate: month ? `${month}-01` : undefined,
-      participantCount: peopleCount ?? undefined,
     },
     { enabled: hasSearchInput },
   );
