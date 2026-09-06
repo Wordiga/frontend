@@ -8,11 +8,11 @@ export const env = {
   frontendUrl: process.env.NEXT_PUBLIC_FRONTEND_URL ?? "http://localhost:3000",
   kakaoMapAppKey: process.env.NEXT_PUBLIC_KAKAO_MAP_APP_KEY ?? "",
   /**
-   * ⚠️ [임시] 관광공사 API 장애 대응 스위치.
+   * ⚠️ [임시] 백엔드 전체 목 모드 스위치 (공공데이터포털 API 장애 + QA 대응).
    *
-   * `true`면 관광 콘텐츠 조회를 백엔드 대신 목 데이터로 처리합니다.
+   * `true`면 백엔드 응답이 필요한 모든 요청(로그인 포함)을 목 데이터로 처리합니다.
    * **실 API가 돌아오면 `.env`에서 해당 줄만 지우면 원래대로 돌아갑니다.**
-   * → docs/problem/tourism-api-down-mock-mode.md
+   * → docs/problem/backend-full-mock-mode.md
    */
-  useMockTourismApi: process.env.NEXT_PUBLIC_USE_MOCK_TOURISM_API === "true",
+  useMockApi: process.env.NEXT_PUBLIC_USE_MOCK_API === "true",
 } as const;
