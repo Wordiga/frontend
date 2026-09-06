@@ -189,7 +189,8 @@ const SEEDS: MockSeed[] = [
     contentTypeId: "28",
     sigunguCode: "430",
     imageCount: 2,
-    tel: "041-673-2200",
+    // 일부·콘텐츠는 `tel`이 비고 `infoCenter`에만 번호가 있습니다 —
+    // 연락처 줄의 폴백이 동작하는지 확인하려고 tel을 비워 둗니다.
     intro: {
       useTime: "09:00 - 17:00",
       openPeriod: "3월 ~ 11월 (동절기 휴장)",

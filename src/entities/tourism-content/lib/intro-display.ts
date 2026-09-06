@@ -82,6 +82,11 @@ interface RowSpec {
    */
   fieldLabels?: Partial<Record<RowField, string>>;
   copyable?: boolean;
+  /**
+   * 값이 있는 **첫 필드 하나만** 쓰고 나머지는 무시합니다.
+   * 같은 정보가 여러 필드에 중복해 오는 경우에 씁니다(연락처).
+   */
+  firstOnly?: boolean;
 }
 
 /* ------------------------------------------------------------------ *
@@ -96,9 +101,18 @@ const HOMEPAGE_ROW: RowSpec = {
   fields: ["homepage"],
 };
 
-const INFO_CENTER_ROW: RowSpec = {
-  id: "infoCenter",
-  fields: ["infoCenter"],
+/**
+ * 연락처.
+ *
+ * 기획 배치의 "문의 및 안내 정보" 자리이고, **전화번호는 `common.tel`을 씁니다**
+ * (결정 2026-09-06). `tel`이 비어 있고 `infoCenter`에만 번호가 있는 콘텐츠가
+ * 있어 폴백으로 둘째 필드를 두고, 둘 다 있을 때 같은 번호가 두 번 나오지 않도록
+ * `firstOnly`로 한 개만 보여줍니다.
+ */
+const CONTACT_ROW: RowSpec = {
+  id: "contact",
+  fields: ["tel", "infoCenter"],
+  firstOnly: true,
   copyable: true,
 };
 
@@ -140,7 +154,7 @@ const DEFAULT_ROW_SPECS: RowSpec[] = [
   PARKING_ROW,
   ADDRESS_ROW,
   HOMEPAGE_ROW,
-  INFO_CENTER_ROW,
+  CONTACT_ROW,
   ETC_ROW,
 ];
 
@@ -175,7 +189,7 @@ const ROW_SPECS_BY_CONTENT_TYPE: Record<string, RowSpec[]> = {
     PARKING_ROW,
     ADDRESS_ROW,
     HOMEPAGE_ROW,
-    INFO_CENTER_ROW,
+    CONTACT_ROW,
     ETC_ROW,
   ],
   // 문화시설
@@ -192,7 +206,7 @@ const ROW_SPECS_BY_CONTENT_TYPE: Record<string, RowSpec[]> = {
     PARKING_ROW,
     ADDRESS_ROW,
     HOMEPAGE_ROW,
-    INFO_CENTER_ROW,
+    CONTACT_ROW,
     ETC_ROW,
   ],
   // 행사·공연·축제
@@ -227,7 +241,7 @@ const ROW_SPECS_BY_CONTENT_TYPE: Record<string, RowSpec[]> = {
     PARKING_ROW,
     ADDRESS_ROW,
     HOMEPAGE_ROW,
-    INFO_CENTER_ROW,
+    CONTACT_ROW,
     ETC_ROW,
   ],
   // 숙박 — 운영시간 대신 체크인·체크아웃을 보여줍니다.
@@ -249,7 +263,7 @@ const ROW_SPECS_BY_CONTENT_TYPE: Record<string, RowSpec[]> = {
     PARKING_ROW,
     ADDRESS_ROW,
     HOMEPAGE_ROW,
-    INFO_CENTER_ROW,
+    CONTACT_ROW,
     {
       id: "service",
       fields: ["checkCooking", "pickup"],
@@ -282,7 +296,7 @@ const ROW_SPECS_BY_CONTENT_TYPE: Record<string, RowSpec[]> = {
     PARKING_ROW,
     ADDRESS_ROW,
     HOMEPAGE_ROW,
-    INFO_CENTER_ROW,
+    CONTACT_ROW,
     ETC_ROW,
   ],
   // 음식점
@@ -300,7 +314,7 @@ const ROW_SPECS_BY_CONTENT_TYPE: Record<string, RowSpec[]> = {
     PARKING_ROW,
     ADDRESS_ROW,
     HOMEPAGE_ROW,
-    INFO_CENTER_ROW,
+    CONTACT_ROW,
     {
       id: "etc",
       fields: ["checkCreditCard", "packing", "restroom", "smoking"],
@@ -653,7 +667,7 @@ function buildPlainRow(
 
   return {
     id: spec.id,
-    prefix: values.join(spec.separator ?? ", "),
+    prefix: spec.firstOnly ? values[0] : values.join(spec.separator ?? ", "),
     copyable: spec.copyable,
   };
 }
