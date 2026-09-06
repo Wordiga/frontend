@@ -7,7 +7,7 @@ import ChevronUpIcon from "@/shared/assets/icons/chevron_up.svg?react";
 import TimeIcon from "@/shared/assets/icons/time.svg?react";
 import { cn } from "@/shared/lib/utils";
 
-import type { IntroDisplayRow } from "@/entities/tourism-content/lib/intro-display";
+import type { DetailRow } from "@/entities/tourism-content/lib/intro-display";
 
 function CopyButton({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
@@ -27,8 +27,16 @@ function CopyButton({ value }: { value: string }) {
   );
 }
 
-function InfoRow({ row }: { row: IntroDisplayRow }) {
+/**
+ * 상세정보 한 줄.
+ *
+ * 요약(굵은 강조 포함) + 펼쳤을 때 나오는 하위 줄 구조입니다. 어떤 값이 어디에
+ * 들어갈지는 전부 `entities/tourism-content/lib/intro-display.ts`가 정합니다 —
+ * 여기서는 정해진 대로 그리기만 합니다.
+ */
+function InfoRow({ row }: { row: DetailRow }) {
   const [expanded, setExpanded] = useState(false);
+  const hasDetails = Boolean(row.details?.length);
 
   return (
     <div className="flex w-full items-start gap-2">
@@ -37,63 +45,96 @@ function InfoRow({ row }: { row: IntroDisplayRow }) {
         <TimeIcon className="size-4.5 [&_path]:fill-zinc-400" />
       </div>
 
-      <div className="flex min-w-0 flex-1 items-start gap-2">
-        <div className="flex min-w-0 flex-1 items-start gap-1">
-          {row.href ? (
-            <a
-              href={row.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-body-medium min-w-0 truncate text-blue-600"
-            >
-              {row.value}
-            </a>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 items-start gap-2">
+          {row.links ? (
+            // URL은 접힘 없이 전부 나열합니다. 공식 주소는 URL 그대로,
+            // 그 외는 한글 타이틀로 옵니다 (intro-display.ts의 링크 정책).
+            <p className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+              {row.links.map((link, index) => (
+                <span key={link.href} className="flex items-center gap-2">
+                  {index > 0 && (
+                    <span
+                      aria-hidden
+                      className="text-body-medium text-zinc-300"
+                    >
+                      ·
+                    </span>
+                  )}
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-body-medium break-all text-blue-600"
+                  >
+                    {link.label}
+                  </a>
+                </span>
+              ))}
+            </p>
           ) : (
-            <span
+            <p
               className={cn(
-                "text-body-medium min-w-0 text-zinc-800",
-                row.collapsible && !expanded && "truncate",
+                "text-body-medium min-w-0 flex-1 text-zinc-800",
+                row.danger && "text-red-600",
               )}
             >
-              {row.value}
-            </span>
+              {row.prefix}
+              {row.emphasis && (
+                <>
+                  {row.prefix ? " " : ""}
+                  <span className="text-body-medium-bold">{row.emphasis}</span>
+                </>
+              )}
+              {row.suffix}
+            </p>
+          )}
+
+          {row.copyable && row.prefix && <CopyButton value={row.prefix} />}
+
+          {hasDetails && (
+            <button
+              type="button"
+              aria-label={expanded ? "접기" : "펼치기"}
+              aria-expanded={expanded}
+              onClick={() => setExpanded((prev) => !prev)}
+              className="shrink-0 pt-0.5"
+            >
+              {expanded ? (
+                <ChevronUpIcon className="size-4.5" />
+              ) : (
+                <ChevronDownIcon className="size-4.5" />
+              )}
+            </button>
           )}
         </div>
 
-        {row.copyable && <CopyButton value={row.value} />}
-
-        {row.collapsible && (
-          <button
-            type="button"
-            aria-label={expanded ? "접기" : "펼치기"}
-            aria-expanded={expanded}
-            onClick={() => setExpanded((prev) => !prev)}
-            className="shrink-0 pt-0.5"
-          >
-            {expanded ? (
-              <ChevronUpIcon className="size-4.5" />
-            ) : (
-              <ChevronDownIcon className="size-4.5" />
-            )}
-          </button>
-        )}
+        {expanded &&
+          row.details?.map((line) => (
+            <p
+              key={line.text}
+              className={cn(
+                "text-body-medium min-w-0",
+                line.muted ? "text-zinc-500" : "text-zinc-800",
+              )}
+            >
+              {line.text}
+            </p>
+          ))}
       </div>
     </div>
   );
 }
 
 interface Props {
-  rows: IntroDisplayRow[];
+  rows: DetailRow[];
 }
 
 /**
  * 모달의 상세정보 목록.
  *
- * 어떤 줄이 나올지는 관광타입별 규칙이 정합니다
- * → `entities/tourism-content/lib/intro-display.ts`
- *
- * 접힘/펼침은 지금 규칙 표의 `collapsible` 표시를 따릅니다. 어떤 줄을 접을지의
- * 세부 기준은 기획에서 받기로 해서, 판단을 컴포넌트가 아니라 그 표에 몰아뒀습니다.
+ * 어떤 줄이 어떤 순서로 나올지, 무엇을 접을지는 전부
+ * `entities/tourism-content/lib/intro-display.ts`가 정합니다.
  */
 export function PlanDesignDetailInfo({ rows }: Props) {
   if (rows.length === 0) return null;
