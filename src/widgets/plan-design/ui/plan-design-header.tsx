@@ -4,7 +4,9 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
+import { Separator } from "@/shared/ui/separator";
 
 import type {
   CodeName,
@@ -36,7 +38,7 @@ const ALL_REGION_LABEL = "충남 전체";
 /** 선택된 칩(전체 포함) 공통 스타일. Figma node-id=1861-17718. */
 const CHIP_BASE =
   "text-body-medium flex h-9 shrink-0 items-center justify-center rounded-full px-4 py-2 whitespace-nowrap";
-const CHIP_SELECTED = "bg-zinc-800 text-white";
+const CHIP_SELECTED = "bg-zinc-800 text-white hover:bg-zinc-800";
 const CHIP_UNSELECTED = "border border-zinc-200 text-zinc-800 hover:bg-zinc-50";
 
 export function PlanDesignHeader({
@@ -81,20 +83,21 @@ export function PlanDesignHeader({
               {[{ code: null, name: ALL_REGION_LABEL }, ...sigunguList].map(
                 (area) => (
                   <li key={area.code ?? "ALL"}>
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
                       onClick={() => handleSelect(area.code)}
                       aria-current={
                         area.code === selectedSigunguCode ? "true" : undefined
                       }
                       className={cn(
-                        "text-body-medium w-full rounded-md px-3 py-2 text-left text-zinc-800 hover:bg-zinc-50",
+                        "text-body-medium h-auto w-full justify-start rounded-md px-3 py-2 text-left text-zinc-800 hover:bg-zinc-50",
                         area.code === selectedSigunguCode &&
-                          "text-body-medium-bold bg-zinc-50",
+                          "text-body-medium-bold bg-zinc-50 hover:bg-zinc-50",
                       )}
                     >
                       {area.name}
-                    </button>
+                    </Button>
                   </li>
                 ),
               )}
@@ -102,19 +105,23 @@ export function PlanDesignHeader({
           </PopoverContent>
         </Popover>
 
-        <div className="h-4 w-px shrink-0 bg-zinc-200" />
+        <Separator
+          orientation="vertical"
+          className="h-4 self-auto bg-zinc-200"
+        />
 
         <nav className="flex min-w-0 flex-1 items-center" aria-label="테마">
           {PLAN_TABS.map((tab) => {
             const isActive = tab.id === activeTab;
 
             return (
-              <button
+              <Button
                 key={tab.id}
                 type="button"
+                variant="ghost"
                 onClick={() => onTabChange(tab.id)}
                 aria-current={isActive ? "page" : undefined}
-                className="flex min-w-0 flex-1 items-center justify-center"
+                className="h-auto min-w-0 flex-1 gap-0 rounded-none p-0"
               >
                 <span
                   className={cn(
@@ -125,7 +132,7 @@ export function PlanDesignHeader({
                 >
                   {tab.label}
                 </span>
-              </button>
+              </Button>
             );
           })}
         </nav>
@@ -137,8 +144,9 @@ export function PlanDesignHeader({
           className="flex items-center gap-2 overflow-x-auto px-10 py-3"
           aria-label="카테고리"
         >
-          <button
+          <Button
             type="button"
+            variant="ghost"
             onClick={onClearCategories}
             aria-current={
               selectedCategoryCodes.length === 0 ? "true" : undefined
@@ -151,15 +159,16 @@ export function PlanDesignHeader({
             )}
           >
             전체
-          </button>
+          </Button>
 
           {categories.map((category) => {
             const isSelected = selectedCategoryCodes.includes(category.code);
 
             return (
-              <button
+              <Button
                 key={category.code}
                 type="button"
+                variant="ghost"
                 onClick={() => onCategoryToggle(category.code)}
                 aria-pressed={isSelected}
                 className={cn(
@@ -168,7 +177,7 @@ export function PlanDesignHeader({
                 )}
               >
                 {category.name}
-              </button>
+              </Button>
             );
           })}
         </div>

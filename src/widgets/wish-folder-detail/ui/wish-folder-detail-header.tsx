@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import ChevronLeftIcon from "@/shared/assets/icons/chevron_left.svg?react";
 import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/button";
 
 import {
   CATEGORY_FILTER_LABEL,
@@ -41,19 +42,20 @@ export function WishFolderDetailHeader({
 
       <div className="flex items-center gap-2 px-10">
         {CATEGORY_FILTERS.map((filter) => (
-          <button
+          <Button
             key={filter}
             type="button"
+            variant="ghost"
             onClick={() => onCategoryChange(filter)}
             className={cn(
-              "border-b-2 border-transparent px-4 py-3 whitespace-nowrap",
+              "rounded-none border-b-2 border-transparent whitespace-nowrap",
               filter === category
                 ? "text-body-medium-bold border-zinc-900 text-zinc-800"
                 : "text-body-medium text-zinc-400",
             )}
           >
             {CATEGORY_FILTER_LABEL[filter]}
-          </button>
+          </Button>
         ))}
       </div>
     </div>

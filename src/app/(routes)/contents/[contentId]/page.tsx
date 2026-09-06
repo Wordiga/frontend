@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 
+import { Button } from "@/shared/ui/button";
+
+import { useAuthStore } from "@/entities/auth/model/auth-store";
 import { useTourismContentDetail } from "@/entities/tourism-content/api/tourism-content-queries";
 
 import { LoginModal } from "@/widgets/auth-modal";
@@ -19,17 +22,52 @@ import {
  *
  * 날짜(`month`)·인원 둘 다 store에서, 만족도는 tourism-content 엔티티에서 —
  * 서로 다른 위젯의 데이터를 결합해야 해서 app 레이어(이 라우트)에서 조립합니다.
+ *
+ * `satisfaction`은 비로그인 회원에게 `null`로 내려옵니다
+ * (docs/tourism-content-display-fields.md). 로그인 상태에서도 `null`일 수
+ * 있어(목 모드는 이 경로 확인을 위해 일부러 4건 중 1건을 `null`로 채워둠 —
+ * docs/problem/backend-full-mock-mode.md), "조회 중"과 "값이 없음"을
+ * `totalScore === undefined` 하나로 합쳐 판단하면 로그인 여부·데이터 유무와
+ * 무관하게 로딩 스켈레톤이 영원히 표시됩니다. 세 상태를 분리합니다.
  */
 function SatisfactionNotice({
   isPending,
+  isAuthenticated,
   totalScore,
+  onLoginClick,
 }: {
   isPending: boolean;
+  isAuthenticated: boolean;
   totalScore?: number;
+  onLoginClick: () => void;
 }) {
-  if (isPending || totalScore === undefined) {
+  if (isPending) {
     return (
       <div className="h-11.25 w-full animate-pulse rounded-lg bg-gradient-to-r from-zinc-300 to-zinc-100" />
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <Button
+        variant="ghost"
+        onClick={onLoginClick}
+        className="h-auto w-full flex-col items-start justify-start gap-1 rounded-xl border border-zinc-200 p-3 text-left whitespace-normal"
+      >
+        <p className="text-body-small-bold text-zinc-800">
+          로그인하면 이 콘텐츠의 워크샵 예상 만족도를 볼 수 있어요.
+        </p>
+      </Button>
+    );
+  }
+
+  if (totalScore === undefined) {
+    return (
+      <div className="flex w-full flex-col gap-1 rounded-xl border border-zinc-200 p-3">
+        <p className="text-body-small-bold text-zinc-800">
+          아직 이 콘텐츠의 만족도를 계산할 데이터가 부족해요.
+        </p>
+      </div>
     );
   }
 
@@ -50,6 +88,9 @@ function SatisfactionNotice({
 export default function ContentDetailPage() {
   const { contentId } = useParams<{ contentId: string }>();
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isAuthHydrated = useAuthStore((state) => state.isHydrated);
 
   const month = useWorkshopSearchStore((state) => state.month);
   const peopleCount = useWorkshopSearchStore((state) => state.peopleCount);
@@ -88,8 +129,13 @@ export default function ContentDetailPage() {
             onSearch={handleSearch}
             satisfactionSlot={
               <SatisfactionNotice
-                isPending={hasSearchInput && satisfactionQuery.isPending}
+                isPending={
+                  !isAuthHydrated ||
+                  (hasSearchInput && satisfactionQuery.isPending)
+                }
+                isAuthenticated={isAuthenticated}
                 totalScore={satisfactionQuery.data?.satisfaction?.totalScore}
+                onLoginClick={() => setIsLoginOpen(true)}
               />
             }
           />

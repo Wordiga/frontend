@@ -112,17 +112,19 @@ export function PlanDesignContentList({
               (_, index) => index + 1,
             ).map((pageNumber) => (
               <PaginationItem key={pageNumber}>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-md"
                   onClick={() => onPageChange(pageNumber)}
                   aria-current={pageNumber === page ? "page" : undefined}
                   className={cn(
-                    "text-body-small-bold flex size-8 items-center justify-center rounded-full !leading-none text-zinc-400",
+                    "text-body-small-bold rounded-full !leading-none text-zinc-400",
                     pageNumber === page && "text-zinc-800",
                   )}
                 >
                   {pageNumber}
-                </button>
+                </Button>
               </PaginationItem>
             ))}
 

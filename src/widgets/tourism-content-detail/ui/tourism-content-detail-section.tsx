@@ -177,13 +177,6 @@ export function TourismContentDetailSection({
         <div className="flex w-full items-start gap-10">
           <div className="min-w-0 flex-1">
             <TourismContentDetailInfo common={common} details={details} />
-            <TourismContentDetailInfo common={common} details={details} />
-            <TourismContentDetailInfo common={common} details={details} />
-            <TourismContentDetailInfo common={common} details={details} />
-            <TourismContentDetailInfo common={common} details={details} />
-            <TourismContentDetailInfo common={common} details={details} />
-            <TourismContentDetailInfo common={common} details={details} />
-            <TourismContentDetailInfo common={common} details={details} />
           </div>
 
           {/* 상세 정보 문단까지만 함께 스크롤되도록 이 행 안에서만 sticky를 건다.

@@ -9,6 +9,7 @@ import {
   useKakaoMapMarkers,
 } from "@/shared/lib/use-kakao-map-markers";
 import { useMapAnchorPosition } from "@/shared/lib/use-map-anchor-position";
+import { Button } from "@/shared/ui/button";
 import { MapZoomControls } from "@/shared/ui/map-zoom-controls";
 
 import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
@@ -149,14 +150,15 @@ export function PlanDesignMap({
 
       {/* 지도 시야 기반 검색은 목록 API에 좌표·반경 파라미터가 없어 아직 못 붙입니다.
           목업의 자리만 잡아두고 비활성으로 둡니다 → docs/checklist/team-review-pending.md T-6 */}
-      <button
+      <Button
         type="button"
+        variant="ghost"
         disabled
         title="지도 영역 검색은 백엔드 지원 후 활성화됩니다"
-        className="text-body-small-bold absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-zinc-200 bg-white px-4 py-2 text-zinc-400 shadow-lg disabled:cursor-not-allowed"
+        className="text-body-small-bold absolute bottom-5 left-1/2 z-30 -translate-x-1/2 gap-1 rounded-full border border-zinc-200 bg-white px-4 py-2 shadow-lg hover:bg-white disabled:cursor-not-allowed disabled:text-zinc-400"
       >
         <Search className="size-4" />이 지역에서 검색
-      </button>
+      </Button>
 
       {detailModalSlot}
 

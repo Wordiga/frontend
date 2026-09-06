@@ -2,6 +2,7 @@
 
 import { Trash2 } from "lucide-react";
 
+import { Button } from "@/shared/ui/button";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
 import {
@@ -36,14 +37,16 @@ export function PlanCartCard({ content, regionName, onRemove }: Props) {
         </div>
       </div>
 
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-md"
         aria-label={`${content.title} 장바구니에서 빼기`}
         onClick={() => onRemove(content.contentId)}
-        className="flex size-8 shrink-0 items-center justify-center rounded-full hover:bg-zinc-50"
+        className="rounded-full hover:bg-zinc-50"
       >
         <Trash2 className="size-4.5 text-zinc-800" />
-      </button>
+      </Button>
     </div>
   );
 }

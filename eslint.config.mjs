@@ -105,6 +105,31 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // shared/ui에 이미 있는 UI 프리미티브(Button/Input/Label)를 두고 raw <button>/<input>/<label>을
+    // 새로 쓰는 걸 막는다. shared/ui 자신은 그 프리미티브를 base-ui 위에 구현해야 하므로 예외.
+    // Storybook 스토리는 shadcn 컴포넌트 자체의 원형 데모(button.stories.tsx 등)라 예외.
+    files: ["src/**/*.{jsx,tsx}"],
+    ignores: ["src/shared/ui/**", "**/*.stories.{jsx,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXOpeningElement[name.name='button']",
+          message:
+            "raw <button> 대신 @/shared/ui/button의 Button을 쓰세요. (variant/className으로 모양을 조정하세요)",
+        },
+        {
+          selector: "JSXOpeningElement[name.name='input']",
+          message: "raw <input> 대신 @/shared/ui/input의 Input을 쓰세요.",
+        },
+        {
+          selector: "JSXOpeningElement[name.name='label']",
+          message: "raw <label> 대신 @/shared/ui/label의 Label을 쓰세요.",
+        },
+      ],
+    },
+  },
+  {
     // 함수/변수/타입 이름 규칙: 컴포넌트·타입은 PascalCase, 훅/일반 함수·변수는 camelCase.
     // Storybook 스토리 파일은 "Button_Icon"처럼 언더스코어로 표시 이름을 구성하는 게
     // Storybook 자체 관례라 이 규칙에서 제외한다.

@@ -3,6 +3,7 @@
 import ChevronLeftIcon from "@/shared/assets/icons/chevron_left.svg?react";
 import ChevronRightIcon from "@/shared/assets/icons/chevron_right.svg?react";
 import CloseIcon from "@/shared/assets/icons/close.svg?react";
+import { Button } from "@/shared/ui/button";
 import { Dialog, DialogContent } from "@/shared/ui/dialog";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
@@ -48,36 +49,42 @@ export function TourismContentGalleryLightbox({
         {current && index !== null && (
           <div className="fixed inset-0 flex items-center justify-center bg-zinc-900">
             <div className="absolute inset-x-0 top-0 flex justify-end px-10 pt-6 pb-8">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 aria-label="닫기"
                 onClick={() => onIndexChange(null)}
-                className="flex size-10 items-center justify-center rounded-full text-white hover:bg-white/10"
+                className="text-white hover:bg-white/10"
               >
                 <CloseIcon className="size-5 [&_path]:fill-white" />
-              </button>
+              </Button>
             </div>
 
             {index > 0 && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 aria-label="이전 사진"
                 onClick={() => onIndexChange(index - 1)}
-                className="absolute top-1/2 left-25 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white hover:bg-zinc-100"
+                className="absolute top-1/2 left-25 -translate-y-1/2 bg-white hover:bg-zinc-100"
               >
                 <ChevronLeftIcon className="size-5" />
-              </button>
+              </Button>
             )}
 
             {index < images.length - 1 && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 aria-label="다음 사진"
                 onClick={() => onIndexChange(index + 1)}
-                className="absolute top-1/2 right-25 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white hover:bg-zinc-100"
+                className="absolute top-1/2 right-25 -translate-y-1/2 bg-white hover:bg-zinc-100"
               >
                 <ChevronRightIcon className="size-5" />
-              </button>
+              </Button>
             )}
 
             <div className="relative h-[624px] max-h-[70vh] w-[937px] max-w-[80vw]">
