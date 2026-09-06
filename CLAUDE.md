@@ -78,6 +78,13 @@ Security hardening roadmap (drives where future backend changes land on the fron
 
 **P1 gap not yet in the table above:** `entities/auth/model/auth-store.ts`'s `isAuthenticated`/`hydrate()` currently derive login state by checking whether `token-storage.ts` returns a token. Once P1 makes `token-storage.ts` a no-op, that check will always resolve to `false` and silently break auth state app-wide. When P1 lands, `hydrate()`/`isAuthenticated` must switch to deriving login state from an authenticated call (e.g. `GET /api/v1/me` via `entities/auth/api/auth-api.ts`) instead of local storage presence.
 
+### UI 프리미티브 (shared/ui)
+
+- `src/shared/ui/`에 이미 있는 프리미티브(`Button`, `Input`, `Label` 등)를 두고 raw `<button>`/`<input>`/`<label>`을 새로 쓰지 않는다. 모양이 기존 variant와 다르면 `className`으로 오버라이드하거나(`cn`이 tailwind-merge 기반이라 나중에 오는 클래스가 충돌하는 유틸리티를 안전하게 덮어씀) `Button`에 `render` prop으로 다른 엘리먼트를 넘긴다 — 컴포넌트 자체를 손으로 다시 만들지 않는다.
+  - `eslint.config.mjs`의 `no-restricted-syntax` 규칙이 `src/shared/ui/**`와 스토리 파일을 제외한 모든 곳에서 raw `<button>`/`<input>`/`<label>`을 에러로 잡는다. 새 UI 프리미티브를 shadcn으로 추가했다면(`npx shadcn add`) 그 프리미티브가 감싸는 태그도 이 규칙에 추가하는 걸 고려한다.
+  - `role="button"` + 수동 `onKeyDown`(Enter/Space) 조합으로 클릭 가능한 `<div>`/`Card`를 만드는 것도 피한다 — `Button`의 `render` prop이 이미 이 처리를 해준다.
+  - `Button`처럼 상태(hover/active/disabled)에 따라 배경색이 JS로 조건부 적용되는 곳에 `variant="ghost"`(또는 다른 variant)를 쓸 때는, 실제 마우스 hover 시 variant의 기본 `hover:bg-*`가 조건부 배경과 충돌해 깜빡일 수 있다 — 조건부 클래스 쪽에도 명시적으로 `hover:bg-*`를 같이 지정해 무력화한다(`plan-design-map-marker.tsx`의 마커 버튼 참고).
+
 ### Design tokens
 
 - Designer delivers a `token.css`; only update the corresponding CSS variables in `src/shared/styles/globals.css` (also regenerable via `pnpm build:tokens` from `tokens/sd-*.json`) — don't touch the components that consume them.
@@ -103,3 +110,4 @@ Enforced by `eslint-plugin-check-file` (files/folders) and `@typescript-eslint/n
 3. No hardcoded style values that bypass design tokens.
 4. All API calls go through `shared/api/instance.ts`.
 5. Follow the naming conventions above for new directories, files, and identifiers.
+6. Never write raw `<button>`/`<input>`/`<label>` outside `shared/ui` — use the existing `Button`/`Input`/`Label` (enforced by ESLint, see "UI 프리미티브" above).
