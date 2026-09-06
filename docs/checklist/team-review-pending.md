@@ -90,3 +90,17 @@
   추가할 계획이 없다면 버튼을 지우고 지역 필터(시군구)만 남기는 편이 낫습니다
 - **고칠 곳**: [plan-design-map.tsx](../../src/widgets/plan-design/ui/plan-design-map.tsx)의 비활성 버튼.
   반경 계산 코드는 `test/kakao-map-compare` 브랜치의 `map-area.ts`에 이미 있습니다
+
+## ☐ T-7. 장바구니 최대 개수를 25개로 둔 것 (백엔드 문서는 10개)
+
+기획 지시(2026-09-06)로 장바구니(`MAX_SELECTED_CONTENT_COUNT`) 상한을 **25개**로 구현했는데,
+`api-spec.md` 1132행은 `POST /api/v1/plans/generate`의 `selectedContentIds`가 **"중복 없이
+1~10개"**라고 적혀 있습니다.
+
+- **잠정 결정(2026-09-06)**: 기획 지시대로 25를 그대로 둡니다. 백엔드 실제 검증이
+  10개에서 안 바뀌었다면 11개 이상 담아 생성을 누른 사용자가 **400 오류**를 받습니다
+- **재논의 지점**: `stale-backend-api-doc.md`와 같은 패턴(문서만 낡음)인지, 백엔드
+  검증이 실제로 10개인지 확인 필요. 실제로 10개가 맞다면 상한을 10으로 되돌리거나
+  백엔드에 25로 올려달라고 요청해야 합니다
+- **고칠 곳**: `features/generate-plan/lib/search-condition-mapper.ts`의
+  `MAX_SELECTED_CONTENT_COUNT` 상수 한 줄

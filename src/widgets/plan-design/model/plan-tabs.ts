@@ -46,3 +46,21 @@ export const DEFAULT_PLAN_TAB: PlanTabId = "RECOMMENDED";
 export function getTabContentTypeId(tabId: PlanTabId): string | undefined {
   return PLAN_TABS.find((tab) => tab.id === tabId)?.contentTypeIds[0];
 }
+
+/**
+ * 관광타입 ID → 이 값이 속한 탭.
+ *
+ * 장바구니가 담긴 콘텐츠를 "관광지/체험 · 맛집/카페 · 숙소"로 묶어 보여줄 때 씁니다
+ * (Figma node-id=1487-9828). 표에 없는 타입은 `RECOMMENDED`가 아니라 `ATTRACTION`으로
+ * 묶습니다 — 추천 탭은 타입이 아니라 추천 점수 기준이라 콘텐츠 자체는 항상 다른 탭
+ * 타입에도 속해 있고(`getTabContentTypeId`와 대칭), 여기서 `undefined`를 돌려주면
+ * 장바구니에서 그 콘텐츠가 어느 그룹에도 안 보이게 됩니다.
+ */
+export function getPlanTabForContentType(contentTypeId: string): PlanTabId {
+  const tab = PLAN_TABS.find(
+    (tab) =>
+      tab.id !== "RECOMMENDED" && tab.contentTypeIds.includes(contentTypeId),
+  );
+
+  return tab?.id ?? "ATTRACTION";
+}

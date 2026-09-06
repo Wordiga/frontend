@@ -1,8 +1,10 @@
 # 일정설계 화면 — 작업 인수인계
 
-- **작성**: 2026-09-06
-- **브랜치**: `feat/generate-plan-slice` (develop 대비 12커밋, 45파일)
-- **다음 작업**: 장바구니(shadcn drawer) — **Figma 목업 대기 중**
+- **작성**: 2026-09-06 (장바구니 구현 후 갱신)
+- **브랜치**: `feat/generate-plan-slice`
+- **다음 작업**: [결과 화면 없음(B-15)](checklist/planning-design-pending.md)을 포함해
+  "내 일정" 화면(`docs/todo/ai-plan-proposal-frontend.md`) — 그 전까지 일정 생성은
+  drawer 안 완료 안내로 끝납니다
 
 이 문서 하나만 읽고 이어받을 수 있게 썼습니다. 세부는 링크를 따라가세요.
 
@@ -41,6 +43,7 @@ NEXT_PUBLIC_USE_MOCK_TOURISM_API=true
   - `plan-design-recommend-section.tsx` — 추천 탭의 구획
   - `plan-design-map.tsx` / `-map-marker.tsx` — 마커·미리보기 카드
   - `plan-design-detail-modal.tsx` / `-detail-gallery.tsx` / `-detail-info.tsx` / `-fit-score.tsx` — 장소 상세 모달
+  - `plan-cart-drawer.tsx` / `-cart-card.tsx` / `-cart-hydrator.tsx` — 장바구니(shadcn/base-ui Drawer)
 - 메인화면 "검색하기" → `/plan`으로 연결됨
 
 ### 공통으로 내린 것
@@ -63,21 +66,22 @@ NEXT_PUBLIC_USE_MOCK_TOURISM_API=true
 
 ---
 
-## 2. 다음 작업 — 장바구니 (shadcn drawer)
+## 2. 장바구니 (shadcn/base-ui drawer) — 구현 완료 (2026-09-06)
 
-**Figma 목업이 아직 없습니다.** 목업 + 상세 지시를 받고 시작하세요.
+Figma 목업(node-id=1487-9828 담김/1487-9776 빈 상태/1655-18723·18881 스크롤 고정/
+1701-13644·13661 카드) 받아서 구현했습니다.
 
-목업 대기 중 먼저 해둘 수 있는 것:
-
-1. **선택 상태 관리** — 담기/빼기, **최대 10개**, **배열 순서 = AI 우선순위**,
-   상단 "담은 장소 N" 버튼 카운트 연동.
-   상수는 이미 있습니다: `features/generate-plan/lib/search-condition-mapper.ts`의
-   `MAX_SELECTED_CONTENT_COUNT`
-2. **생성 연결** — `toGeneratePlanRequest(condition, selectedContentIds)`에 장바구니 값을 물리고
-   `useGeneratePlan()` 호출. **AI 응답 타임아웃이 45초**라 전용 로딩 화면이 필요합니다(목업 있다고 했음)
-3. 비로그인 상태로 생성 누르면 **로그인 모달**을 띄웁니다(결정됨)
-
-현재 "담은 장소 0" 버튼은 `plan-design-section.tsx`에 `disabled`로 자리만 잡혀 있습니다.
+- **저장**: `widgets/plan-design/model/plan-cart-store.ts` — zustand persist(localStorage,
+  `plan-cart-storage`). **로그인/비로그인 서버 장바구니로 전환 예정** →
+  [todo/cart-storage-migration.md](todo/cart-storage-migration.md) (기획이 준 계획을
+  그대로 기록해 둠. 백엔드 반영 후 이 문서 보고 스토어 내부만 바꾸면 됨)
+- **최대 개수**: 25개 (`MAX_SELECTED_CONTENT_COUNT`, `features/generate-plan/lib/search-condition-mapper.ts`).
+  **백엔드 문서는 1~10개라고 되어 있어 불일치** → [team-review-pending.md](checklist/team-review-pending.md) T-7
+- **담기/빼기**: 상세 모달의 "일정에 장소 담기" 버튼(`plan-design-detail-modal.tsx`)이 토글.
+  이미 담은 상태의 버튼 모양은 목업에 없어 임의로 정함 → [planning-design-pending.md](checklist/planning-design-pending.md) B-16
+- **생성 연결**: `toGeneratePlanRequest` + `useGeneratePlan()` 연결 완료. 비로그인 시 로그인
+  모달(결정된 대로). **생성 성공 후 보여줄 "내 일정" 화면이 없어** drawer 안에서 간단한
+  완료 안내로 끝냅니다 → [planning-design-pending.md](checklist/planning-design-pending.md) B-15
 
 ### 보류 중인 것
 

@@ -4,8 +4,6 @@ import { useCallback, useMemo, useState } from "react";
 import { AnimatePresence } from "motion/react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
-import CalendarIcon from "@/shared/assets/icons/calendar_1.svg?react";
-import { Button } from "@/shared/ui/button";
 
 import {
   useSigunguList,
@@ -14,12 +12,15 @@ import {
 import { resolveRegionName } from "@/entities/tourism-content/lib/region-name";
 import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
 
+import type { WorkshopSearchCondition } from "@/features/generate-plan/model/types";
+
 import {
   DEFAULT_PLAN_TAB,
   getTabContentTypeId,
   type PlanTabId,
 } from "../model/plan-tabs";
 
+import { PlanCartDrawer } from "./plan-cart-drawer";
 import { PlanDesignContentList } from "./plan-design-content-list";
 import { PlanDesignDetailModal } from "./plan-design-detail-modal";
 import { PlanDesignHeader } from "./plan-design-header";
@@ -54,8 +55,12 @@ const RECOMMEND_SECTIONS = [
 ] as const;
 
 interface Props {
+  /** 메인화면 검색바 조건. 장바구니의 "이대로 일정 생성하기"에 씁니다 (app 레이어 조립). */
+  searchCondition: WorkshopSearchCondition;
   /** 비로그인 상태에서 하트를 눌렀을 때 (예: 로그인 모달 열기). */
   onUnauthenticatedWish?: () => void;
+  /** 비로그인 상태에서 일정 생성을 눌렀을 때 (예: 로그인 모달 열기). */
+  onUnauthenticatedGenerate?: () => void;
 }
 
 function PlanDesignSkeleton() {
@@ -77,7 +82,11 @@ function PlanDesignSkeleton() {
   );
 }
 
-export function PlanDesignSection({ onUnauthenticatedWish }: Props) {
+export function PlanDesignSection({
+  searchCondition,
+  onUnauthenticatedWish,
+  onUnauthenticatedGenerate,
+}: Props) {
   const [activeTab, setActiveTab] = useState<PlanTabId>(DEFAULT_PLAN_TAB);
   const [sigunguCode, setSigunguCode] = useState<string | null>(null);
   const [page, setPage] = useState(1);
@@ -243,11 +252,11 @@ export function PlanDesignSection({ onUnauthenticatedWish }: Props) {
       {/* 데스크톱 전용 — 좁은 화면 레이아웃은 아직 다루지 않습니다 (checklist B-4). */}
       <div className="sticky top-16 hidden h-[calc(100vh-4rem)] w-[594px] shrink-0 flex-col border-l border-zinc-100 lg:flex">
         <div className="flex shrink-0 items-center justify-end px-4 py-2">
-          {/* <장바구니> shadcn drawer는 다음 단계입니다 - 지금은 자리와 담긴 개수만 보여줍니다. */}
-          <Button size="md" disabled>
-            <CalendarIcon />
-            담은 장소 0
-          </Button>
+          <PlanCartDrawer
+            searchCondition={searchCondition}
+            getRegionName={getRegionName}
+            onUnauthenticatedGenerate={onUnauthenticatedGenerate}
+          />
         </div>
 
         <div className="min-h-0 flex-1">

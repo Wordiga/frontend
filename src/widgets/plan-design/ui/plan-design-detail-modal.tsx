@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ChevronLeft, Plus, X } from "lucide-react";
+import { Check, ChevronLeft, Plus, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
@@ -15,7 +15,10 @@ import {
   type TourismContentSummary,
 } from "@/entities/tourism-content/model/types";
 
+import { MAX_SELECTED_CONTENT_COUNT } from "@/features/generate-plan/lib/search-condition-mapper";
 import { WishlistButton } from "@/features/toggle-wishlist/ui/wishlist-button";
+
+import { usePlanCartStore } from "../model/plan-cart-store";
 
 import { PlanDesignDetailGallery } from "./plan-design-detail-gallery";
 import { PlanDesignDetailInfo } from "./plan-design-detail-info";
@@ -54,6 +57,14 @@ export function PlanDesignDetailModal({
     content.contentId,
   );
 
+  const cartItems = usePlanCartStore((state) => state.items);
+  const addToCart = usePlanCartStore((state) => state.addItem);
+  const removeFromCart = usePlanCartStore((state) => state.removeItem);
+  const isInCart = cartItems.some(
+    (item) => item.contentId === content.contentId,
+  );
+  const isCartFull = cartItems.length >= MAX_SELECTED_CONTENT_COUNT;
+
   // 모달은 닫혔다 열리는 게 아니라 내용만 바뀌므로(AnimatePresence에 key를
   // 주지 않음) 이전 콘텐츠의 스크롤 위치가 그대로 남습니다. 다른 장소를
   // 골랐는데 중간부터 보이지 않도록 맨 위로 되돌립니다.
@@ -77,11 +88,35 @@ export function PlanDesignDetailModal({
     ? buildDetailRows(content.contentTypeId, data.intro, data.common)
     : [];
 
+  /**
+   * 담김 상태의 버튼 모양(라벨·variant)은 목업에 없어 임의로 정했습니다 —
+   * 다시 누르면 장바구니에서 뺍니다 → checklist/planning-design-pending.md B-16.
+   * 최대 개수(`MAX_SELECTED_CONTENT_COUNT`)에 닿으면 새로 담는 것만 막습니다.
+   */
   const addToPlanButton = (
-    <Button size="lg" className="w-full" disabled>
-      <Plus className="size-4.5" />
-      일정에 장소 담기
-    </Button>
+    <div className="flex w-full flex-col gap-1.5">
+      <Button
+        size="lg"
+        variant={isInCart ? "secondary" : "primary"}
+        className="w-full"
+        disabled={!isInCart && isCartFull}
+        onClick={() =>
+          isInCart ? removeFromCart(content.contentId) : addToCart(content)
+        }
+      >
+        {isInCart ? (
+          <Check className="size-4.5" />
+        ) : (
+          <Plus className="size-4.5" />
+        )}
+        {isInCart ? "담았어요" : "일정에 장소 담기"}
+      </Button>
+      {!isInCart && isCartFull && (
+        <p className="text-body-small text-center text-zinc-500">
+          최대 {MAX_SELECTED_CONTENT_COUNT}개까지 담을 수 있습니다.
+        </p>
+      )}
+    </div>
   );
 
   return (
