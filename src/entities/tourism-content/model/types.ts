@@ -262,6 +262,14 @@ export interface TourismContentDetailResponse {
    * 영향을 주지 않습니다 (checklist/planning-design-pending.md 참고).
    */
   satisfaction: Satisfaction | null;
+  /**
+   * ⚠️ 실 API는 이 필드를 내려주지 않습니다 (api-spec.md에 없음 —
+   * checklist/backend-pending.md A-5). 항상 `undefined`로 오므로 화면은
+   * `?? false`로 다루고, 없는 동안은 로컬 상태로 하트를 표시합니다
+   * (docs/problem/wishlist-toggle-residual-risks.md 3번). 목 모드에서만
+   * 실제 위시 여부로 채워집니다.
+   */
+  isWished?: boolean;
 }
 
 /** 충청남도 시군구 (api-spec.md "충청남도 시군구 목록 조회"). 천안시 동남구·서북구를 구분한 16개 항목. */

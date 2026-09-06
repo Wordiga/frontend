@@ -15,6 +15,13 @@ import { WishlistButton } from "@/features/toggle-wishlist/ui/wishlist-button";
 
 interface TourismContentDetailHeaderProps {
   common: CommonDetail;
+  /**
+   * 상세 조회 응답의 `isWished`(있으면). 실 API는 이 필드를 안 내려주지만
+   * (checklist/backend-pending.md A-5) 목 모드는 실제 위시 여부를 줍니다.
+   * 초기값으로만 쓰고 이후 토글은 로컬 상태로 관리합니다 — 서버 값이
+   * 없어 캐시로 나타낼 수 없기 때문입니다(위와 동일한 이유).
+   */
+  initialWished?: boolean;
   onUnauthenticatedWish?: () => void;
   /** 스크롤로 헤더가 sticky 상태일 때 지역명·카테고리 줄을 접어 높이를 줄입니다. */
   collapsed?: boolean;
@@ -22,12 +29,13 @@ interface TourismContentDetailHeaderProps {
 
 export function TourismContentDetailHeader({
   common,
+  initialWished = false,
   onUnauthenticatedWish,
   collapsed = false,
 }: TourismContentDetailHeaderProps) {
-  // 상세 조회 응답에는 isWished가 없어 로컬 상태로 관리합니다.
+  // 상세 조회 응답에는 (실 API 기준) isWished가 없어 로컬 상태로 관리합니다.
   // (checklist/backend-pending.md A-5, features/toggle-wishlist/ui/wishlist-button.tsx의 onToggled)
-  const [isWished, setIsWished] = useState(false);
+  const [isWished, setIsWished] = useState(initialWished);
 
   const { data: sigunguList } = useSigunguList();
   const regionName =

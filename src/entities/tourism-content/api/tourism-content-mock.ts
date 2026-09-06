@@ -6,6 +6,8 @@ import {
   mockImageUrl,
   SIGUNGU_LIST,
 } from "@/shared/api/mock/tourism-catalog";
+import { isMockContentWished } from "@/shared/api/mock/wish-store";
+import { tokenStorage } from "@/shared/lib/token-storage";
 
 import type {
   SigunguArea,
@@ -34,6 +36,15 @@ import type {
 
 export function getMockSigunguList(): Promise<SigunguArea[]> {
   return mockDelay(SIGUNGU_LIST);
+}
+
+/**
+ * 실 API는 "로그인 회원은 위시 등록 여부를 `isWished`로 반환하며 비회원은
+ * `false`로 반환합니다"(api-spec.md)라고 명시합니다. 목도 매 호출마다 로그인
+ * 여부를 확인해 비회원에게는 항상 `false`를 돌려줍니다.
+ */
+function isMockLoggedIn(): boolean {
+  return !!tokenStorage.get();
 }
 
 /**
@@ -93,9 +104,13 @@ export function getMockTourismContentList(
         );
 
   const start = page * size;
+  const isLoggedIn = isMockLoggedIn();
 
   return mockDelay({
-    items: sorted.slice(start, start + size),
+    items: sorted.slice(start, start + size).map((item) => ({
+      ...item,
+      isWished: isLoggedIn && isMockContentWished(item.contentId),
+    })),
     page,
     size,
     hasNext: start + size < sorted.length,
@@ -131,5 +146,11 @@ export function getMockTourismContentDetail(
     })),
     intro: seed.intro,
     satisfaction: summary.satisfaction,
+    // ⚠️ 실 API 상세 조회는 이 필드를 안 내려줍니다(checklist/backend-pending.md
+    // A-5) — 화면(`tourism-content-detail-header.tsx`)이 로컬 상태로 대신
+    // 하트를 그리게 된 이유입니다. 그 백엔드 제약을 목에서까지 그대로
+    // 재현할 필요는 없어서, 목은 실제 위시 여부를 내려줘 QA 중 하트가 정확히
+    // 보이게 합니다 — 실 API 응답에는 없는 필드이므로 타입에서도 옵셔널입니다.
+    isWished: isMockLoggedIn() && isMockContentWished(contentId),
   });
 }

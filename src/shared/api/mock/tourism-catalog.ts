@@ -494,7 +494,10 @@ function buildCatalog(): GeneratedContent[] {
                   },
                   calculatedAt: "2026-09-06T09:00:00",
                 },
-          isWished: index % 7 === 0,
+          // 카탈로그 생성 시점엔 "누가 보는지"를 모릅니다 — 실제 값은
+          // `tourism-content-mock.ts`가 로그인 여부·위시 저장소를 보고
+          // 요청마다 다시 계산해 덮어씁니다(비회원은 항상 false).
+          isWished: false,
         };
 
         generated.push({

@@ -142,7 +142,7 @@ export function TourismContentDetailSection({
     );
   }
 
-  const { common, details, images } = data;
+  const { common, details, images, isWished } = data;
 
   return (
     <div className="flex w-full flex-col items-center">
@@ -154,7 +154,12 @@ export function TourismContentDetailSection({
       >
         <div className="w-full max-w-324 px-12 py-4">
           <TourismContentDetailHeader
+            // 콘텐츠가 바뀌어도 이 컴포넌트가 리마운트되지 않으면 위시
+            // 로컬 상태(`initialWished`)가 이전 콘텐츠 값에 머무릅니다 —
+            // contentId로 강제 리마운트해 항상 새 초기값을 받게 합니다.
+            key={common.contentId}
             common={common}
+            initialWished={isWished ?? false}
             onUnauthenticatedWish={onUnauthenticatedWish}
             collapsed={isHeaderCollapsed}
           />
