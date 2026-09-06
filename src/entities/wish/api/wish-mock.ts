@@ -5,8 +5,7 @@ import {
 } from "@/shared/api/mock/mock-storage";
 import {
   findMockContent,
-  resolveMockSigunguCode,
-  resolveMockSigunguName,
+  SIGUNGU_LIST,
 } from "@/shared/api/mock/tourism-catalog";
 
 import type { Wish, WishFolder, WishMutationRequest } from "../model/types";
@@ -41,7 +40,9 @@ export function addMockWish(request: WishMutationRequest): Promise<Wish> {
   if (existing) return mockDelay(existing);
 
   const content = findMockContent(request.contentId);
-  const sigunguName = resolveMockSigunguName(content?.addr1 ?? null);
+  const lDongSignguCd = content?.lDongSignguCd ?? null;
+  const sigunguName =
+    SIGUNGU_LIST.find((area) => area.code === lDongSignguCd)?.name ?? null;
   const nextId = wishes.reduce((max, wish) => Math.max(max, wish.id), 0) + 1;
 
   const wish: Wish = {
@@ -53,7 +54,7 @@ export function addMockWish(request: WishMutationRequest): Promise<Wish> {
     addr1: content?.addr1 ?? null,
     mapx: content?.mapx ?? null,
     mapy: content?.mapy ?? null,
-    lDongSignguCd: null,
+    lDongSignguCd,
     sigunguName,
     folderName: sigunguName ?? "위시리스트",
     createdAt: new Date().toISOString(),
@@ -82,7 +83,7 @@ export function getMockWishFolders(): Promise<WishFolder[]> {
     }
     folders.set(wish.folderName, {
       folderName: wish.folderName,
-      lDongSignguCd: resolveMockSigunguCode(wish.addr1),
+      lDongSignguCd: wish.lDongSignguCd,
       count: 1,
       thumbnailUrl: wish.firstImage,
     });

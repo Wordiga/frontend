@@ -2,12 +2,14 @@ import { mockDelay } from "@/shared/api/mock/mock-delay";
 import {
   getMockContentDetailParts,
   MOCK_CONTENTS,
+  MOCK_THEME_CATEGORY_GROUPS,
   mockImageUrl,
   SIGUNGU_LIST,
 } from "@/shared/api/mock/tourism-catalog";
 
 import type {
   SigunguArea,
+  ThemeCategoryGroup,
   TourismContentDetailParams,
   TourismContentDetailResponse,
   TourismContentListParams,
@@ -34,10 +36,27 @@ export function getMockSigunguList(): Promise<SigunguArea[]> {
   return mockDelay(SIGUNGU_LIST);
 }
 
+/**
+ * 관광 테마·카테고리 목록 조회 (api-spec.md "관광 테마·카테고리 목록 조회")
+ *
+ * 일정설계 화면 상단 탭(테마)·하단 칩(카테고리) 옵션을 채웁니다.
+ */
+export function getMockTourismCategories(): Promise<ThemeCategoryGroup[]> {
+  return mockDelay(MOCK_THEME_CATEGORY_GROUPS);
+}
+
 export function getMockTourismContentList(
   params: TourismContentListParams = {},
 ): Promise<TourismContentListResponse> {
-  const { contentTypeId, lDongSignguCd, keyword, page = 0, size = 20 } = params;
+  const {
+    contentTypeId,
+    theme,
+    category,
+    lDongSignguCd,
+    keyword,
+    page = 0,
+    size = 20,
+  } = params;
 
   let items: TourismContentSummary[] = MOCK_CONTENTS;
 
@@ -45,11 +64,20 @@ export function getMockTourismContentList(
     items = items.filter((item) => item.contentTypeId === contentTypeId);
   }
 
-  // 실 응답의 `lDongSignguCd`가 null이라 주소 문자열로 거릅니다 —
-  // 실 API에서는 백엔드가 코드로 필터링합니다.
+  if (theme) {
+    items = items.filter((item) => item.theme?.code === theme);
+  }
+
+  if (category && category.length > 0) {
+    items = items.filter(
+      (item) => item.category && category.includes(item.category.code),
+    );
+  }
+
+  // 2026-09-07부터 실제 코드가 내려와 코드로 그대로 거릅니다
+  // (이전엔 항상 null이라 addr1 문자열로 대신 걸렀음).
   if (lDongSignguCd) {
-    const name = SIGUNGU_LIST.find((area) => area.code === lDongSignguCd)?.name;
-    if (name) items = items.filter((item) => item.addr1?.includes(name));
+    items = items.filter((item) => item.lDongSignguCd === lDongSignguCd);
   }
 
   if (keyword) {

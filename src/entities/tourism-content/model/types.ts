@@ -24,22 +24,55 @@ export const CONTENT_TYPE_LABEL: Record<string, string> = {
   "39": "음식점",
 };
 
+/** 목록 응답의 `theme`/`category`처럼 `{code, name}` 모양인 값 공통 타입. */
+export interface CodeName {
+  code: string;
+  name: string;
+}
+
+/**
+ * 일정설계 화면 상단 탭이 쓰는 화면 대분류 테마 코드.
+ * (api-spec.md "관광 테마·카테고리 목록 조회")
+ */
+export type TourismThemeCode =
+  "ATTRACTION_EXPERIENCE" | "LODGING" | "FOOD_CAFE";
+
 export interface TourismContentSummary {
   contentId: string;
   contentTypeId: string;
   title: string;
   addr1: string | null;
   firstImage: string | null;
+  /**
+   * 2026-09-07부터 실제 코드가 내려옵니다(이전엔 항상 `null`이었음 —
+   * checklist/backend-pending.md A-7 해결됨). 여전히 `null`일 수 있어 옵셔널로 둡니다.
+   */
   lDongSignguCd: string | null;
   mapx: number | null;
   mapy: number | null;
   /** 관광타입 한글명. */
   categoryName: string | null;
+  /**
+   * 화면 대분류 테마. 일정설계 화면 상단 탭(관광지/체험·숙소·맛집/카페) 단일 선택 필터로 씁니다.
+   * 정책에 없는 분류는 `null`.
+   */
+  theme: CodeName | null;
+  /**
+   * 신분류체계 기반 세부 카테고리. 일정설계 화면 하단 칩(다중 선택) 필터로 씁니다.
+   * 정책에 없는 분류는 `null`.
+   */
+  category: CodeName | null;
   recommendationScore: number;
   /** 로그인 회원 기준 만족도. 원천 데이터가 모두 없으면 `null`. 비회원은 항상 `null`. */
   satisfaction: Satisfaction | null;
   /** 현재 로그인 회원의 위시 등록 여부. 비회원은 항상 false. */
   isWished: boolean;
+}
+
+/** `GET /api/v1/tourism/categories` 응답 — 테마별 세부 카테고리 목록. */
+export interface ThemeCategoryGroup {
+  theme: CodeName;
+  categories: CodeName[];
 }
 
 export interface TourismContentListResponse {
@@ -55,6 +88,10 @@ export interface TourismContentListParams {
   visitDate?: string;
   keyword?: string;
   contentTypeId?: string;
+  /** 일정설계 화면 상단 탭(단일 선택). */
+  theme?: TourismThemeCode;
+  /** 일정설계 화면 하단 칩(다중 선택). 비우면 테마 내 전체. */
+  category?: string[];
   lDongSignguCd?: string;
   /** `type=RELATED`일 때 기준이 되는 콘텐츠 ID. */
   referenceContentId?: string;

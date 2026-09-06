@@ -34,16 +34,29 @@ export interface MockSatisfaction {
   calculatedAt: string;
 }
 
+export interface MockCodeName {
+  code: string;
+  name: string;
+}
+
+export interface MockThemeCategoryGroup {
+  theme: MockCodeName;
+  categories: MockCodeName[];
+}
+
 export interface MockTourismContentSummary {
   contentId: string;
   contentTypeId: string;
   title: string;
   addr1: string;
   firstImage: string | null;
-  lDongSignguCd: null;
+  /** 2026-09-07부터 실제 코드를 채웁니다 (이전엔 항상 null이었음). */
+  lDongSignguCd: string;
   mapx: number;
   mapy: number;
   categoryName: string | null;
+  theme: MockCodeName | null;
+  category: MockCodeName | null;
   recommendationScore: number;
   satisfaction: MockSatisfaction | null;
   isWished: boolean;
@@ -113,6 +126,91 @@ const CATEGORY_NAME: Record<string, string> = {
 
 /** 목록·상세·장바구니가 조회하는 관광타입 8종 전부 — 지역×타입 조합 생성에 씁니다. */
 const CONTENT_TYPE_IDS = Object.keys(CATEGORY_NAME);
+
+/**
+ * 화면 대분류 테마·세부 카테고리 (api-spec.md "관광 테마·카테고리 목록 조회").
+ * `GET /api/v1/tourism/categories` 목이 그대로 반환하고, 목록 아이템의
+ * `theme`/`category`도 여기서 골라 씁니다 — 일정설계 화면의 상단 탭(테마,
+ * 단일 선택)·하단 칩(카테고리, 다중 선택) 필터가 이 표에 맞춰 동작합니다.
+ */
+export const MOCK_THEME_CATEGORY_GROUPS: MockThemeCategoryGroup[] = [
+  {
+    theme: { code: "ATTRACTION_EXPERIENCE", name: "관광지/체험" },
+    categories: [
+      { code: "EV", name: "축제/공연/행사" },
+      { code: "EX", name: "체험관광" },
+      { code: "HS", name: "역사관광" },
+      { code: "LS", name: "레저스포츠" },
+      { code: "NA", name: "자연관광" },
+      { code: "SH", name: "쇼핑" },
+      { code: "VE", name: "문화관광" },
+    ],
+  },
+  {
+    theme: { code: "LODGING", name: "숙소" },
+    categories: [
+      { code: "AC01", name: "호텔" },
+      { code: "AC02", name: "콘도미니엄" },
+      { code: "AC03", name: "펜션/민박" },
+      { code: "AC04", name: "모텔" },
+      { code: "AC05", name: "캠핑" },
+      { code: "AC06", name: "호스텔" },
+    ],
+  },
+  {
+    theme: { code: "FOOD_CAFE", name: "맛집/카페" },
+    categories: [
+      { code: "FD01", name: "한식" },
+      { code: "FD020100", name: "중식" },
+      { code: "FD020200", name: "일식" },
+      { code: "FD020300", name: "양식" },
+      { code: "FD020400", name: "기타외국식" },
+      { code: "FD020500", name: "퓨전음식" },
+      { code: "FD03", name: "간이음식" },
+      { code: "FD04", name: "주점" },
+      { code: "FD05", name: "카페" },
+    ],
+  },
+];
+
+/**
+ * 관광타입 ID → 테마. 기존 `widgets/plan-design/model/plan-tabs.ts`가 쓰던
+ * "관광지/체험 = 12·14·15·25·28·38 묶음" 그룹과 같습니다 — 이제 그 묶음을
+ * 백엔드가 `theme`로 직접 내려주므로 프론트가 더 이상 묶지 않아도 됩니다.
+ */
+const CONTENT_TYPE_THEME: Record<string, MockCodeName> = {
+  "12": MOCK_THEME_CATEGORY_GROUPS[0].theme,
+  "14": MOCK_THEME_CATEGORY_GROUPS[0].theme,
+  "15": MOCK_THEME_CATEGORY_GROUPS[0].theme,
+  "25": MOCK_THEME_CATEGORY_GROUPS[0].theme,
+  "28": MOCK_THEME_CATEGORY_GROUPS[0].theme,
+  "38": MOCK_THEME_CATEGORY_GROUPS[0].theme,
+  "32": MOCK_THEME_CATEGORY_GROUPS[1].theme,
+  "39": MOCK_THEME_CATEGORY_GROUPS[2].theme,
+};
+
+function categoriesOfTheme(themeCode: string): MockCodeName[] {
+  return (
+    MOCK_THEME_CATEGORY_GROUPS.find((group) => group.theme.code === themeCode)
+      ?.categories ?? []
+  );
+}
+
+/**
+ * 관광타입 ID → 의미상 그럴듯한 카테고리 코드 후보.
+ *
+ * 테마의 카테고리 전체를 무작위로 돌리면 "축제"인데 "역사관광"으로 표시되는 식의
+ * 어색한 조합이 나옵니다. 숙박·음식점만 원래도 세부 유형이 다양해 테마 카테고리
+ * 전체를 그대로 후보로 씁니다(위 `undefined` → 폴백).
+ */
+const CONTENT_TYPE_CATEGORY_CODES: Record<string, string[]> = {
+  "12": ["NA", "HS", "VE"], // 관광지 → 자연·역사·문화관광
+  "14": ["VE", "EX"], // 문화시설 → 문화·체험관광
+  "15": ["EV"], // 행사·공연·축제 → 축제/공연/행사
+  "25": ["NA", "VE"], // 여행코스 → 자연·문화관광
+  "28": ["LS"], // 레포츠 → 레저스포츠
+  "38": ["SH"], // 쇼핑 → 쇼핑
+};
 
 interface MockSeed {
   title: string;
@@ -331,6 +429,22 @@ function buildCatalog(): GeneratedContent[] {
             ? `${sigungu.name} ${seed.title}`
             : `${sigungu.name} ${seed.title} ${n + 1}호점`;
 
+        const theme = CONTENT_TYPE_THEME[contentTypeId] ?? null;
+        const categories = theme ? categoriesOfTheme(theme.code) : [];
+        // 관광타입에 안 어울리는 카테고리(예: 축제인데 "역사관광")가 나오지
+        // 않도록 후보를 좁히고, 그 안에서만 순번을 돌려 다양성을 줍니다.
+        const candidateCodes = CONTENT_TYPE_CATEGORY_CODES[contentTypeId] ?? [
+          ...categories.map((c) => c.code),
+        ];
+        const category =
+          candidateCodes.length > 0
+            ? (categories.find(
+                (c) =>
+                  c.code ===
+                  candidateCodes[(n + typeIndex) % candidateCodes.length],
+              ) ?? null)
+            : null;
+
         const summary: MockTourismContentSummary = {
           contentId,
           contentTypeId,
@@ -338,10 +452,12 @@ function buildCatalog(): GeneratedContent[] {
           addr1: `충청남도 ${sigungu.name} 목데이터로 ${index + 1}`,
           // 5건 중 1건은 대표 이미지 없음 → `ImageWithFallback` 폴백 확인용.
           firstImage: index % 5 === 4 ? null : mockImageUrl(contentId),
-          lDongSignguCd: null,
+          lDongSignguCd: sigungu.code,
           mapx: center.mapx + spreadX,
           mapy: center.mapy + spreadY,
           categoryName: CATEGORY_NAME[contentTypeId] ?? null,
+          theme,
+          category,
           recommendationScore: 60 + ((index * 7) % 40),
           satisfaction:
             index % 4 === 3
@@ -423,10 +539,12 @@ export function getMockContentDetailParts(contentId: string) {
 }
 
 /**
- * `addr1`에서 시군구명을 찾습니다 (실 응답의 `lDongSignguCd`가 항상 null이라
- * 화면도 같은 방식을 씁니다 — `entities/tourism-content/lib/region-name.ts`와
- * 같은 규칙을 목 데이터 전용으로 여기 복제했습니다. entities 레이어를 shared가
- * import할 수 없어(FSD 단방향) 공유하지 못합니다).
+ * `addr1`에서 시군구명을 찾습니다. 콘텐츠 자체는 이제 `lDongSignguCd`를 직접
+ * 들고 있어 대부분은 그 코드로 `SIGUNGU_LIST`를 찾으면 되지만, 일정 제목
+ * 자동생성처럼 콘텐츠 여러 건 중 하나의 주소 문자열만 가진 경우를 위해
+ * 남겨둡니다 — `entities/tourism-content/lib/region-name.ts`와 같은 규칙을
+ * 목 데이터 전용으로 여기 복제했습니다(shared는 entities를 import할 수 없어
+ * FSD 단방향 규칙상 공유하지 못합니다).
  */
 export function resolveMockSigunguName(addr1: string | null): string | null {
   if (!addr1) return null;
@@ -435,9 +553,4 @@ export function resolveMockSigunguName(addr1: string | null): string | null {
       (a, b) => b.name.length - a.name.length,
     )[0]?.name ?? null
   );
-}
-
-export function resolveMockSigunguCode(addr1: string | null): string | null {
-  const name = resolveMockSigunguName(addr1);
-  return SIGUNGU_LIST.find((area) => area.name === name)?.code ?? null;
 }

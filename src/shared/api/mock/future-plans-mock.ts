@@ -26,65 +26,14 @@ import { findMockContent } from "./tourism-catalog";
  *
  * 이 파일은 어디에서도 import되지 않습니다(의도적) — 화면을 실제로 만들 때
  * `env.useMockApi` 분기와 함께 연결하세요.
+ *
+ * **관광 테마·카테고리 목록(api-spec.md "관광 테마·카테고리 목록 조회")은
+ * 여기 없습니다** — 일정설계 화면(테마 탭·카테고리 칩)이 2026-09-07부터 실제로
+ * 쓰게 돼 `entities/tourism-content`로 옮겨 연결했습니다. 시드 표는
+ * `shared/api/mock/tourism-catalog.ts`의 `MOCK_THEME_CATEGORY_GROUPS` 참고.
  */
 
-// ── 1. 관광 테마·카테고리 목록 (api-spec.md "관광 테마·카테고리 목록 조회") ──
-
-export interface MockCodeName {
-  code: string;
-  name: string;
-}
-
-export interface MockThemeCategoryGroup {
-  theme: MockCodeName;
-  categories: MockCodeName[];
-}
-
-const MOCK_THEME_CATEGORIES: MockThemeCategoryGroup[] = [
-  {
-    theme: { code: "ATTRACTION_EXPERIENCE", name: "관광지/체험" },
-    categories: [
-      { code: "EV", name: "축제/공연/행사" },
-      { code: "EX", name: "체험관광" },
-      { code: "HS", name: "역사관광" },
-      { code: "LS", name: "레저스포츠" },
-      { code: "NA", name: "자연관광" },
-      { code: "SH", name: "쇼핑" },
-      { code: "VE", name: "문화관광" },
-    ],
-  },
-  {
-    theme: { code: "LODGING", name: "숙소" },
-    categories: [
-      { code: "AC01", name: "호텔" },
-      { code: "AC02", name: "콘도미니엄" },
-      { code: "AC03", name: "펜션/민박" },
-      { code: "AC04", name: "모텔" },
-      { code: "AC05", name: "캠핑" },
-      { code: "AC06", name: "호스텔" },
-    ],
-  },
-  {
-    theme: { code: "FOOD_CAFE", name: "맛집/카페" },
-    categories: [
-      { code: "FD01", name: "한식" },
-      { code: "FD020100", name: "중식" },
-      { code: "FD020200", name: "일식" },
-      { code: "FD020300", name: "양식" },
-      { code: "FD020400", name: "기타외국식" },
-      { code: "FD020500", name: "퓨전음식" },
-      { code: "FD03", name: "간이음식" },
-      { code: "FD04", name: "주점" },
-      { code: "FD05", name: "카페" },
-    ],
-  },
-];
-
-export function getMockTourismCategories(): Promise<MockThemeCategoryGroup[]> {
-  return mockDelay(MOCK_THEME_CATEGORIES);
-}
-
-// ── 2. 내 일정 목록/상세/수정/삭제 (api-spec.md 8~12) ──
+// ── 1. 내 일정 목록/상세/수정/삭제 (api-spec.md 8~12) ──
 
 export interface MockPlanSummary {
   planId: number;
@@ -219,7 +168,7 @@ export function deleteMockPlanRecord(planId: number): Promise<void> {
   return mockDelay(undefined);
 }
 
-// ── 3. AI 제안서 생성/조회/삭제 (api-spec.md 13~15) ──
+// ── 2. AI 제안서 생성/조회/삭제 (api-spec.md 13~15) ──
 
 export interface MockProposal {
   proposalId: number;

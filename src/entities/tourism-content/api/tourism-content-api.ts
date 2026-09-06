@@ -3,6 +3,7 @@ import { env } from "@/shared/config/env";
 
 import type {
   SigunguArea,
+  ThemeCategoryGroup,
   TourismContentDetailParams,
   TourismContentDetailResponse,
   TourismContentListParams,
@@ -11,10 +12,11 @@ import type {
 
 // ⚠️ [임시] 백엔드 전체 목 모드 동안만 쓰는 임시 경로입니다.
 // 복구되면 `.env`의 NEXT_PUBLIC_USE_MOCK_API를 지우면 되고,
-// 완전히 걷어낼 때는 이 import와 아래 분기 3곳을 지우세요.
+// 완전히 걷어낼 때는 이 import와 아래 분기 4곳을 지우세요.
 // → docs/problem/backend-full-mock-mode.md
 import {
   getMockSigunguList,
+  getMockTourismCategories,
   getMockTourismContentDetail,
   getMockTourismContentList,
 } from "./tourism-content-mock";
@@ -61,6 +63,20 @@ export function getSigunguList() {
   if (env.useMockApi) return getMockSigunguList();
 
   return api.get<SigunguArea[]>("/api/v1/tourism/contents/sigungu", {
+    auth: false,
+  });
+}
+
+/**
+ * 관광 테마·카테고리 목록 조회 (api-spec.md "관광 테마·카테고리 목록 조회")
+ *
+ * `GET /api/v1/tourism/categories` — 인증 불필요. 일정설계 화면 상단 탭(테마,
+ * 단일 선택)·하단 칩(카테고리, 다중 선택) 옵션을 채웁니다.
+ */
+export function getTourismCategories() {
+  if (env.useMockApi) return getMockTourismCategories();
+
+  return api.get<ThemeCategoryGroup[]>("/api/v1/tourism/categories", {
     auth: false,
   });
 }
