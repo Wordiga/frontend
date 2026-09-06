@@ -1,0 +1,62 @@
+"use client";
+
+import { Plus } from "lucide-react";
+
+import { Button } from "@/shared/ui/button";
+
+import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
+import { TourismContentDetailPanel } from "@/entities/tourism-content/ui/tourism-content-detail-panel";
+
+import { WishlistButton } from "@/features/toggle-wishlist/ui/wishlist-button";
+
+interface Props {
+  content: TourismContentSummary;
+  regionName: string | null;
+  onClose: () => void;
+  isFull: boolean;
+  onAdd: (content: TourismContentSummary) => void;
+}
+
+/**
+ * "장소 추가" 모달에서 관광지를 클릭하면 뜨는 상세 화면 (일정생성 페이지
+ * 작업.txt "장소 추가 모달에서 관광지 클릭 시" — "/plan 페이지에서 콘텐츠 클릭
+ * 시 나타나는 모달과 동일하니 그대로 가져와 사용"). 화면 뼈대는 일정설계
+ * 장바구니 모달과 같은 `TourismContentDetailPanel`을 재사용하고, CTA만 이
+ * 화면 전용 로직(1일차부터 채우기 + 8·25개 상한 초과 시 문구 변경)으로
+ * 바꿔 조립합니다.
+ */
+export function PlanDetailContentDetailModal({
+  content,
+  regionName,
+  onClose,
+  isFull,
+  onAdd,
+}: Props) {
+  const addButton = (
+    <Button
+      size="lg"
+      variant="primary"
+      className="w-full"
+      disabled={isFull}
+      onClick={() => onAdd(content)}
+    >
+      <Plus className="size-4.5" />
+      {isFull ? "최대 일정 개수(25개)를 초과했습니다." : "일정에 장소 담기"}
+    </Button>
+  );
+
+  return (
+    <TourismContentDetailPanel
+      content={content}
+      regionName={regionName}
+      onClose={onClose}
+      actionSlot={addButton}
+      wishlistSlot={
+        <WishlistButton
+          contentId={content.contentId}
+          isWished={content.isWished}
+        />
+      }
+    />
+  );
+}

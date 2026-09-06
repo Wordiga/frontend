@@ -135,7 +135,6 @@ export function useKakaoMapMarkers<T extends MapMarkerItem>({
   // 마커 내용 렌더 (hover·선택 상태 반영)
   useEffect(() => {
     if (!isReady) return;
-
     items.forEach((item) => {
       const entry = markersRef.current.get(item.id);
       if (!entry) return;

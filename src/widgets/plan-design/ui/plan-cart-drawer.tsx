@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Inbox, Info, Loader2, Plus, X } from "lucide-react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
@@ -42,25 +43,28 @@ const CART_GROUP_TABS = PLAN_TABS.filter((tab) => tab.id !== "RECOMMENDED");
 /**
  * 장바구니(내가 담은 장소) drawer. Figma node-id=1487-9828(담김)/1487-9776(빈 상태).
  *
- * 생성 성공 후 결과를 보여줄 "내 일정" 화면이 아직 없어(docs/todo/ai-plan-proposal-frontend.md),
- * drawer 안에서 간단한 완료 안내만 보여주고 닫습니다 → checklist/planning-design-pending.md B-15.
+ * 생성 성공 시 장바구니를 비우고 일정생성 결과 화면(`/plans/{planId}`)으로 이동합니다
+ * (checklist/planning-design-pending.md B-15 해결). 전용 로딩 화면은 아직 없어
+ * (일정생성 페이지 작업.txt에 "추후 디자인 수정 시 작업 예정" 명시) 대기 중에는
+ * 기존처럼 drawer 안 스피너를 보여줍니다.
  */
 export function PlanCartDrawer({
   searchCondition,
   getRegionName,
   onUnauthenticatedGenerate,
 }: Props) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const items = usePlanCartStore((state) => state.items);
   const removeItem = usePlanCartStore((state) => state.removeItem);
+  const clearAll = usePlanCartStore((state) => state.clearAll);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
-  const { mutate, isPending, isError, error, isSuccess, data, reset } =
-    useGeneratePlan();
+  const { mutate, isPending, isError, error, reset } = useGeneratePlan();
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
-    if (!next) reset(); // 다음에 열 때 이전 생성 결과·에러가 안 남도록
+    if (!next) reset(); // 다음에 열 때 이전 에러가 안 남도록
   };
 
   const handleGenerate = () => {
@@ -75,7 +79,13 @@ export function PlanCartDrawer({
     );
     if (request === null) return; // 버튼이 disabled라 사실상 도달하지 않음
 
-    mutate(request);
+    mutate(request, {
+      onSuccess: (plan) => {
+        clearAll();
+        handleOpenChange(false);
+        router.push(`/plans/${plan.planId}`);
+      },
+    });
   };
 
   const missingSearchCondition = !hasRequiredSearchCondition(searchCondition);
@@ -105,16 +115,7 @@ export function PlanCartDrawer({
           </DrawerClose>
         </div>
 
-        {isSuccess && data ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
-            <p className="text-body-large-bold text-zinc-900">
-              일정이 생성되었습니다!
-            </p>
-            <p className="text-body-medium text-zinc-500">
-              {data.title} · {data.startDate} ~ {data.endDate}
-            </p>
-          </div>
-        ) : isPending ? (
+        {isPending ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
             <Loader2 className="size-8 animate-spin text-zinc-400" />
             <p className="text-body-medium text-zinc-600">
@@ -195,27 +196,15 @@ export function PlanCartDrawer({
         )}
 
         <div className="shrink-0 px-6 py-4">
-          {isSuccess ? (
-            <Button
-              size="lg"
-              className="h-12 w-full"
-              onClick={() => handleOpenChange(false)}
-            >
-              확인
-            </Button>
-          ) : (
-            <Button
-              size="lg"
-              className="h-12 w-full"
-              disabled={
-                items.length === 0 || isPending || missingSearchCondition
-              }
-              onClick={handleGenerate}
-            >
-              <Plus className="size-5" />
-              이대로 일정 생성하기
-            </Button>
-          )}
+          <Button
+            size="lg"
+            className="h-12 w-full"
+            disabled={items.length === 0 || isPending || missingSearchCondition}
+            onClick={handleGenerate}
+          >
+            <Plus className="size-5" />
+            이대로 일정 생성하기
+          </Button>
         </div>
       </DrawerContent>
     </Drawer>

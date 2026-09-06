@@ -18,7 +18,7 @@ interface Props {
  * 중립값으로 채워진 항목(`imputed`)은 근거로 쓰지 않습니다 — 계산 근거가 아니라
  * "값이 없었다"는 뜻이라서입니다.
  */
-export function PlanDesignFitScore({ satisfaction }: Props) {
+export function TourismContentFitScore({ satisfaction }: Props) {
   const reasons = [
     satisfaction.popularityScore,
     satisfaction.ageFitScore,

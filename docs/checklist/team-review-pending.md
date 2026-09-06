@@ -104,3 +104,17 @@
   백엔드에 25로 올려달라고 요청해야 합니다
 - **고칠 곳**: `features/generate-plan/lib/search-condition-mapper.ts`의
   `MAX_SELECTED_CONTENT_COUNT` 상수 한 줄
+
+## ☐ T-9. 일정생성 결과 화면 "장소 추가"의 8개/일·25개/총 상한도 T-7과 같은 25 사용
+
+일정생성 결과 화면(`/plans/[planId]`) 편집 모드의 "장소 추가" 모달도 지시서 명시대로
+하루 8개·전체 25개 상한을 그대로 구현했습니다(`use-plan-edit.ts`의
+`MAX_CONTENTS_PER_DAY`/`MAX_SELECTED_CONTENT_COUNT`). 후자는 T-7과 **같은 상수를
+재사용**하므로, T-7에서 25를 다른 값으로 바꾸면 이 화면의 상한도 같이 바뀝니다 —
+별도 상수가 아니라 이 항목은 T-7 결정을 그대로 따라갑니다.
+
+- **재논의 지점**: T-7과 동일 (백엔드 `PUT /plans/{id}/contents` 실제 검증이 api-spec.md
+  11 "총 1~10개"에서 안 바뀌었다면 11개 이상 담긴 일정을 저장할 때 400 오류)
+- **고칠 곳**: T-7과 같은 `MAX_SELECTED_CONTENT_COUNT` 상수 한 줄. 하루 8개 상한은
+  지시서에 명시된 값이라 별도 재논의 대상이 아닙니다
+- **관련 코드**: [use-plan-edit.ts](../../src/widgets/plan-detail/model/use-plan-edit.ts)

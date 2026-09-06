@@ -1,7 +1,9 @@
-# AI 일정·제안서 화면 — 프론트 전체 미구현 (가장 큰 남은 작업)
+# AI 일정·제안서 화면 — 완료 (2026-09-07)
 
-- **확인**: 2026-08-19 (백엔드 코드 직접 확인) · **최종 확인**: 2026-08-20
-- **막고 있는 것**: 백엔드가 아니라 **프론트**입니다. `entities/plan` 슬라이스 자체가 없습니다
+- **확인**: 2026-08-19 (백엔드 코드 직접 확인) · **최종 확인**: 2026-09-07
+- **진행 상태**: 결과 화면(`/plans/[planId]`) 전체 완료(AI 제안서 생성·뷰어·다운로드
+  포함) — 상세는 [plan-detail-handoff.md](../plan-detail-handoff.md) 참고. 남은 건
+  아래 2번(헤더 "내 일정" 버튼, "내 일정 목록" 화면이 없어 여전히 범위 밖)뿐
 
 ---
 
@@ -24,15 +26,21 @@
 
 ## 프론트에서 해야 할 것
 
-1. **`entities/plan` 슬라이스 신설** — `model/types.ts` → `api/plan-api.ts` → `api/plan-queries.ts` (CLAUDE.md의 entities 구조)
-2. **헤더 "내 일정" 버튼 활성화** — 현재 [main-header.tsx](../../src/widgets/main-header/ui/main-header.tsx)에서 `disabled` 상태
-3. **DOCX 다운로드를 위한 바이너리 응답 지원** — 아래 참고
-4. 일정 목록/상세/편집 화면 (기획 필요)
+1. ~~`entities/plan` 슬라이스 신설~~ — 완료 (2026-09-07). `model/types.ts` → `api/plan-api.ts`
+   → `api/plan-queries.ts` (CLAUDE.md의 entities 구조). 제안서 API(`api-spec.md` 13~15)도 함께 추가함
+2. **헤더 "내 일정" 버튼 활성화** — 현재 [main-header.tsx](../../src/widgets/main-header/ui/main-header.tsx)에서
+   `disabled` 상태. "내 일정 목록" 화면(`GET /api/v1/plans`)이 아직 없어 보류 —
+   결과 화면(`/plans/[planId]`)은 장바구니에서만 진입합니다
+3. ~~DOCX 다운로드를 위한 바이너리 응답 지원~~ — **불필요로 정정 (2026-09-07)**. 아래 참고
+4. ~~일정 목록/편집 화면, AI 제안서 생성·뷰어 화면~~ — 완료 (2026-09-07). `docx-preview`
+   패키지로 브라우저에서 직접 렌더링 — 상세는
+   [plan-detail-handoff.md](../plan-detail-handoff.md) 참고
 
-## 선행 작업: `shared/api/instance.ts`의 바이너리 응답 지원
+## 정정: `shared/api/instance.ts`의 바이너리 응답 지원은 필요 없습니다
 
-[instance.ts](../../src/shared/api/instance.ts)는 응답을 **항상 JSON으로 파싱**합니다.
-제안서 DOCX 다운로드에는 `blob` 응답 옵션이 필요합니다.
-
-- `RequestOptions`에 `responseType?: "json" | "blob"` 추가하고 파싱 분기
-- 백엔드 제안서 API가 이미 있으므로, 가상의 미래 요구가 아니라 이 화면을 만들 때 **바로** 필요합니다
+이전 버전은 "DOCX 다운로드에 blob 응답 옵션이 필요하다"고 적었지만, api-spec.md 13·14를
+다시 보면 `POST`/`GET /plans/{planId}/proposals`는 **JSON**을 반환하고(`previewUrl`·
+`downloadUrl`이 이미 presigned S3 URL) DOCX 바이트 자체는 그 URL로 **직접**(우리 백엔드가
+아니라 S3로) 요청해서 받습니다. S3 요청은 `Authorization: Bearer` 헤더도, `apiBaseUrl`
+접두사도 필요 없어(오히려 있으면 안 됨) `shared/api/instance.ts`를 거치지 않고 평범한
+`fetch(previewUrl)`로 받으면 됩니다 — instance.ts 자체는 손댈 필요가 없습니다.

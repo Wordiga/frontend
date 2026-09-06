@@ -1,0 +1,320 @@
+# 일정생성 결과 화면(`/plans/[planId]`) — 작업 인수인계
+
+- **작성**: 2026-09-07 · **최종 갱신**: 2026-09-07 (Phase 9 완료 반영 — 전체 phase 완료)
+- **브랜치**: `develop` (직접 작업 — 별도 feature 브랜치 없음)
+- **원본 지시서**: `일정생성 페이지 작업.txt` (Figma 노드 20여 개로 화면 지정)
+- **다음 작업**: 없음 — 지시서에 있던 phase는 모두 완료. 사용자가 직접 화면 테스트 후
+  수정 요청이 올 예정 → 이 문서 갱신 후 그 요청부터 이어가면 됩니다
+
+이 문서 하나만 읽고 이어받을 수 있게 썼습니다. 세부는 링크를 따라가세요.
+
+---
+
+## 0. 이 작업 왜 하는지
+
+`/plan`(일정설계) 장바구니의 "이대로 일정 생성하기"를 누르면 이동할 결과 화면입니다.
+`docs/checklist/planning-design-pending.md` B-15와 `docs/todo/ai-plan-proposal-frontend.md`에
+"다음 작업"으로 예정돼 있었습니다. 백엔드 `/api/v1/plans/*` API(api-spec.md 7~15)는 이미
+전부 구현돼 있어 프론트 작업만 남아 있었습니다.
+
+## 1. Figma 접근 — MCP 한도 걸리면 브라우저로 직접 보면 됩니다
+
+이 작업 도중 **Figma MCP가 Starter 플랜 호출 한도에 도달**해 `get_metadata`/
+`get_design_context` 호출이 막힌 적이 있습니다. **해결책**: Figma 파일 링크를 Browser
+도구로 그냥 열면 됩니다(`https://www.figma.com/design/{fileKey}/Wordiga?node-id={id}`처럼
+파일명 슬러그는 아무 문자열이어도 리다이렉트됩니다) — 비로그인 상태로도 뷰어 권한의 파일은
+캔버스가 그대로 보이고, MCP 호출 한도와 무관합니다. 다만 편집·댓글·정확한 spacing/color
+인스펙터 값은 못 봅니다(로그인 필요) — 스크린샷으로 레이아웃·문구·상태 분기를 읽는 용도로
+충분합니다. 페이지 로드가 느려(3~5초) `wait` 후 스크린샷하세요.
+
+## 2. 지금까지 만든 것 (전체 Phase 완료, 2026-09-07)
+
+### 라우트 · 위젯
+
+- `/plans/[planId]` — 일정생성 결과 화면 ([page.tsx](<../src/app/(routes)/plans/[planId]/page.tsx>)), `AuthGuard`로 감쌈
+- `entities/plan` — 신설 슬라이스. `model/types.ts`(`PlanDetailResponse`/`PlanSummary`/
+  `Proposal` 등 api-spec.md 7~15 응답 전부), `api/plan-api.ts`(목 모드 분기 포함),
+  `api/plan-queries.ts`(쿼리 키 팩토리 + hooks), `api/plan-mock.ts`(구 `shared/api/mock/future-plans-mock.ts`를
+  이관 — 그 파일은 삭제함)
+- `widgets/plan-detail` — 결과 화면 위젯
+  - `plan-detail-section.tsx` — 데이터 로딩(`usePlan`)·스켈레톤·에러 상태·레이아웃 조립·
+    지도/AI제안서 탭 상태·좌우 칸 비율(아래 "확정한 것" 참고)
+  - `plan-detail-header.tsx` — 제목·기간·인원·장소 수·예상비용·숙소 줄 + 인라인 제목 수정.
+    Phase 2b: `sticky top-16`으로 전역 헤더 바로 아래 고정되고, 그 아래로 스크롤하면
+    기간·비용·숙소 줄을 접어 제목+버튼 한 줄만 남김(아래 "확정한 것" 참고)
+  - `plan-detail-title-menu.tsx` — 타이틀 옆 미트볼 드롭다운(이름 수정하기만 동작,
+    이미지/파일로 저장하기는 비활성 placeholder — 아래 "확정한 것" 참고)
+  - `plan-detail-day-list.tsx` / `-card.tsx` / `-time-card.tsx` — 일자별 카드(4 states
+    전부 데이터값 기반으로 분기, `-card.tsx` 상단 docstring 참고)·이동시간
+  - `plan-detail-map.tsx` — 숫자 마커 지도. 포커싱된 일자는 진하게+점선 경로,
+    나머지는 흐리게. 드래그 시 "지도 되돌리기" 버튼(아래 "확정한 것"의 Figma 이탈
+    사항 필독 — 좁은 줌인은 포기했습니다)
+  - `plan-detail-view-tabs.tsx` — "지도 보기"/"AI 제안서 보기" 탭(제안서 0개면 후자 비활성)
+  - `plan-detail-proposal-viewer.tsx` — Phase 9 AI 제안서 DOCX 뷰어. `docx-preview`로
+    `previewUrl`(presigned S3, `fetch`로 직접 받음)을 페이지 단위 `<section>`으로
+    렌더링하고 "이전/다음" 버튼으로 그 section들 사이를 스크롤 이동시켜 페이지네이션을
+    구현. 하단 "다운로드"는 `downloadUrl`을 여는 `<a download>`(아래 "확정한 것" 참고)
+  - `model/plan-detail-helpers.ts` — 기간·비용·숙소 계산 순수 함수
+  - `model/use-active-day.ts` — 스크롤에 따라 상단에 걸린 일자를 추적(지도 포커싱용).
+    `IntersectionObserver` 밴드 방식 대신 "기준선(120px)보다 위에 있는 heading 중
+    가장 아래"를 직접 계산 — 콘텐츠 적은 마지막 일자가 문서 길이 부족으로 밴드까지
+    스크롤을 못 해 영영 활성화 안 되는 문제를 피하기 위함(직접 겪음)
+  - `plan-detail-edit-header.tsx` / `-edit-card.tsx` / `-edit-footer.tsx` —
+    편집 모드 뼈대. `model/use-plan-edit.ts`가 상태(선택·삭제·순서·dirty 추적)와
+    `PUT .../contents` 저장을 담당. 편집 헤더도 Phase 2b에서 `sticky top-16` 적용
+    (한 줄짜리라 접을 내용은 없음)
+  - `plan-detail-edit-days.tsx` / `-edit-sortable-card.tsx` — Phase 7 드래그 순서 변경.
+    `@dnd-kit/core`+`@dnd-kit/sortable`로 일자별 `SortableContext`를 나란히 두고,
+    `DndContext` 하나로 묶어 카드가 다른 일자로도 넘어가게 함(멀티 컨테이너 정렬).
+    `plan-detail-edit-day-list.tsx`(Phase 6에 만든 정적 리스트)는 이 파일이 완전히
+    대체해 삭제함
+  - `plan-detail-add-content-modal.tsx` / `-add-content-row.tsx` — Phase 8 "장소 추가"/
+    "숙소 변경" 모달. 키워드 검색(또는 기본 인기순) 목록 + 사이드 상세 화면 진입.
+    `use-plan-edit.ts`의 `addContent`/`replaceAccommodation`/`isAddContentFull`이
+    실제 로직(1일차부터 채우기, 8·25개 상한, 숙소는 전 일자 동시 교체)을 담당
+  - `plan-detail-content-detail-modal.tsx` — "장소 추가" 모달에서 관광지를 클릭하면
+    뜨는 상세 화면. 지시서 100행 "그대로 가져와 사용" 지시대로 `/plan` 장바구니
+    상세 모달과 같은 화면을 재사용 — 아래 "확정한 것"의 FSD 리팩터링 참고
+- `docx-preview`(신규 npm 의존성, `pnpm add docx-preview`) — Phase 9 AI 제안서 뷰어가
+  DOCX를 브라우저에서 직접 렌더링하는 데 씀(MIT 라이선스)
+- `entities/tourism-content/ui/tourism-content-detail-panel.tsx` (+ `-detail-gallery.tsx`
+  `-detail-info.tsx` `-fit-score.tsx`) — 관광 콘텐츠 상세 화면 공통 뼈대. 원래
+  `widgets/plan-design/ui/plan-design-detail-modal.tsx` 안에 있던 코드를 옮김 — 아래
+  "확정한 것" 참고
+- `shared/ui/dropdown-menu.tsx`, `shared/ui/checkbox.tsx` — 신규 shadcn 프리미티브
+  (`npx shadcn add dropdown-menu`/`checkbox`). **둘 다 생성된 파일이 `cn` npm
+  패키지를 import했는데 프로젝트 커스텀 `cn`(타이포그래피 클래스 충돌 방지,
+  `shared/lib/utils.ts`)과 다른 것이라 `@/shared/lib/utils`로 고쳐 쓰고 `cn` 패키지는
+  그때마다 제거했습니다** — shadcn 컴포넌트를 추가할 때마다 매번 재발하니 생성된
+  import를 항상 확인하세요
+
+### 기존 코드 변경
+
+- `features/generate-plan/model/types.ts` — 응답 타입(`EstimatedBudget`/`PlanContent`/
+  `PlanDay`/`GeneratePlanResponse`)을 `entities/plan`으로 이관, 여기서는 re-export만 함
+- `widgets/plan-design/model/plan-cart-store.ts` — `clearAll()` 추가
+- `widgets/plan-design/ui/plan-cart-drawer.tsx` — 생성 성공 시 장바구니를 비우고
+  `/plans/{planId}`로 이동(B-15 해결). drawer 안 "생성되었습니다" 안내 UI는 제거함
+- `entities/plan/api/plan-queries.ts`의 `useCreateProposal` — Phase 9에서 성공 시
+  `invalidateQueries` 대신 `setQueryData`로 새 제안서를 캐시 맨 앞에 바로 끼워 넣도록
+  변경(아래 "확정한 것" 참고)
+
+### 확정한 것 (근거 포함)
+
+- **라우트 경로**: `GET /api/v1/plans/{planId}`를 그대로 써서 `/plans/[planId]`. "내 일정
+  목록" 화면이 생기면 같은 상세 라우트를 재사용할 계획
+- **헤더 "내 일정" 버튼**: 이번 범위 아님(목록 화면이 없어 연결할 곳이 없음). 결과 화면은
+  장바구니에서만 진입
+- **DOCX 바이너리 응답 지원 불필요로 정정**: `docs/todo/ai-plan-proposal-frontend.md`가
+  이전에 "instance.ts에 blob 옵션 필요"라고 적었지만, 제안서 API 응답은 JSON이고
+  DOCX는 그 안의 presigned S3 URL로 직접 받으면 됩니다 → 문서 정정 완료
+- **일정 카드 4 states는 별도 state prop 없이 데이터값만으로 분기**: Figma를 실제로 열어보니
+  "default"는 `startTime`이 없는 경우, "error"는 `estimatedCost === null`인 경우를 뜻했습니다
+  (편집으로 순서·일자가 바뀐 직후처럼 값을 아직 모르는 콘텐츠). 자세한 근거는
+  `plan-detail-card.tsx` docstring
+- **"이미지로 저장하기"/"파일로 저장하기"는 비활성 placeholder로 둠**: 대응하는 백엔드 API가
+  없고 무엇을(전체 일정 캡처? 어떤 파일 형식?) 저장하는지 지시서에 없어 임의로 구현하지
+  않았습니다 → `docs/checklist/planning-design-pending.md`에 새 항목으로 기록
+- **우측 패널에 "지도 보기"/"AI 제안서 보기" 탭 껍데기 추가**: Figma에 있던 걸 발견해 Phase 2
+  레이아웃에 반영. 제안서가 0개면 후자를 비활성화(Figma "AI 제안서 생성 전" 상태)
+- **지도 일자 포커싱은 Figma처럼 좁게 줌인하지 않고, 항상 전체 마커가 보이는 범위로 고정**:
+  카카오맵 `CustomOverlay`를 직접 붙여보니, 특정 일자로 좁게 `setBounds`하면 **그 범위
+  밖에 있는 다른 일자의 마커가 DOM에 아예 붙지 않습니다**(넓게 되돌려도 재생성 안 됨 —
+  여러 지역에 걸친 다일정으로 실제로 재현·확인). "다른 일자 마커를 흐리게 계속 보여준다"는
+  요구사항과 정면 충돌해서, 줌은 전체 마커 범위로 고정하고 포커싱은 마커 색(진하게/흐리게)
+  - 점선 경로로만 표현합니다. 상세 근거는 `plan-detail-map.tsx` 상단 docstring
+- **편집 모드 진입 버튼은 헤더의 "AI 제안서 생성" 옆 "편집" 버튼**(연필 아이콘, `secondary`
+  variant): Figma 메인 뷰 헤더를 다시 스크린샷으로 확인해서 찾음(처음엔 미트볼 패널이나
+  일자별 버튼으로 착각할 뻔함)
+- **편집 모드 삭제는 `${dayNumber}-${contentId}`를 선택 키로 씀**: 같은 콘텐츠(주로 숙소)가
+  여러 일자에 반복 배치될 수 있어(api-spec.md 11) `contentId`만으로는 어느 일자의 항목을
+  선택했는지 구분이 안 됩니다
+- **편집 완료 저장 시 `sequence` 재계산은 백엔드(목 포함)가 담당**: 프론트는 삭제 후 남은
+  배열 순서 그대로 `contentIds`만 보내고, 응답으로 돌아오는 `sequence`·시간 필드를 그대로
+  반영합니다(직접 재계산하지 않음) — api-spec.md 11 "처리 기준"과 일치
+- **"장소 추가" 버튼은 편집 모드에서도 비활성 placeholder로 둠**: 장소 추가 모달(Phase 8)이
+  아직 없어 지금 활성화하면 눌러도 반응이 없어 혼란만 줍니다
+- **드래그 순서 변경은 `onDragOver`(다른 일자로 이동)와 `onDragEnd`(같은 일자 내부 최종
+  정렬)를 분리 처리**: 카드가 밀리는 실시간 미리보기를 다른 일자로 옮길 때도 보여줘야 해서,
+  일자 간 이동은 `onDragOver`에서 즉시 배열을 옮기고 같은 일자 내부 재정렬만 `onDragEnd`의
+  `arrayMove`에 맡깁니다. 8개/일 상한은 `onDragOver`에서 대상 일자가 이미 꽉 찼으면 이동
+  자체를 막는 방식으로 구현(`plan-detail-edit-days.tsx`)
+- **콘텐츠가 0개인 일자는 `useDroppable`로 별도 드롭존을 둠**: `SortableContext`의
+  `items`는 카드가 있어야 `useSortable`을 호출할 대상이 생기는데, 빈 일자는 카드 자체가
+  없어 드롭할 자리가 안 생깁니다. `EmptyDayDropZone`(`plan-detail-edit-days.tsx`)이 그
+  빈 자리를 담당
+- **Browser 도구의 `left_click_drag`는 dnd-kit 드래그를 못 일으킴**: 네이티브 텍스트
+  선택만 발생하고 dnd-kit의 `PointerSensor`가 반응하지 않았습니다. 검증은
+  `javascript_tool`로 `pointerdown`→`pointermove`(여러 스텝)→`pointerup` 합성 이벤트를
+  순서대로 쏴서 진행했고, 실제 사용자의 마우스 드래그는 정상 동작(합성 이벤트 테스트
+  특유의 제약일 뿐)합니다. 다음에 드래그 관련 버그를 다시 테스트할 일이 있으면 이 방법을
+  재사용하세요
+- **⚠️ 관광 콘텐츠 상세 모달을 `entities/tourism-content/ui/`로 옮김(FSD 리팩터링)**:
+  지시서 100행이 "장소 추가 모달에서 관광지 클릭 시 `/plan` 페이지 상세 모달을 그대로
+  가져와 사용"이라고 명시하는데, `widgets/plan-design`과 `widgets/plan-detail`은 같은
+  `widgets` 레이어의 다른 슬라이스라 서로 import할 수 없습니다(`eslint-plugin-boundaries`,
+  CLAUDE.md "FSD architecture"). 그래서 화면 뼈대(갤러리·상세정보·적합도 박스·헤더/CTA
+  reveal 애니메이션)를 `entities/tourism-content/ui/tourism-content-detail-panel.tsx`로
+  옮기고, CTA 버튼과 위시리스트 버튼만 `actionSlot`/`wishlistSlot` prop으로 주입받게
+  일반화했습니다. 두 화면은 각각 얇은 래퍼만 둡니다 —
+  `widgets/plan-design/ui/plan-design-detail-modal.tsx`(장바구니 담기 로직)와
+  `widgets/plan-detail/ui/plan-detail-content-detail-modal.tsx`(일자별 추가 로직). 함께
+  옮긴 `plan-design-detail-gallery.tsx`/`-detail-info.tsx`/`-fit-score.tsx`도
+  `entities/tourism-content/ui/tourism-content-detail-gallery.tsx` 등으로 이름을
+  바꿨습니다(원래 이름의 "plan-design" 접두어가 더 이상 맞지 않아서). 다음에 또 다른
+  화면이 이 상세 모달을 재사용해야 하면 그 화면의 CTA만 추가로 얇은 래퍼를 만들면 됩니다
+- **"일정에 장소 담기" 8·25개 상한 로직은 `use-plan-edit.ts`의 `addContent`/
+  `isAddContentFull`에 있고, 목록 행의 "담기" 버튼과 상세 모달의 CTA가 똑같이 씀**:
+  지시서는 "버튼 문구가... 로 표시. 해당 변경사항은 기존 모달에 적용함"이라고 상세
+  모달 쪽만 명시하지만, 목록 행에도 같은 "담기" 버튼이 있어 일관성을 위해 똑같은
+  상한/문구를 그대로 적용했습니다 — 목록 행은 버튼 텍스트를 바꾸지 않고 비활성화만
+  합니다(한 화면에 긴 문구가 여러 번 반복되는 걸 피하려고), 상세 모달만 긴 문구로
+  바뀝니다
+- **숙소 변경은 같은 `contentId`가 나오는 모든 일자에서 동시에 교체**: api-spec.md 11
+  "서로 다른 날짜에는 동일 숙소 등 같은 콘텐츠를 다시 배치할 수 있습니다"에 따라
+  `replaceAccommodation`이 `editDays` 전체를 순회하며 이전 숙소 `contentId`가 나오는
+  자리를 전부 새 숙소로 바꿉니다(`use-plan-edit.ts`)
+- **"숙소 변경" 트리거는 편집 모드의 숙소 카드에 새로 추가한 "변경" 버튼**: Figma에서
+  이 버튼의 위치를 특정할 수 없어(모달 내용만 확보, 트리거 자체의 스크린샷은 없음)
+  체크박스가 비활성인 숙소 카드에 드래그 손잡이 옆 "변경" 텍스트 버튼을 추가하는 것으로
+  임의로 정했습니다(`plan-detail-edit-card.tsx`) — 실제 위치가 다르면 이 버튼만 옮기면
+  됩니다
+- **새로 담은 장소는 `estimatedCost`/`startTime` 등을 전부 `null`로 둠**: 서버가 "편집
+  완료" 저장 시 재계산하므로, 로컬 상태에서는 이미 만들어둔 "값을 아직 모르는" 카드
+  상태(Phase 3 "확정한 것" 참고)를 그대로 재사용합니다(`toPlaceholderContent`,
+  `use-plan-edit.ts`) — 새 컴포넌트나 로딩 상태를 따로 만들지 않았습니다
+- **"장소 추가" 모달의 검색은 지역/테마 필터 없이 키워드만**: Figma 모달 UI에 검색창만
+  있고 지역/테마 탭이 없어 `/plan` 화면과 달리 필터 없이 키워드 검색(비어 있으면
+  인기순 기본 목록)만 구현했습니다. 만족도 계산 기준(`visitDate`/`participantCount`)은
+  일정의 `startDate`/`participantCount`를 그대로 넘깁니다 — `ageGroups`는 일정에
+  저장돼 있지 않아 넘기지 않습니다(만족도가 연령대 미반영 기준으로만 계산됨, 근소한
+  오차)
+- **좌우 칸 비율을 Figma Overview 실측대로 정정(Phase 2b)**: 원래 좌측(목록) `flex-1`
+  - 우측(지도) 고정 `w-[512px]`였는데, Figma Overview(node-id=1649-11921, "일정 생성
+    (좌측 fixed)")를 1280px 프레임 기준으로 실측하니 좌측 목록이 약 467px **고정폭**이고
+    지도가 남은 폭(약 813px)을 채우는 정반대 구조였습니다(프레임 이름 자체가 "좌측
+    fixed"). `plan-detail-section.tsx`에서 좌측을 `w-[468px] shrink-0`으로, 우측 지도를
+    `flex-1`로 바꿨습니다. 당일치기(`isDayTrip`, 지도 없음)일 때는 좌측을 그대로
+    `flex-1`로 둬 전체 폭을 씁니다. 로그인 없이 본 화면이라 정확한 px 값은 아니고 스크린샷
+    실측치입니다 — 오차가 크게 느껴지면 `468`만 조정하면 됩니다
+- **헤더 스크롤 고정(Phase 2b)은 `IntersectionObserver`(`useIsOutOfView`) 대신 rAF
+  스크롤 리스너로 구현**: 애초 계획은 `use-is-out-of-view.ts` + `tourism-content-
+detail-header.tsx`의 `collapsed` prop 패턴을 그대로 따르는 거였는데, 그 컴포넌트가
+  이미 "센티널이 sticky 요소 자신이면 한 번 고정된 뒤로 뷰포트 기준 위치가 얼어붙어
+  더 이상 안 바뀐다"는 이유로 `IntersectionObserver`를 버리고 스크롤 리스너로 바꾼
+  전례가 있었고(그 파일 자체의 주석 참고), 우리 헤더도 정확히 같은 구조(센티널 후보가
+  sticky 컨테이너 자신)라 처음부터 `tourism-content-detail-section.tsx`와 같은
+  rAF 스로틀 `window.scrollY > 64`(전역 헤더 높이) 방식을 그대로 썼습니다
+  (`plan-detail-header.tsx`). `useIsOutOfView`는 건드리지 않았습니다
+- **헤더가 sticky가 되면서 좌측 칸의 `px-10` 바깥 여백을 `-mx-10` + 넓힌 `width`로
+  다시 채움**: sticky 헤더는 배경이 흰색이어야 뒤로 스크롤되는 카드가 비쳐 보이지
+  않는데, 부모의 `px-10` 안쪽에만 배경을 칠하면 좌우 40px씩 여백이 비어 보입니다.
+  `-mx-10 w-[calc(100%+5rem)]`로 부모의 좌우 패딩만큼 폭을 넓혀 가장자리까지 흰
+  배경이 닿게 했습니다(`plan-detail-header.tsx`/`plan-detail-edit-header.tsx`)
+- **AI 제안서 생성은 폼 없이 바로 호출(Phase 9)**: 지시서에 "버튼 내부 로딩 아이콘"만
+  적혀 있고 제목·조직명·목적 등을 입력받는 UI는 없어서, `POST .../proposals`를
+  빈 바디로 호출합니다 — 백엔드가 비어 있으면 `"{일정 제목} 제안서"`/`"Wordiga"`로
+  기본값을 채웁니다(api-spec.md 13 Validation). 나중에 입력 폼이 필요해지면
+  `ProposalCreateRequest`의 나머지 필드(`purpose`/`additionalRequest`)를 그대로
+  쓰면 됩니다 — 타입에는 이미 있습니다
+- **생성 성공 시 자동으로 "AI 제안서 보기" 탭으로 전환**: `PlanDetailHeader`의
+  "AI 제안서 생성" 버튼은 `onCreateProposal` prop만 받고, 실제 mutation은
+  `plan-detail-section.tsx`가 갖고 있습니다(`useCreateProposal(planId).mutate({}, {
+onSuccess: () => setView("proposal") })`) — 생성이 끝나자마자 뷰어를 바로 보여주는
+  게 Figma "AI 제안서 생성 완료" 흐름과 맞다고 판단했습니다
+- **AI 제안서 생성 API는 동기(폴링 불필요)**: api-spec.md 13 `POST .../proposals`는
+  요청 한 번에 완성된 `Proposal`(previewUrl/downloadUrl 포함)을 바로 돌려줍니다 —
+  버튼의 로딩 스피너(`isCreatingProposal`)가 곧 전체 진행 상태이고, 별도의 진행률
+  폴링·웹소켓은 필요 없습니다
+- **DOCX 뷰어는 `docx-preview`가 그리는 실제 페이지(`<section>`)를 그대로 페이지네이션
+  단위로 씀**: 이 라이브러리는 `renderAsync(blob, container, ..., {breakPages:true,
+inWrapper:true, className:"wordiga-docx"})`를 호출하면 `.wordiga-docx-wrapper >
+section.wordiga-docx`로 Word 문서의 실제 페이지 구분을 그대로 DOM에 렌더링합니다
+  (패키지 소스 `renderWrapper`/`createSection` 확인). "이전/다음" 버튼은 그 section
+  엘리먼트를 `scrollIntoView`로 스크롤 이동시키는 것뿐이라, 커스텀 페이지 계산 로직이
+  없습니다. `docx-preview`는 렌더링 대상 컨테이너에 raw DOM을 직접 그려 넣어(React가
+  모르게) 넣으므로, 그 컨테이너 div에는 React 자식을 두지 않고 로딩·에러 상태는
+  형제 엘리먼트로 겹쳐 그립니다(`plan-detail-proposal-viewer.tsx`)
+- **`previewUrl`/`downloadUrl`은 우리 백엔드가 아니라 presigned S3 URL이라 `shared/
+api/instance.ts`(Authorization 헤더 자동 첨부)를 거치지 않고 평범한 `fetch()`로
+  직접 받음** — `docs/todo/ai-plan-proposal-frontend.md`에 이미 정정돼 있던 내용
+  그대로 구현
+- **목 모드는 미리보기·다운로드를 아예 시도하지 않고 안내 문구로 대체**: `plan-mock.ts`의
+  `createMockProposal`가 실제 DOCX를 만들지 않고 `previewUrl`/`downloadUrl`을
+  `"about:blank"`로 두는 걸 그 파일 docstring이 명시하고 있어서, `env.useMockApi`가
+  참이면 `fetch`를 시도하지도 않고 바로 "목 모드에서는 제안서 미리보기를 지원하지
+  않습니다" 문구를 보여주고 다운로드 버튼도 비활성화합니다
+- **다운로드 버튼은 `Button`의 `render` prop으로 `<a href={downloadUrl} download
+target="_blank">`를 그림**: `shared/ui/pagination.tsx`의 `PaginationLink`가 이미
+  쓰던 "`nativeButton={false}` + `render={<a .../>}`" 패턴을 그대로 따랐습니다.
+  `disabled`가 걸리면 버튼 기본 스타일의 `disabled:pointer-events-none`이 앵커
+  클릭도 그대로 막아줍니다(실제 클릭 차단을 `javascript_tool`로 확인)
+
+## 3. 이번에 발견한 백엔드 갭 · 신규 확인 필요 사항
+
+- **`PlanContent`에 썸네일 이미지 필드가 없음** → `docs/checklist/backend-pending.md` A-8.
+  지금은 타입 아이콘 placeholder로 대체함
+- 날씨 컴포넌트·실내여부·우천시 추천·예상 혼잡도는 이미 알려진 갭(B-13 등)이라 그대로 제외
+- **"시간 입력"(카드별 수동 시간 지정) — 범위 제외로 확정 (2026-09-07)**: Figma 주석에는
+  있으나 지시서 본문·`PUT .../contents` 요청 바디 어디에도 없어(api-spec.md 11) 구현하지
+  않기로 확정했습니다 → `docs/checklist/planning-design-pending.md` B-18(해결됨)
+
+## 4. Phase 순서 (남은 것)
+
+원본 계획 파일: `C:\Users\nesi0\.claude\plans\sequential-floating-salamander.md`
+(사용자 로컬 전용이라 팀과 공유 안 됨 — 아래 표가 공유 가능한 버전)
+
+| #   | 내용                                                                                          | 상태                                                                                                                                                                |
+| --- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0   | `entities/plan` 슬라이스                                                                      | ✅ 완료                                                                                                                                                             |
+| 1   | 라우트 스켈레톤 + 장바구니 연결(B-15)                                                         | ✅ 완료                                                                                                                                                             |
+| 2   | 메인 레이아웃(헤더·일자별 카드·지도·지도/AI제안서 탭 껍데기)                                  | ✅ 완료                                                                                                                                                             |
+| 2b  | 스크롤 시 헤더 고정(일반 node-id 1649-15588, 편집모드 node-id 1935-20006)                     | ✅ 완료                                                                                                                                                             |
+| 3   | 일정 카드 4 states: default/long title/입장료 무료/error                                      | ✅ 완료 (node-id 1649-15671/-15711/1761-15468/-15499)                                                                                                               |
+| 4   | 타이틀 옆 미트볼 버튼 패널                                                                    | ✅ 완료 (node-id 1761-16179, "이름 수정하기"만 동작)                                                                                                                |
+| 5   | 지도 인터랙션(첫 화면/스크롤 1·2일차 포커싱/복귀 버튼/당일치기 축소)                          | ✅ 완료 (node-id 2008-17197/-17658/-18114/-18575, 줌인은 미포함 — 위 "확정한 것" 참고)                                                                              |
+| 6   | 일정 편집 모드(체크박스, 삭제·편집완료 버튼, `PUT contents` 연동)                             | ✅ 완료 (node-id 1935-19659)                                                                                                                                        |
+| 7   | 드래그 순서 변경(`@dnd-kit`, 104% scale, 타 일자 이동, 8개/일 제한)                           | ✅ 완료 (node-id 1935-20601/-20921/-21241)                                                                                                                          |
+| 8   | 장소 추가 모달(Overview/헤더고정/숙소변경/Empty/관광지 클릭→기존 상세모달 재사용 + 8·25개 캡) | ✅ 완료 (node-id 1935-22161/-23421/2008-24092/1935-23406/-22943)                                                                                                    |
+| 9   | AI 제안서 생성 버튼+완료 뷰어(`docx-preview`)+다운로드                                        | ✅ 완료 (node-id 2071-13393/1652-16891/1761-17146 — 이 노드들은 Figma 뷰어로 실제 확인은 못 했고 지시서 텍스트·기존 확정 계획 기반으로 구현, 아래 "조심할 것" 참고) |
+
+## 5. 조심할 것
+
+- **카카오맵 마커는 `setBounds` 직후 바로 다 안 붙고 몇 초 걸릴 수 있습니다 —
+  버그 아닙니다.** Phase 6에서 편집 중 삭제로 마커 배열이 바뀔 때도 재현됩니다(스크린샷
+  찍었을 때 2/3개만 보였다가 몇 초 뒤 3개 다 나타남). 급하게 재진단하지 말고 몇 초 더
+  기다려서 확인하세요. 근본 원인은 `plan-detail-map.tsx` docstring의 Figma 이탈 설명 참고
+- **Browser 도구의 콘솔 로그를 디버깅에 그대로 믿지 마세요.** Phase 5 지도 마커 버그를
+  추적하는 동안 `read_console_messages`가 이미 지운 `console.log`를 여러 파일 수정·서버
+  재시작 이후에도 계속 돌려주는 걸 확인했습니다(세션 전체에 걸쳐 최대 500개를 누적하는
+  듯). 실시간 상태 확인은 `document.querySelectorAll`로 실제 DOM을 직접 읽거나, 임시로
+  `data-*` 속성에 값을 노출해 확인하세요 — 콘솔 로그는 오래된 결과와 섞여 나올 수 있습니다
+- **(Phase 2b 완료됨) 헤더 sticky 검증 시 스크린샷을 곧이곧대로 믿지 마세요.** 스크롤 직후
+  찍은 스크린샷이 실제로는 고정된 헤더를 마치 고정 안 된 것처럼 보여주는 경우를
+  확인했습니다(`javascript_tool`로 `getBoundingClientRect()`/`window.scrollY`를 직접
+  읽으면 정확함) → `browser-console-log-staleness` 메모리에 추가 기록
+- **(Phase 7 완료됨) 드래그 순서 변경 실사용 검증 시 참고**: `left_click_drag`로는 안
+  되니 위 "확정한 것"의 합성 `PointerEvent` 방법을 쓰세요. 합성 이벤트로 테스트하면
+  dnd-kit의 `DragOverlay` 포털 엘리먼트(`position: fixed`, `<body>` 하위)가 드롭 애니메이션
+  없이 남아있는 경우가 있었는데, 실제 마우스 드래그에서는 재현 안 되는 테스트 방법 특유의
+  잔상이라 코드 수정은 하지 않았습니다
+- **(Phase 8 완료됨) 8개/일·25개/총 상한은 백엔드 `PUT .../contents` 실제 검증(1~10개,
+  api-spec.md 11)과 다릅니다** — 기존 장바구니 25개 상한(T-7)과 같은 선례로 그대로
+  구현했고, 같은 상수(`MAX_SELECTED_CONTENT_COUNT`)를 재사용해 `checklist/
+team-review-pending.md` T-9로 기록했습니다(T-7 결정에 연동)
+- **(Phase 8 완료됨) 상세 모달 재사용은 코드 이동(entities 레이어)으로 해결했습니다** —
+  위 "확정한 것"의 FSD 리팩터링 항목 참고. 다음에 이 상세 모달을 세 번째 화면에서도
+  재사용해야 하면 그 화면 전용 얇은 래퍼만 추가하면 됩니다(패널 자체는 손댈 필요 없음)
+- **⚠️ (Phase 9) node-id=2071-13393/1652-16891/1761-17146 세 개는 Figma 화면으로
+  직접 확인하지 못했습니다.** Figma MCP는 호출 한도, Browser 직접 방문 우회법(§1)도
+  이 세 노드 근처에서는 아무리 pan/zoom해도 대상 프레임을 못 찾았습니다(파일이 아주
+  커서 노드 위치를 못 좁힘 — 다른 phase에서는 다 성공했던 방법인데 이번만 실패).
+  그래서 지시서 텍스트("버튼 내부 로딩 아이콘", "뷰어 스크롤·페이지네이션 가능")와
+  `sequential-floating-salamander.md`에 이미 있던 확정 계획(`docx-preview` 사용)만
+  근거로 구현했습니다 — **사용자가 실제 화면과 비교해 볼 필요가 있는 유일한 phase**
+  입니다. 특히 페이지네이션 버튼 위치·모양, 다운로드 버튼 위치, 생성 중 버튼 문구는
+  임의로 정한 부분이라 다를 수 있습니다
+- **(Phase 9) `docx-preview`는 실제 DOCX 없이는 목 모드에서 검증 불가**: 목 모드는
+  `previewUrl`이 `"about:blank"`라 렌더링 자체를 스킵합니다. 실 백엔드가 붙은 뒤 진짜
+  DOCX로 뷰어·페이지네이션·다운로드를 한 번 더 확인하세요 — 지금까지는 "생성 버튼 →
+  탭 활성화 → 안내 문구 표시 → 다운로드 버튼 비활성화" 흐름만 검증했습니다

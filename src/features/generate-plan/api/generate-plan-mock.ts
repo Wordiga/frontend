@@ -7,11 +7,11 @@ import {
 
 import type {
   EstimatedBudget,
-  GeneratePlanRequest,
-  GeneratePlanResponse,
   PlanContent,
   PlanDay,
-} from "../model/types";
+} from "@/entities/plan/model/types";
+
+import type { GeneratePlanRequest, GeneratePlanResponse } from "../model/types";
 
 /**
  * 🔴 임시 목 데이터 — 백엔드 전체 목 모드 (docs/problem/backend-full-mock-mode.md)
@@ -147,8 +147,8 @@ export function generateMockPlan(
     updatedAt: now,
   };
 
-  // "내 일정" 화면이 생기면 그대로 읽을 수 있도록 저장해둡니다
-  // (shared/api/mock/plan-store.ts, shared/api/mock/future-plans-mock.ts).
+  // 일정생성 결과 화면·"내 일정" 화면이 그대로 읽을 수 있도록 저장해둡니다
+  // (shared/api/mock/plan-store.ts, entities/plan/api/plan-mock.ts).
   saveMockPlan(plan);
 
   return mockDelay(plan);
