@@ -573,10 +573,14 @@ function buildParkingRow(
   const feeRaw = feeField ? read(feeField) : null;
   const feeLines = isPresent(feeRaw) ? toLines(feeRaw) : [];
 
+  // 요금 문구가 빈 문자열일 수 있어(`"가능"`만 오면 걷어낸 나머지가 없음)
+  // `??`가 아니라 `||`로 걸러냅니다. 없으면 쉼표 없이 "주차 가능"만 남깁니다.
+  const fee = feeLines[0] || inlineFee || undefined;
+
   return {
     id: spec.id,
-    prefix: "주차 가능,",
-    emphasis: feeLines[0] ?? inlineFee ?? undefined,
+    prefix: fee ? "주차 가능," : "주차 가능",
+    emphasis: fee,
     details: [
       ...feeLines.slice(1).map(toDetailLine),
       ...restLines.map(toDetailLine),
