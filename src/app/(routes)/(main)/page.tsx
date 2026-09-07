@@ -4,10 +4,18 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { LOGIN_QUERY_PARAM } from "@/shared/config/routes";
+import { Button } from "@/shared/ui/button";
+
+import { usePlanCartStore } from "@/entities/tourism-content/model/plan-cart-store";
 
 import { LoginModal } from "@/widgets/auth-modal";
 import { TourismContentCarouselSection } from "@/widgets/tourism-content-carousel";
-import { HeroWorkshopSearchBar } from "@/widgets/workshop-search-bar";
+import {
+  getDateLabel,
+  getPeopleLabel,
+  HeroWorkshopSearchBar,
+  useWorkshopSearchStore,
+} from "@/widgets/workshop-search-bar";
 
 /**
  * `?login=1` 쿼리를 감지해 로그인 모달을 자동으로 엽니다. `/login` 페이지가
@@ -33,6 +41,53 @@ function LoginQueryWatcher({
   return null;
 }
 
+/**
+ * 히어로 검색바 아래 "장바구니 바로가기" 배너 (Figma node-id=2071-12430).
+ *
+ * 장바구니(일정에 담을 장소)에 담긴 게 있을 때만 나타나고, 없으면 아예 렌더링하지
+ * 않습니다 — 기획 지시("장바구니에 담긴 요소가 있으면 해당 요소가 나타남"). 문구는
+ * 검색바 조건(날짜·인원)을 그대로 보여주는데, 아직 조건을 입력하지 않았으면(날짜·인원
+ * 없이 장소만 먼저 담아둔 경우) 대신 담은 개수를 보여줍니다.
+ *
+ * 장바구니 스토어(`entities/tourism-content`)와 검색조건 스토어
+ * (`widgets/workshop-search-bar`)를 함께 조립해야 해서, `SatisfactionNotice`
+ * (`app/(routes)/contents/[contentId]/page.tsx`)와 같은 이유로 app 레이어에 둡니다.
+ */
+function CartShortcutBanner({ onNavigate }: { onNavigate: () => void }) {
+  const items = usePlanCartStore((state) => state.items);
+  const month = useWorkshopSearchStore((state) => state.month);
+  const stayType = useWorkshopSearchStore((state) => state.stayType);
+  const peopleCount = useWorkshopSearchStore((state) => state.peopleCount);
+
+  if (items.length === 0) return null;
+
+  const hasSearchInput = month !== null && peopleCount !== null;
+  const summary = hasSearchInput
+    ? `${getDateLabel(month, stayType)} · ${getPeopleLabel(peopleCount)}`
+    : `담은 장소 ${items.length}개`;
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      onClick={onNavigate}
+      className="h-auto w-full max-w-[476px] items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-left whitespace-normal"
+    >
+      <span className="flex min-w-0 flex-col items-start gap-0.5">
+        <span className="text-body-small text-zinc-500">
+          최근 담고 있던 일정
+        </span>
+        <span className="text-body-medium-bold truncate text-zinc-900">
+          {summary}
+        </span>
+      </span>
+      <span className="text-body-small shrink-0 text-zinc-500 underline">
+        바로가기
+      </span>
+    </Button>
+  );
+}
+
 export default function Home() {
   const router = useRouter();
   // 비로그인 사용자가 콘텐츠 카드의 하트를 눌렀을 때 로그인을 유도합니다.
@@ -56,6 +111,8 @@ export default function Home() {
         </h1>
 
         <HeroWorkshopSearchBar onSearch={handleSearch} />
+
+        <CartShortcutBanner onNavigate={() => router.push("/plan")} />
       </section>
 
       <div className="flex w-full max-w-324 flex-col gap-16 px-12 pb-24">
