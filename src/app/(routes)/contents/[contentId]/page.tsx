@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 
 import { Button } from "@/shared/ui/button";
 
 import { useAuthStore } from "@/entities/auth/model/auth-store";
 import { useTourismContentDetail } from "@/entities/tourism-content/api/tourism-content-queries";
+import { usePlanCartStore } from "@/entities/tourism-content/model/plan-cart-store";
+import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
 
 import { LoginModal } from "@/widgets/auth-modal";
 import { TourismContentCarouselSection } from "@/widgets/tourism-content-carousel";
@@ -87,10 +89,12 @@ function SatisfactionNotice({
 
 export default function ContentDetailPage() {
   const { contentId } = useParams<{ contentId: string }>();
+  const router = useRouter();
   const [isLoginOpen, setIsLoginOpen] = useState(false);
 
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isAuthHydrated = useAuthStore((state) => state.isHydrated);
+  const addToCart = usePlanCartStore((state) => state.addItem);
 
   const month = useWorkshopSearchStore((state) => state.month);
   const peopleCount = useWorkshopSearchStore((state) => state.peopleCount);
@@ -109,9 +113,35 @@ export default function ContentDetailPage() {
     { enabled: hasSearchInput },
   );
 
+  // "이 장소로 일정 설계하기": 이 화면은 목록에서 넘어온 TourismContentSummary가
+  // 없어(URL로 바로 들어올 수 있음), 장바구니에 담을 요약은 상세 조회 응답의
+  // common/satisfaction/isWished로 직접 조립합니다. categoryName·theme·category는
+  // 상세 응답에 없어 null로 두는데, PlanCartCard·plan-cart-drawer 둘 다 이미 그 경우를
+  // 다루도록 돼 있습니다(각각 CONTENT_TYPE_LABEL 폴백, getPlanTabForTheme(null) →
+  // "ATTRACTION" 폴백).
   const handleSearch = () => {
-    // TODO: 일정설계 페이지가 만들어지면 검색 조건(workshop-search-store)을 넘겨 이동합니다.
-    // 해당 화면이 아직 기획되지 않아 라우팅을 붙이지 않았습니다. (docs/todo/schedule-design-page.md 참고)
+    const detail = satisfactionQuery.data;
+    if (!detail) return;
+
+    const summary: TourismContentSummary = {
+      contentId: detail.common.contentId,
+      contentTypeId: detail.common.contentTypeId,
+      title: detail.common.title,
+      addr1: detail.common.addr1,
+      firstImage: detail.common.firstImage,
+      lDongSignguCd: detail.common.lDongSignguCd,
+      mapx: detail.common.mapx,
+      mapy: detail.common.mapy,
+      categoryName: null,
+      theme: null,
+      category: null,
+      recommendationScore: 0,
+      satisfaction: detail.satisfaction,
+      isWished: detail.isWished ?? false,
+    };
+
+    addToCart(summary);
+    router.push("/plan");
   };
 
   return (
