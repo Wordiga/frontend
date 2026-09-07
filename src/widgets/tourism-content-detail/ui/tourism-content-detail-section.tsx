@@ -12,10 +12,11 @@ import { getApiErrorMessage } from "@/shared/api/api-error";
 import { cn } from "@/shared/lib/utils";
 
 import { useTourismContentDetail } from "@/entities/tourism-content/api/tourism-content-queries";
+import { buildDetailRows } from "@/entities/tourism-content/lib/intro-display";
+import { TourismContentDetailInfo } from "@/entities/tourism-content/ui/tourism-content-detail-info";
 
 import { TourismContentDetailGallery } from "./tourism-content-detail-gallery";
 import { TourismContentDetailHeader } from "./tourism-content-detail-header";
-import { TourismContentDetailInfo } from "./tourism-content-detail-info";
 
 /** 전역 `MainHeader`(`sticky top-0 h-16`) 높이. */
 const MAIN_HEADER_HEIGHT = 64;
@@ -142,7 +143,8 @@ export function TourismContentDetailSection({
     );
   }
 
-  const { common, details, images, isWished } = data;
+  const { common, images, isWished } = data;
+  const detailRows = buildDetailRows(common.contentTypeId, data.intro, common);
 
   return (
     <div className="flex w-full flex-col items-center">
@@ -176,7 +178,16 @@ export function TourismContentDetailSection({
 
         <div className="flex w-full items-start gap-10">
           <div className="min-w-0 flex-1">
-            <TourismContentDetailInfo common={common} details={details} />
+            <TourismContentDetailInfo rows={detailRows} />
+
+            {common.overview && (
+              <div className="flex flex-col gap-2 border-t border-zinc-100 pt-4">
+                <p className="text-body-large-bold text-zinc-800">상세 정보</p>
+                <p className="text-body-medium whitespace-pre-line text-zinc-800">
+                  {common.overview}
+                </p>
+              </div>
+            )}
           </div>
 
           {/* 상세 정보 문단까지만 함께 스크롤되도록 이 행 안에서만 sticky를 건다.
