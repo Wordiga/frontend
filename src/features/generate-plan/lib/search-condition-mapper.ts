@@ -125,7 +125,10 @@ export function toGeneratePlanRequest(
     startDate,
     endDate: addDays(startDate, stayNights),
     participantCount: Math.min(peopleCount, MAX_PARTICIPANT_COUNT),
-    stayNights,
+    // 백엔드는 숙박 수(박)가 아니라 체류 일수(일)를 요구합니다 — `stayDays`
+    // 필드가 `@NotNull`이라 이걸 안 보내면 항상 400
+    // (docs/issue/2026-09-07-api-integration-audit.md 🔴 1번).
+    stayDays: stayNights + 1,
     ...(ageGroupCodes.length > 0 ? { ageGroups: ageGroupCodes } : {}),
     selectedContentIds,
   };

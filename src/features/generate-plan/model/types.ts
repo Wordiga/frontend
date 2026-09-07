@@ -43,8 +43,12 @@ export interface GeneratePlanRequest {
   participantCount: number;
   /** 1~12. 생략하면 백엔드가 `startDate`의 월을 씁니다. */
   visitMonth?: number;
-  /** 0~2. 생략하면 백엔드가 시작일·종료일 차이를 씁니다. */
-  stayNights?: number;
+  /**
+   * 체류 일수(박이 아니라 일). `1`~`3`, 시작일·종료일을 포함한 기간과 일치해야
+   * 합니다. 백엔드 필수 필드(`@NotNull`) — 안 보내면 무조건 400
+   * (docs/issue/2026-09-07-api-integration-audit.md 🔴 1번).
+   */
+  stayDays: number;
   /** `10S`~`70S`. */
   ageGroups?: string[];
   /**

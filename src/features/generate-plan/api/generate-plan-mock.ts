@@ -61,8 +61,8 @@ export function generateMockPlan(
   body: GeneratePlanRequest,
 ): Promise<GeneratePlanResponse> {
   const dayCount =
-    body.stayNights !== undefined
-      ? body.stayNights + 1
+    body.stayDays !== undefined
+      ? body.stayDays
       : countDays(body.startDate, body.endDate);
 
   const contents = body.selectedContentIds.map((contentId) => {
