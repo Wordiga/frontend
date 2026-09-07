@@ -146,18 +146,15 @@
 5. 홈페이지가 `<a href="...">인스타그램</a>` 앵커로 온다
 6. `연중무휴|연중개방|없음|무휴`를 연중무휴로 본다
 
-## ☐ B-15. 일정 생성 성공 후 결과를 보여줄 화면이 없음
+## ~~B-15. 일정 생성 성공 후 결과를 보여줄 화면이 없음~~ — 해결됨 (착수, 2026-09-07)
 
-장바구니의 "이대로 일정 생성하기"는 `POST /api/v1/plans/generate`를 호출하지만, 생성된
-일정(요일별 코스, 예상 비용 등)을 보여줄 "내 일정" 화면이 아직 없습니다
-(`docs/todo/ai-plan-proposal-frontend.md`).
+일정생성 결과 화면(`/plans/[planId]`) 착수와 함께 해결했습니다. 생성 성공 시 장바구니를
+비우고 즉시 그 화면으로 이동합니다(drawer 안 완료 안내는 제거).
 
-- **현재 프론트 동작**: drawer 안에서 제목·기간만 담은 간단한 완료 안내를 보여주고
-  "확인"을 누르면 drawer를 닫습니다(장바구니는 비우지 않습니다). AI 응답 대기(최대 45초) 중에는
-  drawer 안에서 스피너 + 안내 문구로 대체합니다 — 별도 전용 로딩 화면 목업은 아직 없습니다
-- **정해야 할 것**: "내 일정" 상세 화면이 생기면 성공 시 그 화면으로 이동시킬지,
-  지금처럼 drawer 안에서 끝낼지. 생성 성공 후 장바구니를 비울지도 함께 결정 필요
-- **관련 코드**: [plan-cart-drawer.tsx](../../src/widgets/plan-design/ui/plan-cart-drawer.tsx)
+- **관련 코드**: [plan-cart-drawer.tsx](../../src/widgets/plan-design/ui/plan-cart-drawer.tsx),
+  [plan-detail-section.tsx](../../src/widgets/plan-detail/ui/plan-detail-section.tsx)
+- **남은 것**: 결과 화면 자체는 Phase 0~4(레이아웃·카드 4 states·미트볼 이름수정)까지
+  구현된 상태입니다. 나머지 phase는 `docs/plan-detail-handoff.md` 참고
 
 ## ☐ B-16. 이미 담은 장소를 상세 모달에서 다시 눌렀을 때의 버튼 모양
 
@@ -168,3 +165,26 @@ Figma 목업(node-id=1861-17359 등)에는 "일정에 장소 담기" 버튼의 *
   다시 누르면 장바구니에서 뺍니다(토글). 최대 개수(`MAX_SELECTED_CONTENT_COUNT`)에
   닿으면 새로 담는 것만 버튼을 비활성화하고 안내 문구를 보여줍니다
 - **관련 코드**: [plan-design-detail-modal.tsx](../../src/widgets/plan-design/ui/plan-design-detail-modal.tsx)의 `addToPlanButton`
+
+## ☐ B-17. 일정생성 결과 화면 미트볼 패널의 "이미지로 저장하기"/"파일로 저장하기"가 무엇을 하는지
+
+Figma 목업(node-id=1761-16179)에는 "이름 수정하기" 외에 "이미지로 저장하기"·"파일로
+저장하기" 메뉴 항목이 있지만, 대응하는 백엔드 API가 없고 지시서에도 설명이 없습니다.
+
+- **정해야 할 것**: 무엇을 이미지/파일로 저장하는지(현재 화면 캡처? 일정 요약 카드?),
+  파일 형식(PNG? PDF? 이미 있는 AI 제안서 DOCX와는 다른 것인지)
+- **현재 프론트 동작**: 두 항목 모두 비활성 상태로 자리만 잡아둠(`disabled`)
+- **관련 코드**: [plan-detail-title-menu.tsx](../../src/widgets/plan-detail/ui/plan-detail-title-menu.tsx)
+
+## ~~B-18. 일정생성 결과 화면 편집 모드의 "시간 입력"(카드별 수동 시간 지정)~~ — 범위 제외 (2026-09-07)
+
+Phase 6~7(편집 모드·드래그 순서 변경) 작업 중 Figma 주석에서 카드마다 시간을 수동으로
+입력/수정하는 인터랙션을 발견했습니다. 원본 지시서(`일정생성 페이지 작업.txt`) 본문에는
+이 기능이 설명돼 있지 않고, `PUT /api/v1/plans/{planId}/contents` 요청 바디도
+`{days: [{dayNumber, contentIds}]}`뿐이라 시간 값을 보낼 필드 자체가 없었습니다
+(api-spec.md 11).
+
+- **결정**: 기획 확인 결과 이번 범위에서 **구현하지 않음**. 카드 시간은 서버가 내려주는
+  `startTime` 그대로 표시만 합니다
+- **관련 코드**: [plan-detail-edit-card.tsx](../../src/widgets/plan-detail/ui/plan-detail-edit-card.tsx),
+  [use-plan-edit.ts](../../src/widgets/plan-detail/model/use-plan-edit.ts)

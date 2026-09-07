@@ -55,13 +55,13 @@ function GalleryCell({
 }
 
 /**
- * 모달 상단 갤러리.
+ * 상세 모달 상단 갤러리.
  *
  * **있는 만큼만 그립니다** — 1장이면 한 칸을 꽉 채우고, 2장이면 두 칸,
  * 3장 이상이면 큰 사진 1 + 오른쪽 2칸이고 마지막 칸에 남은 장수를 덮어씁니다.
  * (콘텐츠 상세 화면의 5칸 그리드와 달리 빈 칸을 두지 않습니다)
  */
-export function PlanDesignDetailGallery({ images, title }: Props) {
+export function TourismContentDetailGallery({ images, title }: Props) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   if (images.length === 0) return null;

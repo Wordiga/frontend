@@ -131,12 +131,12 @@ interface Props {
 }
 
 /**
- * 모달의 상세정보 목록.
+ * 상세 모달의 상세정보 목록.
  *
  * 어떤 줄이 어떤 순서로 나올지, 무엇을 접을지는 전부
  * `entities/tourism-content/lib/intro-display.ts`가 정합니다.
  */
-export function PlanDesignDetailInfo({ rows }: Props) {
+export function TourismContentDetailInfo({ rows }: Props) {
   if (rows.length === 0) return null;
 
   return (

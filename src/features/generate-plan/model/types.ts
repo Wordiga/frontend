@@ -1,13 +1,13 @@
 /**
- * AI 일정 생성 도메인 타입 (api-spec.md "7. AI 일정 생성 및 저장").
+ * AI 일정 생성 요청 타입 (api-spec.md "7. AI 일정 생성 및 저장").
  *
- * 필드명은 백엔드 응답을 그대로 따릅니다 — 임의로 이름을 바꾸지 않습니다.
+ * 필드명은 백엔드 요청 본문을 그대로 따릅니다 — 임의로 이름을 바꾸지 않습니다.
  *
- * 응답 타입(`Plan*`)은 "내 일정 목록·상세"(docs/todo/ai-plan-proposal-frontend.md)
- * 에서도 같은 모양으로 쓰입니다. 그 화면을 만들 때 `entities/plan`으로 옮기고
- * 이 슬라이스가 거기서 import하도록 바꾸세요 (features → entities는 허용 방향).
- * 지금은 이 화면 하나만 쓰므로 미리 엔티티를 만들지 않습니다.
+ * 응답 타입(`Plan*`)은 "일정생성 결과 페이지" 작업에서 `entities/plan`으로
+ * 옮겼습니다 — 일정 상세·편집 화면도 같은 모양을 쓰기 때문입니다
+ * (features → entities는 허용 방향).
  */
+export type { PlanDetailResponse as GeneratePlanResponse } from "@/entities/plan/model/types";
 
 /** 숙박 유형. `widgets/workshop-search-bar`의 `StayType`과 같은 값입니다. */
 export type PlanStayType = "day-trip" | "1n2d" | "2n3d";
@@ -53,60 +53,4 @@ export interface GeneratePlanRequest {
    * checklist/team-review-pending.md T-7)
    */
   selectedContentIds: string[];
-}
-
-export interface EstimatedBudget {
-  totalAmount: number | null;
-  perPersonAmount: number | null;
-  currency: string | null;
-  /** AI 서버가 준 항목별 예상 금액. 항목명은 고정 집합이 아닙니다. */
-  breakdown: Record<string, number> | null;
-}
-
-export interface PlanContent {
-  /** 일자 내 순서. 1부터 중복 없이 이어집니다. */
-  sequence: number;
-  contentId: string;
-  title: string;
-  contentTypeId: string | null;
-  addr1: string | null;
-  /** 경도. */
-  mapx: number | null;
-  /** 위도. */
-  mapy: number | null;
-  /** `HH:mm`. */
-  startTime: string | null;
-  /** `HH:mm`. */
-  endTime: string | null;
-  durationMinutes: number | null;
-  /** 이전 콘텐츠부터의 이동시간(분). 그날 첫 콘텐츠는 `null`. */
-  travelTimeMinutes: number | null;
-  /** 이전 콘텐츠부터의 이동거리(m). 그날 첫 콘텐츠는 `null`. */
-  travelDistanceMeters: number | null;
-  estimatedCost: number | null;
-  /** 현재 백엔드가 AI 응답의 메모를 저장하지 않아 항상 `null`입니다. */
-  memo: string | null;
-}
-
-export interface PlanDay {
-  /** 1부터 중복 없이 이어집니다. */
-  dayNumber: number;
-  /** `YYYY-MM-DD`. */
-  date: string;
-  contents: PlanContent[];
-}
-
-/** `POST /api/v1/plans/generate` 응답. */
-export interface GeneratePlanResponse {
-  planId: number;
-  /** AI 서버 일정 식별자. */
-  scheduleId: number | null;
-  title: string;
-  startDate: string;
-  endDate: string;
-  participantCount: number;
-  estimatedBudget: EstimatedBudget | null;
-  days: PlanDay[];
-  createdAt: string;
-  updatedAt: string;
 }

@@ -64,8 +64,28 @@ declare namespace kakao.maps {
     extend(latlng: LatLng): void;
   }
 
+  interface PolylineOptions {
+    path?: LatLng[];
+    strokeWeight?: number;
+    strokeColor?: string;
+    strokeOpacity?: number;
+    /** 'solid' | 'shortdash' | 'shortdot' | 'shortdashdot' | 'shortdashdotdot' | 'dot' | 'dash' | 'dashdot' | 'longdash' | 'longdashdot' | 'longdashdotdot' */
+    strokeStyle?: string;
+  }
+
+  class Polyline {
+    constructor(options: PolylineOptions);
+    setMap(map: Map | null): void;
+    setPath(path: LatLng[]): void;
+  }
+
   const event: {
     addListener: (
+      target: unknown,
+      type: string,
+      handler: (...args: unknown[]) => void,
+    ) => void;
+    removeListener: (
       target: unknown,
       type: string,
       handler: (...args: unknown[]) => void,

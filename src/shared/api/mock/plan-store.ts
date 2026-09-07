@@ -4,8 +4,8 @@ import { readMockStorage, writeMockStorage } from "./mock-storage";
  * 🔴 임시 목 데이터 — 백엔드 전체 목 모드 (docs/problem/backend-full-mock-mode.md)
  *
  * `POST /api/v1/plans/generate` 목(`features/generate-plan/api/generate-plan-mock.ts`)이
- * 만든 일정을 저장해뒀다가, 아직 프론트 코드가 없는 "내 일정" 화면
- * (`shared/api/mock/future-plans-mock.ts`)이 만들어지면 그대로 읽을 수 있게 합니다.
+ * 만든 일정을 저장해뒀다가, 일정생성 결과 화면(`entities/plan/api/plan-mock.ts`)이
+ * 그대로 읽을 수 있게 합니다.
  *
  * 필드 모양은 백엔드 `PlanDetailResponse`(api-spec.md 7·9) 그대로입니다. shared
  * 레이어는 features/entities를 import할 수 없어(FSD 단방향) 타입을 여기 자체

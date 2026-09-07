@@ -1,54 +1,40 @@
-import { mockDelay } from "./mock-delay";
-import { readMockStorage, writeMockStorage } from "./mock-storage";
+import { mockDelay } from "@/shared/api/mock/mock-delay";
+import {
+  readMockStorage,
+  writeMockStorage,
+} from "@/shared/api/mock/mock-storage";
 import {
   deleteMockPlan,
   findMockPlan,
-  type MockPlanRecord,
   readMockPlans,
   updateMockPlan,
-} from "./plan-store";
-import { findMockContent } from "./tourism-catalog";
+} from "@/shared/api/mock/plan-store";
+import { findMockContent } from "@/shared/api/mock/tourism-catalog";
+
+import type {
+  PlanContentsUpdateRequest,
+  PlanDetailResponse,
+  PlanListParams,
+  PlanListResponse,
+  PlanPatchRequest,
+  PlanSummary,
+  Proposal,
+  ProposalCreateRequest,
+} from "../model/types";
 
 /**
- * 🔴 준비만 해둔 목 데이터 — 아직 프론트 화면이 없는 백엔드 API용
- * (docs/problem/backend-full-mock-mode.md "아직 구현되지 않은 화면" 참고)
+ * 🔴 임시 목 데이터 — 백엔드 전체 목 모드 (docs/problem/backend-full-mock-mode.md)
  *
- * "내 일정"(목록·상세·수정·삭제)과 "AI 제안서"(생성·조회·삭제) 화면은
- * 2026-09-06 기준 Figma 목업도, 프론트 코드(엔티티·타입)도 없습니다. 그 화면을
- * 만들 때 이 파일의 함수를 그대로 `entities/plan`(또는 알맞은 위치)으로 옮기고,
- * `api-spec.md`의 실제 응답 타입으로 교체해 쓰세요 — 여기 타입은 백엔드 문서
- * 필드명을 그대로 따랐습니다.
+ * 원래 `shared/api/mock/future-plans-mock.ts`에 "화면을 만들 때 옮기라"는 안내와
+ * 함께 미리 준비돼 있던 함수들입니다. 이 화면(일정생성 결과 페이지)을 만들며 이
+ * 파일로 옮기고 `entities/plan/model/types.ts`의 실제 응답 타입에 맞췄습니다.
  *
- * `POST /api/v1/plans/generate`(이미 연결된 기능)가 만든 일정은
- * `shared/api/mock/plan-store.ts`에 저장되므로, 아래 목록·상세 함수가 그
- * 데이터를 그대로 읽습니다 — 장바구니로 일정을 생성한 뒤 이 함수들을 연결하면
- * 바로 그 일정이 보입니다.
- *
- * 이 파일은 어디에서도 import되지 않습니다(의도적) — 화면을 실제로 만들 때
- * `env.useMockApi` 분기와 함께 연결하세요.
- *
- * **관광 테마·카테고리 목록(api-spec.md "관광 테마·카테고리 목록 조회")은
- * 여기 없습니다** — 일정설계 화면(테마 탭·카테고리 칩)이 2026-09-07부터 실제로
- * 쓰게 돼 `entities/tourism-content`로 옮겨 연결했습니다. 시드 표는
- * `shared/api/mock/tourism-catalog.ts`의 `MOCK_THEME_CATEGORY_GROUPS` 참고.
+ * `shared/api/mock/plan-store.ts`의 `MockPlanRecord`는 `PlanDetailResponse`와
+ * 필드가 구조적으로 같아 캐스팅 없이 그대로 씁니다(shared 레이어는 entities를
+ * import할 수 없어 타입이 두 곳에 선언돼 있습니다 — 의도적 중복).
  */
 
-// ── 1. 내 일정 목록/상세/수정/삭제 (api-spec.md 8~12) ──
-
-export interface MockPlanSummary {
-  planId: number;
-  scheduleId: number | null;
-  title: string;
-  startDate: string;
-  endDate: string;
-  participantCount: number;
-  thumbnailUrl: string | null;
-  contentCount: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-function toSummary(plan: MockPlanRecord): MockPlanSummary {
+function toSummary(plan: PlanDetailResponse): PlanSummary {
   const firstContentId = plan.days[0]?.contents[0]?.contentId;
   const contentCount = plan.days.reduce(
     (sum, day) => sum + day.contents.length,
@@ -71,22 +57,11 @@ function toSummary(plan: MockPlanRecord): MockPlanSummary {
   };
 }
 
-export interface MockPlanListParams {
-  page?: number;
-  size?: number;
-  sort?: "LATEST" | "START_DATE_ASC";
-}
-
 export function getMockPlanList({
   page = 0,
   size = 20,
   sort = "LATEST",
-}: MockPlanListParams = {}): Promise<{
-  items: MockPlanSummary[];
-  page: number;
-  size: number;
-  hasNext: boolean;
-}> {
+}: PlanListParams = {}): Promise<PlanListResponse> {
   const plans = [...readMockPlans()].sort((a, b) =>
     sort === "START_DATE_ASC"
       ? a.startDate.localeCompare(b.startDate)
@@ -101,14 +76,14 @@ export function getMockPlanList({
 
 export function getMockPlanDetail(
   planId: number,
-): Promise<MockPlanRecord | null> {
+): Promise<PlanDetailResponse | null> {
   return mockDelay(findMockPlan(planId) ?? null);
 }
 
 export function patchMockPlan(
   planId: number,
-  body: { title?: string; participantCount?: number },
-): Promise<MockPlanRecord | null> {
+  body: PlanPatchRequest,
+): Promise<PlanDetailResponse | null> {
   const updated = updateMockPlan(planId, (plan) => ({
     ...plan,
     ...(body.title !== undefined ? { title: body.title } : {}),
@@ -121,14 +96,10 @@ export function patchMockPlan(
   return mockDelay(updated ?? null);
 }
 
-export interface MockPlanContentsUpdateRequest {
-  days: { dayNumber: number; contentIds: string[] }[];
-}
-
 export function putMockPlanContents(
   planId: number,
-  body: MockPlanContentsUpdateRequest,
-): Promise<MockPlanRecord | null> {
+  body: PlanContentsUpdateRequest,
+): Promise<PlanDetailResponse | null> {
   const updated = updateMockPlan(planId, (plan) => ({
     ...plan,
     days: body.days.map(({ dayNumber, contentIds }) => ({
@@ -168,26 +139,15 @@ export function deleteMockPlanRecord(planId: number): Promise<void> {
   return mockDelay(undefined);
 }
 
-// ── 2. AI 제안서 생성/조회/삭제 (api-spec.md 13~15) ──
-
-export interface MockProposal {
-  proposalId: number;
-  planId: number;
-  fileName: string;
-  fileSize: number;
-  previewUrl: string;
-  downloadUrl: string;
-  createdAt: string;
-  expiresAt: string;
-}
+// ── AI 제안서 생성/조회/삭제 (api-spec.md 13~15) ──
 
 const PROPOSAL_MOCK_STORAGE_KEY = "wordiga-mock-proposals";
 
-function readMockProposals(): MockProposal[] {
-  return readMockStorage<MockProposal[]>(PROPOSAL_MOCK_STORAGE_KEY, []);
+function readMockProposals(): Proposal[] {
+  return readMockStorage<Proposal[]>(PROPOSAL_MOCK_STORAGE_KEY, []);
 }
 
-function writeMockProposals(proposals: MockProposal[]): void {
+function writeMockProposals(proposals: Proposal[]): void {
   writeMockStorage(PROPOSAL_MOCK_STORAGE_KEY, proposals);
 }
 
@@ -195,13 +155,13 @@ let nextMockProposalId = 1;
 
 export function createMockProposal(
   planId: number,
-  body: { proposalTitle?: string },
-): Promise<MockProposal> {
+  body: ProposalCreateRequest,
+): Promise<Proposal> {
   const plan = findMockPlan(planId);
   const now = new Date();
   const expires = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 
-  const proposal: MockProposal = {
+  const proposal: Proposal = {
     proposalId: nextMockProposalId++,
     planId,
     fileName: `${body.proposalTitle?.trim() || `${plan?.title ?? "일정"} 제안서`}.docx`,
@@ -218,7 +178,7 @@ export function createMockProposal(
   return mockDelay(proposal);
 }
 
-export function listMockProposals(planId: number): Promise<MockProposal[]> {
+export function listMockProposals(planId: number): Promise<Proposal[]> {
   return mockDelay(
     readMockProposals().filter((proposal) => proposal.planId === planId),
   );

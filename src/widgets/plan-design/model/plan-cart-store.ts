@@ -14,6 +14,8 @@ interface PlanCartState {
    */
   addItem: (content: TourismContentSummary) => boolean;
   removeItem: (contentId: string) => void;
+  /** 일정 생성 성공 후 비웁니다(일정생성 결과 페이지로 이동하며 호출). */
+  clearAll: () => void;
 }
 
 /**
@@ -58,6 +60,8 @@ export const usePlanCartStore = create<PlanCartState>()(
           items: state.items.filter((item) => item.contentId !== contentId),
         }));
       },
+
+      clearAll: () => set({ items: [] }),
     }),
     {
       name: "plan-cart-storage",
