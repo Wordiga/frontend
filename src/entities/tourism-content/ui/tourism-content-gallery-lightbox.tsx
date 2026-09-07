@@ -88,7 +88,11 @@ export function TourismContentGalleryLightbox({
             )}
 
             <div className="relative h-[624px] max-h-[70vh] w-[937px] max-w-[80vw]">
+              {/* index별로 새 인스턴스를 마운트해 이전 사진의 에러/로딩 상태가
+                  남지 않게 한다(hasError가 한 번 true가 되면 화살표를 눌러도
+                  다음 사진으로 안 바뀌던 버그). */}
               <ImageWithFallback
+                key={index}
                 src={current.imageUrl}
                 alt={current.imageName ?? title}
                 className="h-full w-full"
