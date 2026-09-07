@@ -4,8 +4,9 @@ import { ReactNode } from "react";
 import Link from "next/link";
 
 import CalendarIcon from "@/shared/assets/icons/calendar_1.svg?react";
+import HeartIcon from "@/shared/assets/icons/toggle/heart_false.svg?react";
 import UserIcon from "@/shared/assets/icons/user.svg?react";
-import { Button } from "@/shared/ui/button";
+import { Button, buttonVariants } from "@/shared/ui/button";
 
 import { useMyProfile } from "@/entities/auth/api/auth-queries";
 import { useAuthStore } from "@/entities/auth/model/auth-store";
@@ -37,9 +38,23 @@ export function MainHeader({ loginTrigger, searchSlot }: MainHeaderProps) {
       {searchSlot}
 
       <nav className="flex items-center gap-2">
-        <Button variant="ghost" size="md" disabled>
+        {/* base-ui Button은 `render`로 `<a>`(Link)를 받으면 버튼 시맨틱과 충돌한다고
+            경고합니다(문서: "Links have their own semantics and should not be
+            rendered as buttons through the render prop") — 링크는 Button을 감싸지
+            않고 buttonVariants()로 직접 스타일링합니다. */}
+        <Link
+          href="/plans"
+          className={buttonVariants({ variant: "ghost", size: "md" })}
+        >
           <CalendarIcon />내 일정
-        </Button>
+        </Link>
+        <Link
+          href="/wishlist"
+          className={buttonVariants({ variant: "ghost", size: "md" })}
+        >
+          <HeartIcon className="color-keep size-5" />
+          위시리스트
+        </Link>
 
         {!isHydrated && <div className="h-10 w-32" />}
 

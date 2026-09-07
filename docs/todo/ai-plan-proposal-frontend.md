@@ -1,9 +1,13 @@
 # AI 일정·제안서 화면 — 완료 (2026-09-07)
 
 - **확인**: 2026-08-19 (백엔드 코드 직접 확인) · **최종 확인**: 2026-09-07
-- **진행 상태**: 결과 화면(`/plans/[planId]`) 전체 완료(AI 제안서 생성·뷰어·다운로드
-  포함) — 상세는 [plan-detail-handoff.md](../plan-detail-handoff.md) 참고. 남은 건
-  아래 2번(헤더 "내 일정" 버튼, "내 일정 목록" 화면이 없어 여전히 범위 밖)뿐
+- **진행 상태**: 전부 완료. 결과 화면(`/plans/[planId]`, AI 제안서 생성·뷰어·다운로드
+  포함)은 [plan-detail-handoff.md](../plan-detail-handoff.md) 참고. "내 일정 목록"
+  화면(`/plans`)과 헤더 "내 일정"·"위시리스트" 버튼 활성화까지 2026-09-07에 마무리
+  — Figma 목업(node-id=550-718 "Empty State", 1587-9863 "일정이 존재할 경우",
+  "위시리스트와 동일한 구조") 기준. `widgets/plan-list`(`entities/wish`의
+  `wish-folder-list` 구조를 그대로 따름) 신설, `entities/plan/lib/format-period-label.ts`로
+  기간 포맷터를 `widgets/plan-detail`과 공유하도록 분리함
 
 ---
 
@@ -28,9 +32,10 @@
 
 1. ~~`entities/plan` 슬라이스 신설~~ — 완료 (2026-09-07). `model/types.ts` → `api/plan-api.ts`
    → `api/plan-queries.ts` (CLAUDE.md의 entities 구조). 제안서 API(`api-spec.md` 13~15)도 함께 추가함
-2. **헤더 "내 일정" 버튼 활성화** — 현재 [main-header.tsx](../../src/widgets/main-header/ui/main-header.tsx)에서
-   `disabled` 상태. "내 일정 목록" 화면(`GET /api/v1/plans`)이 아직 없어 보류 —
-   결과 화면(`/plans/[planId]`)은 장바구니에서만 진입합니다
+2. ~~헤더 "내 일정" 버튼 활성화~~ — 완료 (2026-09-07). "내 일정 목록" 화면(`/plans`,
+   `GET /api/v1/plans`)을 만들고 [main-header.tsx](../../src/widgets/main-header/ui/main-header.tsx)의
+   `disabled`를 풀어 `/plans`로 연결함. 겸사겸사 "위시리스트" 버튼도 헤더에 추가함
+   (기존엔 URL 직접 입력으로만 접근 가능했음)
 3. ~~DOCX 다운로드를 위한 바이너리 응답 지원~~ — **불필요로 정정 (2026-09-07)**. 아래 참고
 4. ~~일정 목록/편집 화면, AI 제안서 생성·뷰어 화면~~ — 완료 (2026-09-07). `docx-preview`
    패키지로 브라우저에서 직접 렌더링 — 상세는

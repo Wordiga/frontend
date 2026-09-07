@@ -1,5 +1,7 @@
 import type { PlanContent, PlanDay } from "@/entities/plan/model/types";
 
+export { formatPeriodLabel } from "@/entities/plan/lib/format-period-label";
+
 /** 숙박(32) 콘텐츠. 헤더의 "숙소" 줄과 편집 모드의 숙소 카드 checkbox 비활성화에 씁니다. */
 export const ACCOMMODATION_CONTENT_TYPE_ID = "32";
 
@@ -20,21 +22,6 @@ export function findAccommodation(days: PlanDay[]): PlanContent | null {
 
 export function countTotalContents(days: PlanDay[]): number {
   return days.reduce((sum, day) => sum + day.contents.length, 0);
-}
-
-/** 숙박 일수(1박2일 = 1). `startDate`/`endDate`로 계산합니다. */
-function countNights(startDate: string, endDate: string): number {
-  const start = new Date(`${startDate}T00:00:00Z`).getTime();
-  const end = new Date(`${endDate}T00:00:00Z`).getTime();
-  return Math.max(0, Math.round((end - start) / 86_400_000));
-}
-
-/** "2026년 7월, 1박 2일" 형태. 당일치기는 "당일치기"로 표시합니다. */
-export function formatPeriodLabel(startDate: string, endDate: string): string {
-  const [year, month] = startDate.split("-");
-  const nights = countNights(startDate, endDate);
-  const stayLabel = nights === 0 ? "당일치기" : `${nights}박 ${nights + 1}일`;
-  return `${year}년 ${Number(month)}월, ${stayLabel}`;
 }
 
 /**
