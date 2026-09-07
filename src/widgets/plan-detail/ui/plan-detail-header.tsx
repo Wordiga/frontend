@@ -155,14 +155,14 @@ export function PlanDetailHeader({
         isCollapsed && "shadow-[0_1px_0_0] shadow-zinc-100",
       )}
     >
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col gap-4">
         {isRenaming ? (
           <PlanDetailTitleEditor
             plan={plan}
             onDone={() => setIsRenaming(false)}
           />
         ) : (
-          <div className="flex min-w-0 flex-1 items-center gap-1">
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
             <h1 className="text-heading-large truncate text-zinc-900">
               {plan.title}
             </h1>
@@ -173,7 +173,7 @@ export function PlanDetailHeader({
             펼친 상태의 이 둘은 각각 아래 전체폭 버튼과 "1일차" 옆으로 자리를
             옮깁니다(위 docstring 참고). */}
         {isCollapsed && (
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
             <Button
               type="button"
               size="md"
@@ -207,7 +207,7 @@ export function PlanDetailHeader({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2, ease: "easeInOut" }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
             className="overflow-hidden"
           >
             <div className="flex flex-col gap-4">
@@ -236,8 +236,9 @@ export function PlanDetailHeader({
                 {accommodation && (
                   <div className="flex items-center gap-1">
                     <span className="text-zinc-500">
-                      {CONTENT_TYPE_LABEL[accommodation.contentTypeId ?? ""] ??
-                        "숙소"}
+                      {/* {CONTENT_TYPE_LABEL[accommodation.contentTypeId ?? ""] ??
+                        "숙소"} */}
+                      숙소
                     </span>
                     <span>{accommodation.title}</span>
                   </div>
