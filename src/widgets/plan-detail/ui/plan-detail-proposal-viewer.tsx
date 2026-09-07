@@ -248,7 +248,7 @@ export function PlanDetailProposalViewer({ proposal }: Props) {
         </div>
       )}
 
-      {/* <div className="shrink-0 border-t border-zinc-100 p-3">
+      <div className="shrink-0 border-t border-zinc-100 p-3">
         <DropdownMenu>
           <DropdownMenuTrigger
             render={<Button size="md" variant="secondary" className="w-full" />}
@@ -291,7 +291,7 @@ export function PlanDetailProposalViewer({ proposal }: Props) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      </div> */}
+      </div>
     </div>
   );
 }
