@@ -56,7 +56,16 @@ export function useActiveDay(dayNumbers: number[]) {
     return () => {
       window.removeEventListener("scroll", scheduleRecompute);
       window.removeEventListener("resize", scheduleRecompute);
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      // `cancelAnimationFrame`만 부르고 `rafRef.current`를 null로 되돌리지
+      // 않으면, `scheduleRecompute`의 "이미 예약됨" 가드(`!== null`)가 취소된
+      // 요청 id를 계속 "아직 대기 중"으로 착각해 그 뒤로는 영원히 새 프레임을
+      // 예약하지 않습니다 — React StrictMode가 마운트 직후 이 클린업을 한
+      // 번 더 부르는 개발 모드에서 실제로 재현됨(스크롤해도 활성 일자가 전혀
+      // 안 바뀌는 버그의 원인이었습니다).
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
     };
   }, [scheduleRecompute]);
 

@@ -54,7 +54,7 @@ export function PlanDetailAddContentRow({
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="line-clamp-1 text-zinc-900">
+          <p className="truncate text-zinc-900">
             <span className="text-body-large-bold">{content.title}</span>
             {category && (
               <span className="text-body-medium ml-1.5 text-zinc-500">

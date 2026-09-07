@@ -10,21 +10,15 @@ interface Props {
   proposalDisabled: boolean;
 }
 
-const TAB_BASE =
-  "h-auto min-w-0 flex-1 gap-0 rounded-none p-0 disabled:cursor-not-allowed";
-const LABEL_BASE =
-  "text-body-medium p-3 text-center whitespace-nowrap text-zinc-400";
-const LABEL_ACTIVE =
-  "text-body-medium-bold border-b-2 border-zinc-900 text-zinc-800";
-const LABEL_DISABLED = "text-zinc-300";
-
 /**
- * 지도/AI 제안서 뷰 전환 탭 (Figma "우측 탭 버튼 State"). 스타일은 기존
- * `plan-design-header.tsx`의 테마 탭과 같은 밑줄 탭 패턴을 재사용합니다.
+ * 지도/AI 제안서 뷰 전환 탭 (Figma "우측 탭 버튼 State").
+ *
+ * Figma를 실측해보니 밑줄 탭이 아니라, 각 탭이 자기 글자 폭만큼만 차지하고
+ * 선택된 탭에 옅은 회색 알약(pill) 배경이 붙는 형태였습니다(왼쪽 정렬,
+ * 균등폭 아님) — 그에 맞춰 다시 그렸습니다.
  *
  * "AI 제안서 보기"는 제안서가 하나도 없으면 비활성화됩니다(Figma의 "AI 제안서
- * 생성 전" 상태). Phase 9(AI 제안서 뷰어)까지는 이 값이 항상 `true`라 실제로는
- * 눌리지 않습니다.
+ * 생성 전" 상태).
  */
 export function PlanDetailViewTabs({
   active,
@@ -33,7 +27,7 @@ export function PlanDetailViewTabs({
 }: Props) {
   return (
     <nav
-      className="flex w-full items-center border-b border-zinc-100"
+      className="flex w-full items-center gap-1 border-b border-zinc-100 p-3"
       aria-label="일정 화면 전환"
     >
       <Button
@@ -41,11 +35,12 @@ export function PlanDetailViewTabs({
         variant="ghost"
         onClick={() => onChange("map")}
         aria-current={active === "map" ? "page" : undefined}
-        className={TAB_BASE}
+        className={cn(
+          "text-body-medium h-auto w-auto rounded-full px-4 py-2 text-zinc-500",
+          active === "map" && "text-body-medium-bold bg-zinc-100 text-zinc-900",
+        )}
       >
-        <span className={cn(LABEL_BASE, active === "map" && LABEL_ACTIVE)}>
-          지도 보기
-        </span>
+        지도 보기
       </Button>
       <Button
         type="button"
@@ -53,17 +48,14 @@ export function PlanDetailViewTabs({
         disabled={proposalDisabled}
         onClick={() => onChange("proposal")}
         aria-current={active === "proposal" ? "page" : undefined}
-        className={TAB_BASE}
+        className={cn(
+          "text-body-medium h-auto w-auto rounded-full px-4 py-2 text-zinc-500",
+          active === "proposal" &&
+            "text-body-medium-bold bg-zinc-100 text-zinc-900",
+          proposalDisabled && "text-zinc-300",
+        )}
       >
-        <span
-          className={cn(
-            LABEL_BASE,
-            active === "proposal" && LABEL_ACTIVE,
-            proposalDisabled && LABEL_DISABLED,
-          )}
-        >
-          AI 제안서 보기
-        </span>
+        AI 제안서 보기
       </Button>
     </nav>
   );

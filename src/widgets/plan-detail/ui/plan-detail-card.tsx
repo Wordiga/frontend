@@ -1,6 +1,7 @@
 import { ImageOff } from "lucide-react";
 
 import TimeIcon from "@/shared/assets/icons/time.svg?react";
+import { cn } from "@/shared/lib/utils";
 
 import type { PlanContent } from "@/entities/plan/model/types";
 import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content/model/types";
@@ -9,8 +10,7 @@ import { formatContentCost } from "../model/plan-detail-helpers";
 
 interface Props {
   content: PlanContent;
-  /** 일자 내 순서(사람이 읽는 번호). `content.sequence`와 같습니다. */
-  index: number;
+  className?: string;
 }
 
 /**
@@ -31,17 +31,18 @@ interface Props {
  * 자체가 없어(관광 콘텐츠 상세를 다시 조회해야 얻을 수 있음) 타입 아이콘
  * placeholder로 대체했습니다 → `docs/checklist/backend-pending.md` A-8.
  */
-export function PlanDetailCard({ content, index }: Props) {
+export function PlanDetailCard({ content, className }: Props) {
   const category = content.contentTypeId
     ? CONTENT_TYPE_LABEL[content.contentTypeId]
     : null;
 
   return (
-    <div className="flex w-full gap-3 rounded-2xl border border-black-6 p-3">
-      <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white">
-        <span className="text-body-small-bold">{index}</span>
-      </div>
-
+    <div
+      className={cn(
+        "flex w-full gap-3 rounded-2xl border border-black-6 p-3",
+        className,
+      )}
+    >
       <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           {/* 제목이 길면 카테고리가 다음 줄로 자연스럽게 밀리도록 flex 대신

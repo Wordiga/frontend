@@ -15,6 +15,10 @@ interface Props {
   onClose: () => void;
   isFull: boolean;
   onAdd: (content: TourismContentSummary) => void;
+  /** `PlanDetailAddContentModal`과 같은 자리에 겹쳐 그려야 해서 호출부가
+   * 그대로 전달합니다(기본값은 `TourismContentDetailPanel`의 `inset-y-4
+   * left-4`). */
+  positionClassName?: string;
 }
 
 /**
@@ -31,6 +35,7 @@ export function PlanDetailContentDetailModal({
   onClose,
   isFull,
   onAdd,
+  positionClassName,
 }: Props) {
   const addButton = (
     <Button
@@ -51,6 +56,7 @@ export function PlanDetailContentDetailModal({
       regionName={regionName}
       onClose={onClose}
       actionSlot={addButton}
+      positionClassName={positionClassName}
       wishlistSlot={
         <WishlistButton
           contentId={content.contentId}

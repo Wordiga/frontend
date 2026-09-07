@@ -5,6 +5,7 @@ import { Search, X } from "lucide-react";
 import { motion } from "motion/react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 
@@ -22,6 +23,8 @@ interface Props {
   visitDate: string;
   participantCount: number;
   isAddContentFull: boolean;
+  /** 이미 일정에 담긴 콘텐츠 ID. 이 목록에서 제외합니다(중복 담기 방지). */
+  existingContentIds: Set<string>;
   onClose: () => void;
   onAddContent: (content: TourismContentSummary) => void;
   onReplaceAccommodation: (
@@ -29,10 +32,13 @@ interface Props {
     content: TourismContentSummary,
   ) => void;
   /** 관광지 행을 클릭하면(추가 모드만) 상세 화면을 엽니다 — 이 모달과 같은
-   * 자리에 겹쳐 그려야 해서(둘 다 `absolute inset-y-4 left-4`) 호출부가
-   * 형제로 그립니다 — `resolveRegionName`용 시군구 목록도 호출부가 이미 갖고
-   * 있어 여기서 다시 조회하지 않습니다. */
+   * 자리에 겹쳐 그려야 해서 호출부가 형제로 그립니다 — `resolveRegionName`용
+   * 시군구 목록도 호출부가 이미 갖고 있어 여기서 다시 조회하지 않습니다. */
   onOpenDetail: (content: TourismContentSummary) => void;
+  /** 위치 기본값(`inset-y-4 left-4`)을 덮어씁니다. 우측 패널(지도/제안서)이
+   * 없는 당일치기에서만 호출부가 다른 값을 넘깁니다 — 자세한 이유는
+   * `plan-detail-section.tsx` 참고. */
+  positionClassName?: string;
 }
 
 const REVEAL_TRANSITION = {
@@ -48,6 +54,12 @@ const REVEAL_TRANSITION = {
  * 지시서에 지역·테마 필터는 없고 검색창만 있어 결과는 키워드 검색 결과(또는
  * 키워드가 없을 때는 인기순 기본 목록)만 보여줍니다 — 일정설계 화면처럼
  * 지역/테마 탭을 두지 않았습니다(모달에 그런 UI가 없음).
+ *
+ * **위치는 `/plan` 장바구니 상세 모달과 같은 원리**입니다 —
+ * `plan-design-map.tsx`의 `detailModalSlot`처럼 이 컴포넌트를 호출부(우측
+ * 지도/제안서 패널의 자체 `relative` 박스) 안에 겹쳐 그리므로, 기본 위치
+ * `inset-y-4 left-4`는 그 패널 기준입니다 — 좌측 목록·좌측 sticky 편집
+ * 헤더와는 자리가 겹치지 않습니다(`plan-detail-section.tsx` 참고).
  */
 export function PlanDetailAddContentModal({
   mode,
@@ -55,10 +67,12 @@ export function PlanDetailAddContentModal({
   visitDate,
   participantCount,
   isAddContentFull,
+  existingContentIds,
   onClose,
   onAddContent,
   onReplaceAccommodation,
   onOpenDetail,
+  positionClassName,
 }: Props) {
   const [keyword, setKeyword] = useState("");
 
@@ -73,7 +87,12 @@ export function PlanDetailAddContentModal({
     size: 20,
   });
 
-  const items = data?.items ?? [];
+  // 담기/선택 클릭 즉시 목록에서 사라지도록, 서버가 돌려준 목록에서 이미
+  // 일정에 담긴 콘텐츠를 걸러냅니다(일정생성 페이지 작업.txt 명시는 아니지만,
+  // 같은 걸 또 담을 수 있어 보이면 혼란스러워 자연스러운 동작으로 판단).
+  const items = (data?.items ?? []).filter(
+    (item) => !existingContentIds.has(item.contentId),
+  );
 
   const title = mode === "accommodation" ? "숙소 변경" : "장소 추가";
 
@@ -95,7 +114,10 @@ export function PlanDetailAddContentModal({
       animate={{ opacity: 1, transform: "translateX(0px)" }}
       exit={{ opacity: 0, transform: "translateX(-12px)" }}
       transition={REVEAL_TRANSITION}
-      className="absolute inset-y-4 left-4 z-40 flex w-[486px] max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+      className={cn(
+        "absolute z-40 flex w-[486px] max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl",
+        positionClassName ?? "inset-y-4 left-4",
+      )}
     >
       {/* 스크롤과 무관하게 항상 고정 (일정생성 페이지 작업.txt "스크롤 시 헤더 고정"). */}
       <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3">

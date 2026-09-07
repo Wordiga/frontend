@@ -98,8 +98,12 @@ export function useKakaoMapMarkers<T extends MapMarkerItem>({
       const overlay = new kakaoMaps.CustomOverlay({
         position: new kakaoMaps.LatLng(item.lat, item.lng),
         content: container,
+        // 마커가 전부 원형 배지(핀 모양이 아님)라 좌표가 배지의 "중심"과
+        // 일치해야 합니다. yAnchor:1(바닥 기준)로 두면 배지 중심이 실제
+        // 좌표보다 반지름만큼 위로 떠 보여서, 그 좌표를 그대로 잇는 점선
+        // 경로(plan-detail-map.tsx)가 배지 중심을 비껴갑니다.
         xAnchor: 0.5,
-        yAnchor: 1,
+        yAnchor: 0.5,
         map,
       });
 

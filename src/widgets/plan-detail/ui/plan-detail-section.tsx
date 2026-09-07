@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { Pencil } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
 import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/button";
 
 import {
   useCreateProposal,
@@ -106,6 +108,14 @@ export function PlanDetailSection({ planId }: Props) {
     findAccommodation(edit.editDays)?.contentId ?? null;
   // 목록은 `createdAt DESC`로 옵니다(api-spec.md 14) — 맨 앞이 가장 최근 제안서.
   const latestProposal = proposals?.[0] ?? null;
+  // "장소 추가" 모달 목록에서 이미 담은 콘텐츠를 제외하는 데 씁니다 — 인라인
+  // 행 버튼·상세 모달 CTA 두 경로 모두에서 추가될 수 있어, 항상 최신
+  // `editDays` 기준으로 다시 계산합니다(early return 이후라 `useMemo`가 아닌
+  // 일반 계산 — 이 컴포넌트가 조기 반환하는 지점보다 뒤라 훅으로 두면 규칙
+  // 위반입니다).
+  const existingContentIds = new Set(
+    edit.editDays.flatMap((day) => day.contents.map((c) => c.contentId)),
+  );
 
   const handleCreateProposal = () => {
     createProposal.mutate({}, { onSuccess: () => setView("proposal") });
@@ -157,11 +167,27 @@ export function PlanDetailSection({ planId }: Props) {
               isCreatingProposal={createProposal.isPending}
             />
 
-            {plan.days.map((day) => (
+            {plan.days.map((day, index) => (
               <PlanDetailDayList
                 key={day.dayNumber}
                 day={day}
                 headingRef={registerDay(day.dayNumber)}
+                // "편집" 버튼은 기본 상태에선 헤더가 아니라 첫 일자 제목 옆에
+                // 있습니다(Figma node-id=1761-13788 실측, `plan-detail-header.tsx`
+                // docstring 참고).
+                headingAction={
+                  index === 0 ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={edit.startEdit}
+                    >
+                      <Pencil className="size-4" />
+                      편집
+                    </Button>
+                  ) : undefined
+                }
               />
             ))}
           </>
@@ -175,49 +201,98 @@ export function PlanDetailSection({ planId }: Props) {
             onChange={setView}
             proposalDisabled={!proposals || proposals.length === 0}
           />
-          <div className="min-h-0 flex-1">
+          {/* `/plan` 장바구니 상세 모달과 같은 원리 — `plan-design-map.tsx`의
+              `detailModalSlot`처럼, 이 우측 패널(지도/제안서) 자신의 relative
+              박스 안에 겹쳐 그립니다. 그래서 좌측 목록·좌측 sticky 헤더와는
+              전혀 안 겹치고, `inset-y-4 left-4` 기본값 그대로 써도 됩니다
+              (아래 "확정한 것"의 이전 시도— 좌측 헤더를 피하려던 top 오프셋
+              — 는 이제 필요 없어 지웠습니다). */}
+          <div className="relative min-h-0 flex-1">
             {view === "map" && (
               <PlanDetailMap days={mapDays} activeDayNumber={activeDay} />
             )}
             {view === "proposal" && latestProposal && (
               <PlanDetailProposalViewer proposal={latestProposal} />
             )}
+
+            <AnimatePresence>
+              {edit.isEditing && addContentMode && (
+                <PlanDetailAddContentModal
+                  mode={addContentMode}
+                  currentAccommodationId={currentAccommodationId}
+                  visitDate={plan.startDate}
+                  participantCount={plan.participantCount}
+                  isAddContentFull={edit.isAddContentFull}
+                  existingContentIds={existingContentIds}
+                  onClose={() => setAddContentMode(null)}
+                  onAddContent={edit.addContent}
+                  onReplaceAccommodation={edit.replaceAccommodation}
+                  onOpenDetail={setDetailContent}
+                />
+              )}
+            </AnimatePresence>
+
+            <AnimatePresence>
+              {edit.isEditing && detailContent && (
+                <PlanDetailContentDetailModal
+                  content={detailContent}
+                  regionName={resolveRegionName(
+                    detailContent,
+                    sigunguList ?? [],
+                  )}
+                  onClose={() => setDetailContent(null)}
+                  isFull={edit.isAddContentFull}
+                  onAdd={(content) => {
+                    edit.addContent(content);
+                    setDetailContent(null);
+                  }}
+                />
+              )}
+            </AnimatePresence>
           </div>
         </div>
       )}
 
-      {/* "장소 추가"/"숙소 변경" 모달과, 그 안에서 관광지를 클릭하면 뜨는 상세
-          화면. 편집 모드에서만 열 수 있어 `edit.isEditing`을 함께 확인합니다. */}
-      <AnimatePresence>
-        {edit.isEditing && addContentMode && (
-          <PlanDetailAddContentModal
-            mode={addContentMode}
-            currentAccommodationId={currentAccommodationId}
-            visitDate={plan.startDate}
-            participantCount={plan.participantCount}
-            isAddContentFull={edit.isAddContentFull}
-            onClose={() => setAddContentMode(null)}
-            onAddContent={edit.addContent}
-            onReplaceAccommodation={edit.replaceAccommodation}
-            onOpenDetail={setDetailContent}
-          />
-        )}
-      </AnimatePresence>
+      {/* 당일치기는 우측 패널 자체가 없어(위 `isDayTrip` 분기) 앵커로 쓸 map/
+          제안서 패널이 없습니다 — 이 드문 경우에만 좌측 칸 기준으로 대신
+          띄웁니다(왼쪽 sticky 헤더를 가리지 않도록 위쪽 여백을 더 둠). */}
+      {isDayTrip && (
+        <>
+          <AnimatePresence>
+            {edit.isEditing && addContentMode && (
+              <PlanDetailAddContentModal
+                mode={addContentMode}
+                currentAccommodationId={currentAccommodationId}
+                visitDate={plan.startDate}
+                participantCount={plan.participantCount}
+                isAddContentFull={edit.isAddContentFull}
+                existingContentIds={existingContentIds}
+                onClose={() => setAddContentMode(null)}
+                onAddContent={edit.addContent}
+                onReplaceAccommodation={edit.replaceAccommodation}
+                onOpenDetail={setDetailContent}
+                positionClassName="top-[7.5rem] bottom-4 left-4"
+              />
+            )}
+          </AnimatePresence>
 
-      <AnimatePresence>
-        {edit.isEditing && detailContent && (
-          <PlanDetailContentDetailModal
-            content={detailContent}
-            regionName={resolveRegionName(detailContent, sigunguList ?? [])}
-            onClose={() => setDetailContent(null)}
-            isFull={edit.isAddContentFull}
-            onAdd={(content) => {
-              edit.addContent(content);
-              setDetailContent(null);
-            }}
-          />
-        )}
-      </AnimatePresence>
+          <AnimatePresence>
+            {edit.isEditing && detailContent && (
+              <PlanDetailContentDetailModal
+                content={detailContent}
+                regionName={resolveRegionName(detailContent, sigunguList ?? [])}
+                onClose={() => setDetailContent(null)}
+                isFull={edit.isAddContentFull}
+                onAdd={(content) => {
+                  edit.addContent(content);
+                  setDetailContent(null);
+                }}
+                positionClassName="top-[7.5rem] bottom-4 left-4"
+              />
+            )}
+          </AnimatePresence>
+        </>
+      )}
     </div>
   );
 }

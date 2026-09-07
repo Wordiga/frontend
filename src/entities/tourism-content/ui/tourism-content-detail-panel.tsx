@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
 import { useIsOutOfView } from "@/shared/lib/use-is-out-of-view";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
 import { useTourismContentDetail } from "@/entities/tourism-content/api/tourism-content-queries";
@@ -32,6 +33,9 @@ interface Props {
   /** 위시리스트 버튼. 기능 자체가 `features/toggle-wishlist`라 패널(entities)이
    * 직접 import할 수 없어 호출부(widgets)가 조립해서 넘깁니다. */
   wishlistSlot?: ReactNode;
+  /** 기본 위치(`inset-y-4 left-4`)를 덮어씁니다 — 호출부 화면에 이미 다른
+   * 오버레이(예: 편집 모드 sticky 헤더)가 있어 겹치지 않게 다시 잡아야 할 때. */
+  positionClassName?: string;
 }
 
 /**
@@ -64,6 +68,7 @@ export function TourismContentDetailPanel({
   onClose,
   actionSlot,
   wishlistSlot,
+  positionClassName,
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
@@ -104,7 +109,10 @@ export function TourismContentDetailPanel({
       animate={{ opacity: 1, transform: "translateX(0px)" }}
       exit={{ opacity: 0, transform: "translateX(-12px)" }}
       transition={REVEAL_TRANSITION}
-      className="absolute inset-y-4 left-4 z-40 flex w-[486px] max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+      className={cn(
+        "absolute z-40 flex w-[486px] max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl",
+        positionClassName ?? "inset-y-4 left-4",
+      )}
     >
       {/* 상단 바는 스크롤과 무관하게 항상 자리를 지키고, 제목만 나중에 들어옵니다. */}
       <div className="flex shrink-0 items-center gap-2 px-4 py-3">

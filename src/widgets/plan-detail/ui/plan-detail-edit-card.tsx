@@ -35,7 +35,12 @@ interface Props {
 /**
  * 편집 모드 카드 (Figma node-id=1935-19659, 드래그 상태는 1935-20601/-20921/-21241).
  * 기본 카드에 체크박스와 드래그 손잡이가 붙습니다. 숙소 카드는 체크박스가
- * 비활성(일정생성 페이지 작업.txt 명시).
+ * 비활성(일정생성 페이지 작업.txt 명시)이고, 드래그도 비활성입니다(QA 피드백 —
+ * `plan-detail-edit-sortable-card.tsx`의 `useSortable({disabled})` 참고).
+ *
+ * **숙소 카드는 "변경" 버튼과 사진 자리가 (일반 카드의 사진 자리와 비교해)
+ * 뒤바뀐 순서로 그려집니다** — QA 피드백으로 확정. "변경" 버튼은 숙소에만
+ * 렌더링되므로 이 순서 변경은 일반 카드 레이아웃에는 영향이 없습니다.
  *
  * `ref`/`style`은 `useSortable()`이 계산한 transform을 그대로 받기 위한
  * 자리입니다 — 실제 드래그 배선은 `plan-detail-edit-sortable-card.tsx`에서 합니다.
@@ -76,24 +81,18 @@ export const PlanDetailEditCard = forwardRef<HTMLDivElement, Props>(
           className="size-5 rounded-full"
         />
 
-        <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
-          <div className="flex min-w-0 flex-col gap-1">
-            <p className="line-clamp-2 text-zinc-900">
-              <span className="text-body-large-bold">{content.title}</span>
-              {category && (
-                <span className="text-body-medium ml-1.5 text-zinc-500">
-                  {category}
-                </span>
-              )}
-            </p>
-            <p className="text-body-medium text-zinc-600">
-              {formatContentCost(content.estimatedCost)}
-            </p>
-          </div>
-
-          <div className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-zinc-50 text-zinc-300">
-            <ImageOff className="size-5" />
-          </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <p className="line-clamp-2 text-zinc-900">
+            <span className="text-body-large-bold">{content.title}</span>
+            {category && (
+              <span className="text-body-medium ml-1.5 text-zinc-500">
+                {category}
+              </span>
+            )}
+          </p>
+          <p className="text-body-medium text-zinc-600">
+            {formatContentCost(content.estimatedCost)}
+          </p>
         </div>
 
         {isAccommodation && onChangeAccommodation && (
@@ -108,12 +107,26 @@ export const PlanDetailEditCard = forwardRef<HTMLDivElement, Props>(
           </Button>
         )}
 
+        <div className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-zinc-50 text-zinc-300">
+          <ImageOff className="size-5" />
+        </div>
+
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label={`${content.title} 순서 변경`}
-          className="shrink-0 cursor-grab touch-none text-zinc-300 active:cursor-grabbing"
+          aria-label={
+            isAccommodation
+              ? `${content.title}은(는) 순서를 변경할 수 없습니다`
+              : `${content.title} 순서 변경`
+          }
+          aria-disabled={isAccommodation}
+          className={cn(
+            "shrink-0 touch-none",
+            isAccommodation
+              ? "cursor-not-allowed text-zinc-200"
+              : "cursor-grab text-zinc-300 active:cursor-grabbing",
+          )}
           {...dragHandle?.attributes}
           {...dragHandle?.listeners}
         >
