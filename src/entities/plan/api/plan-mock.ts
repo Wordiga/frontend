@@ -151,7 +151,17 @@ function writeMockProposals(proposals: Proposal[]): void {
   writeMockStorage(PROPOSAL_MOCK_STORAGE_KEY, proposals);
 }
 
-let nextMockProposalId = 1;
+/**
+ * 다음 mock proposalId. `generate-plan-mock.ts`의 `nextMockPlanId`와 같은 이유로
+ * top-level 카운터 대신 localStorage 최댓값+1로 매번 계산합니다(HMR·새로고침에
+ * 카운터가 리셋돼도 중복 안 남).
+ */
+function nextMockProposalId(): number {
+  const existingIds = readMockProposals().map(
+    (proposal) => proposal.proposalId,
+  );
+  return existingIds.length > 0 ? Math.max(...existingIds) + 1 : 1;
+}
 
 export function createMockProposal(
   planId: number,
@@ -162,7 +172,7 @@ export function createMockProposal(
   const expires = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 
   const proposal: Proposal = {
-    proposalId: nextMockProposalId++,
+    proposalId: nextMockProposalId(),
     planId,
     fileName: `${body.proposalTitle?.trim() || `${plan?.title ?? "일정"} 제안서`}.docx`,
     fileSize: 152_340,

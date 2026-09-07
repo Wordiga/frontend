@@ -57,8 +57,24 @@ export interface MockPlanRecord {
 
 export const PLAN_MOCK_STORAGE_KEY = "wordiga-mock-plans";
 
+/**
+ * planId 중복 레코드를 걸러냅니다(먼저 나온 것 = 최신 유지, `saveMockPlan`이
+ * 새 항목을 앞에 붙이는 순서와 일치). 예전 버전의 mock plan 생성기가 새로고침·
+ * HMR마다 id 카운터를 1000으로 리셋해 실제로 중복 저장된 적이 있어(id 발급은
+ * `generate-plan-mock.ts`에서 고쳤지만, 그 버그로 이미 만들어진 localStorage
+ * 데이터는 저절로 안 고쳐짐) 읽을 때마다 한 번 더 정리합니다.
+ */
 export function readMockPlans(): MockPlanRecord[] {
-  return readMockStorage<MockPlanRecord[]>(PLAN_MOCK_STORAGE_KEY, []);
+  const plans = readMockStorage<MockPlanRecord[]>(PLAN_MOCK_STORAGE_KEY, []);
+  const seen = new Set<number>();
+  const deduped = plans.filter((plan) => {
+    if (seen.has(plan.planId)) return false;
+    seen.add(plan.planId);
+    return true;
+  });
+
+  if (deduped.length !== plans.length) writeMockPlans(deduped);
+  return deduped;
 }
 
 function writeMockPlans(plans: MockPlanRecord[]): void {
