@@ -1,5 +1,5 @@
 import { mockDelay } from "@/shared/api/mock/mock-delay";
-import { saveMockPlan } from "@/shared/api/mock/plan-store";
+import { readMockPlans, saveMockPlan } from "@/shared/api/mock/plan-store";
 import {
   findMockContent,
   resolveMockSigunguName,
@@ -45,7 +45,17 @@ function minutesToClock(totalMinutes: number): string {
   return `${hours}:${minutes}`;
 }
 
-let nextMockPlanId = 1000;
+/**
+ * 다음 mock planId. 모듈 top-level 카운터로 두면 dev 서버의 HMR·새로고침마다
+ * 값이 리셋돼(localStorage는 그대로 남아있는데 카운터만 1000으로 되돌아감) 이미
+ * 저장된 일정과 충돌하는 중복 planId가 계속 쌓였습니다(실제로 겪음 — QA 중
+ * localStorage에 planId=1000짜리 레코드가 4개 쌓임). localStorage에 이미 저장된
+ * planId 중 최댓값+1로 매번 다시 계산해 리셋에도 안전하게 만듭니다.
+ */
+function nextMockPlanId(): number {
+  const existingIds = readMockPlans().map((plan) => plan.planId);
+  return existingIds.length > 0 ? Math.max(...existingIds) + 1 : 1000;
+}
 
 export function generateMockPlan(
   body: GeneratePlanRequest,
@@ -133,10 +143,11 @@ export function generateMockPlan(
   const title = body.title?.trim() || `${firstSigunguName} ${month}${day}`;
 
   const now = new Date().toISOString().slice(0, 19);
+  const planId = nextMockPlanId();
 
   const plan: GeneratePlanResponse = {
-    planId: nextMockPlanId++,
-    scheduleId: nextMockPlanId + 9000,
+    planId,
+    scheduleId: planId + 9000,
     title,
     startDate: body.startDate,
     endDate: body.endDate,
