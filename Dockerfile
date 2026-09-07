@@ -12,9 +12,13 @@ COPY . .
 ARG NEXT_PUBLIC_API_BASE_URL=https://api.wordiga.site
 ARG NEXT_PUBLIC_FRONTEND_URL=https://wordiga.site
 ARG NEXT_PUBLIC_KAKAO_MAP_APP_KEY
+# ⚠️ [임시] 백엔드 전체 목 모드 배포 스위치 (docs/problem/backend-full-mock-mode.md).
+# 기본값 false — 실수로 mock이 배포되지 않도록 명시적으로 켜야만 true가 됩니다.
+ARG NEXT_PUBLIC_USE_MOCK_API=false
 ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL \
     NEXT_PUBLIC_FRONTEND_URL=$NEXT_PUBLIC_FRONTEND_URL \
     NEXT_PUBLIC_KAKAO_MAP_APP_KEY=$NEXT_PUBLIC_KAKAO_MAP_APP_KEY \
+    NEXT_PUBLIC_USE_MOCK_API=$NEXT_PUBLIC_USE_MOCK_API \
     NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build
 

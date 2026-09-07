@@ -3,6 +3,11 @@ name: CD
 on:
   # GitHub Actions 화면에서만 수동으로 실행합니다.
   workflow_dispatch:
+    inputs:
+      use_mock_api:
+        description: "⚠️ 프론트를 백엔드 응답 없이 mock 데이터로만 배포(긴급 QA용, docs/problem/backend-full-mock-mode.md). 끝나면 반드시 false로 되돌리고 재배포할 것"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -80,7 +85,8 @@ jobs:
         run: |
           docker build -t wordiga-frontend:smoke \
             --build-arg NEXT_PUBLIC_API_BASE_URL \
-            --build-arg NEXT_PUBLIC_KAKAO_MAP_APP_KEY .
+            --build-arg NEXT_PUBLIC_KAKAO_MAP_APP_KEY \
+            --build-arg NEXT_PUBLIC_USE_MOCK_API=${{ inputs.use_mock_api }} .
 
       - name: Run container smoke test
         # 임시 컨테이너의 첫 화면 응답을 확인합니다.
@@ -121,6 +127,7 @@ jobs:
           build-args: |
             NEXT_PUBLIC_API_BASE_URL=${{ env.NEXT_PUBLIC_API_BASE_URL }}
             NEXT_PUBLIC_KAKAO_MAP_APP_KEY=${{ env.NEXT_PUBLIC_KAKAO_MAP_APP_KEY }}
+            NEXT_PUBLIC_USE_MOCK_API=${{ inputs.use_mock_api }}
           tags: |
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:latest
