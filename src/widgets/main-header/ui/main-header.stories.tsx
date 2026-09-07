@@ -14,6 +14,10 @@ const meta = {
   component: MainHeader,
   parameters: {
     layout: "fullscreen",
+    // MainHeader가 useLogout(next/navigation의 App Router useRouter)을 쓰므로
+    // App Router 목을 켜야 한다 — 안 켜면 기본값(Pages Router 목)만 제공돼
+    // "invariant expected app router to be mounted"로 실패한다.
+    nextjs: { appDirectory: true },
   },
   args: {
     loginTrigger: <Button variant="outline">로그인/회원가입</Button>,
