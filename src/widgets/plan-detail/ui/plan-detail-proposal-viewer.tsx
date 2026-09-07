@@ -183,11 +183,11 @@ export function PlanDetailProposalViewer({ proposal }: Props) {
         해당 문서는 보기 전용입니다. 내용 수정은 다운로드한 Docx 파일에서
         진행해주세요.
       </p>
-      {env.useMockApi && (
+      {/* {env.useMockApi && (
         <p className="text-body-small shrink-0 bg-amber-50 px-3 py-1.5 text-center text-amber-700">
           목 모드 테스트용 PDF입니다 — 실제 제안서 내용이 아닙니다
         </p>
-      )}
+      )} */}
 
       <div className="relative min-h-0 flex-1 overflow-y-auto bg-zinc-100">
         {env.useMockApi ? (
@@ -248,7 +248,7 @@ export function PlanDetailProposalViewer({ proposal }: Props) {
         </div>
       )}
 
-      <div className="shrink-0 border-t border-zinc-100 p-3">
+      {/* <div className="shrink-0 border-t border-zinc-100 p-3">
         <DropdownMenu>
           <DropdownMenuTrigger
             render={<Button size="md" variant="secondary" className="w-full" />}
@@ -291,7 +291,7 @@ export function PlanDetailProposalViewer({ proposal }: Props) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      </div>
+      </div> */}
     </div>
   );
 }

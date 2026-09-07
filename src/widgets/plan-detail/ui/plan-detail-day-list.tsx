@@ -26,7 +26,7 @@ interface Props {
 export function PlanDetailDayList({ day, headingRef, headingAction }: Props) {
   return (
     <section className="flex w-full flex-col gap-3">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-2">
         <h2
           ref={headingRef}
           data-day-number={day.dayNumber}
