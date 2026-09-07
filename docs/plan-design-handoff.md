@@ -71,7 +71,7 @@ NEXT_PUBLIC_USE_MOCK_API=true
 Figma 목업(node-id=1487-9828 담김/1487-9776 빈 상태/1655-18723·18881 스크롤 고정/
 1701-13644·13661 카드) 받아서 구현했습니다.
 
-- **저장**: `widgets/plan-design/model/plan-cart-store.ts` — zustand persist(localStorage,
+- **저장**: `entities/tourism-content/model/plan-cart-store.ts`(2026-09-07 `widgets/plan-design`에서 이동) — zustand persist(localStorage,
   `plan-cart-storage`). **로그인/비로그인 서버 장바구니로 전환 예정** →
   [todo/cart-storage-migration.md](todo/cart-storage-migration.md) (기획이 준 계획을
   그대로 기록해 둠. 백엔드 반영 후 이 문서 보고 스토어 내부만 바꾸면 됨)
