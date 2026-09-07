@@ -16,6 +16,7 @@ import {
 } from "@/shared/ui/drawer";
 
 import { useAuthStore } from "@/entities/auth/model/auth-store";
+import { usePlanCartStore } from "@/entities/tourism-content/model/plan-cart-store";
 import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
 
 import {
@@ -25,7 +26,6 @@ import {
 import type { WorkshopSearchCondition } from "@/features/generate-plan/model/types";
 import { useGeneratePlan } from "@/features/generate-plan/model/use-generate-plan";
 
-import { usePlanCartStore } from "../model/plan-cart-store";
 import { getPlanTabForTheme, PLAN_TABS } from "../model/plan-tabs";
 
 import { PlanCartCard } from "./plan-cart-card";

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { MAX_SELECTED_CONTENT_COUNT } from "@/shared/config/plan-limits";
+
 import { usePutPlanContents } from "@/entities/plan/api/plan-queries";
 import type {
   PlanContent,
@@ -9,8 +11,6 @@ import type {
   PlanDay,
 } from "@/entities/plan/model/types";
 import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
-
-import { MAX_SELECTED_CONTENT_COUNT } from "@/features/generate-plan/lib/search-condition-mapper";
 
 export interface EditableDay {
   dayNumber: number;
