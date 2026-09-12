@@ -26,19 +26,6 @@ import type { GeneratePlanRequest, GeneratePlanResponse } from "../model/types";
  * ────────────────────────────────────────────────────────────
  */
 
-function addDaysUtc(date: string, days: number): string {
-  const [year, month, day] = date.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day + days))
-    .toISOString()
-    .slice(0, 10);
-}
-
-function countDays(startDate: string, endDate: string): number {
-  const start = new Date(`${startDate}T00:00:00Z`).getTime();
-  const end = new Date(`${endDate}T00:00:00Z`).getTime();
-  return Math.max(1, Math.round((end - start) / 86_400_000) + 1);
-}
-
 function minutesToClock(totalMinutes: number): string {
   const hours = String(Math.floor(totalMinutes / 60) % 24).padStart(2, "0");
   const minutes = String(totalMinutes % 60).padStart(2, "0");
@@ -60,10 +47,7 @@ function nextMockPlanId(): number {
 export function generateMockPlan(
   body: GeneratePlanRequest,
 ): Promise<GeneratePlanResponse> {
-  const dayCount =
-    body.stayDays !== undefined
-      ? body.stayDays
-      : countDays(body.startDate, body.endDate);
+  const dayCount = body.stayDays;
 
   const contents = body.selectedContentIds.map((contentId) => {
     const content = findMockContent(contentId);
@@ -74,6 +58,7 @@ export function generateMockPlan(
       addr1: content?.addr1 ?? null,
       mapx: content?.mapx ?? null,
       mapy: content?.mapy ?? null,
+      thumbnailUrl: content?.firstImage ?? null,
     };
   });
 
@@ -114,12 +99,12 @@ export function generateMockPlan(
         travelDistanceMeters,
         estimatedCost: 0,
         memo: null,
+        thumbnailUrl: content.thumbnailUrl,
       };
     });
 
     return {
       dayNumber: dayIndex + 1,
-      date: addDaysUtc(body.startDate, dayIndex),
       contents: planContents,
     };
   });
@@ -139,8 +124,10 @@ export function generateMockPlan(
 
   const firstSigunguName =
     resolveMockSigunguName(contents[0]?.addr1 ?? null) ?? "충남";
-  const [month, day] = body.startDate.split("-").slice(1);
-  const title = body.title?.trim() || `${firstSigunguName} ${month}${day}`;
+  // 백엔드 규칙(api-spec.md "7. AI 일정 생성 및 저장"): `{시군구} {yy년 MM월}`.
+  const yy = body.visitMonth.slice(2, 4);
+  const mm = body.visitMonth.slice(4, 6);
+  const title = body.title?.trim() || `${firstSigunguName} ${yy}년 ${mm}월`;
 
   const now = new Date().toISOString().slice(0, 19);
   const planId = nextMockPlanId();
@@ -149,8 +136,9 @@ export function generateMockPlan(
     planId,
     scheduleId: planId + 9000,
     title,
-    startDate: body.startDate,
-    endDate: body.endDate,
+    visitMonth: body.visitMonth,
+    stayDays: body.stayDays,
+    proposal: null,
     participantCount: body.participantCount,
     estimatedBudget,
     days,

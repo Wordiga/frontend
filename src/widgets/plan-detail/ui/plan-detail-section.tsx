@@ -8,11 +8,7 @@ import { getApiErrorMessage } from "@/shared/api/api-error";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
-import {
-  useCreateProposal,
-  usePlan,
-  // useProposals,
-} from "@/entities/plan/api/plan-queries";
+import { useCreateProposal, usePlan } from "@/entities/plan/api/plan-queries";
 import { useSigunguList } from "@/entities/tourism-content/api/tourism-content-queries";
 import { resolveRegionName } from "@/entities/tourism-content/lib/region-name";
 import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
@@ -65,9 +61,8 @@ function PlanDetailSkeleton() {
  */
 export function PlanDetailSection({ planId }: Props) {
   const { data: plan, isPending, isError, error } = usePlan(planId);
-  // AI 제안서가 하나도 없으면 "AI 제안서 보기" 탭을 비활성화합니다(Figma "AI 제안서
-  // 생성 전" 상태).
-  // const { data: proposals } = useProposals(planId);
+  // 일정 상세 응답에 제안서가 없으면(`plan.proposal === null`) "AI 제안서 보기"
+  // 탭을 비활성화합니다(Figma "AI 제안서 생성 전" 상태).
   const [view, setView] = useState<PlanDetailView>(
     plan?.proposal ? "proposal" : "map",
   );
@@ -108,7 +103,6 @@ export function PlanDetailSection({ planId }: Props) {
 
   const currentAccommodationId =
     findAccommodation(edit.editDays)?.contentId ?? null;
-  // 목록은 `createdAt DESC`로 옵니다(api-spec.md 14) — 맨 앞이 가장 최근 제안서.
   const latestProposal = plan.proposal ?? null;
   // "장소 추가" 모달 목록에서 이미 담은 콘텐츠를 제외하는 데 씁니다 — 인라인
   // 행 버튼·상세 모달 CTA 두 경로 모두에서 추가될 수 있어, 항상 최신
@@ -120,7 +114,7 @@ export function PlanDetailSection({ planId }: Props) {
   );
 
   const handleCreateProposal = () => {
-    createProposal.mutate({}, { onSuccess: () => setView("proposal") });
+    createProposal.mutate(undefined, { onSuccess: () => setView("proposal") });
   };
 
   return (
@@ -223,7 +217,7 @@ export function PlanDetailSection({ planId }: Props) {
               <PlanDetailAddContentModal
                 mode={addContentMode}
                 currentAccommodationId={currentAccommodationId}
-                visitDate={plan.startDate}
+                visitMonth={plan.visitMonth}
                 participantCount={plan.participantCount}
                 isAddContentFull={edit.isAddContentFull}
                 existingContentIds={existingContentIds}
@@ -263,7 +257,7 @@ export function PlanDetailSection({ planId }: Props) {
               <PlanDetailAddContentModal
                 mode={addContentMode}
                 currentAccommodationId={currentAccommodationId}
-                visitDate={plan.startDate}
+                visitMonth={plan.visitMonth}
                 participantCount={plan.participantCount}
                 isAddContentFull={edit.isAddContentFull}
                 existingContentIds={existingContentIds}

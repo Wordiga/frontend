@@ -46,8 +46,6 @@ export interface PlanContent {
 export interface PlanDay {
   /** 1부터 중복 없이 이어집니다. */
   dayNumber: number;
-  /** `YYYY-MM-DD`. */
-  date: string;
   contents: PlanContent[];
 }
 
@@ -60,10 +58,10 @@ export interface PlanDetailResponse {
   /** AI 서버 일정 식별자. */
   scheduleId: number | null;
   title: string;
-  startDate: string;
-  endDate: string;
+  /** `YYYYMM`. 2026-09-10부터 `startDate`/`endDate`를 대체합니다. */
   visitMonth: string;
   stayDays: number;
+  /** 유효한 제안서가 없으면 `null`. 일정 하나당 최대 1개 (2026-09-12부터). */
   proposal: Proposal | null;
   participantCount: number;
   estimatedBudget: EstimatedBudget | null;
@@ -77,8 +75,7 @@ export interface PlanSummary {
   planId: number;
   scheduleId: number | null;
   title: string;
-  startDate: string;
-  endDate: string;
+  /** `YYYYMM`. 2026-09-10부터 `startDate`/`endDate`를 대체합니다. */
   visitMonth: string;
   stayDays: number;
   proposal: Proposal | null;
@@ -121,7 +118,7 @@ export interface PlanContentsUpdateRequest {
   }[];
 }
 
-/** AI 제안서 (api-spec.md 13~14). */
+/** AI 제안서 (api-spec.md 13). 2026-09-10부터 일정 하나당 최대 1개만 유지됩니다. */
 export interface Proposal {
   proposalId: number;
   planId: number;
@@ -129,22 +126,10 @@ export interface Proposal {
   fileName: string;
   /** byte. */
   fileSize: number;
-  /** 프론트 DOCX 뷰어용 1일 유효 presigned URL. */
-  previewUrl: string;
-  /** 다운로드용 1일 유효 presigned URL. */
-  downloadUrl: string;
+  /** DOCX 다운로드용 1일 유효 presigned URL. */
   docxUrl: string;
-  pdfUrl: string;
+  /** PDF 미리보기용 1일 유효 presigned URL. PDF 변환 실패 시 `null`. */
+  pdfUrl: string | null;
   createdAt: string;
   expiresAt: string;
-}
-
-/** `POST /api/v1/plans/{planId}/proposals` 요청 본문 (api-spec.md 13). */
-export interface ProposalCreateRequest {
-  /** 비어 있으면 백엔드가 "{일정 제목} 제안서"를 사용. */
-  proposalTitle?: string;
-  /** 비어 있으면 백엔드가 "Wordiga"를 사용. */
-  organizationName?: string;
-  purpose?: string;
-  additionalRequest?: string;
 }

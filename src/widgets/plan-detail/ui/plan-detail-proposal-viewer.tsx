@@ -96,13 +96,13 @@ async function buildMockPreviewPdf(proposal: Proposal): Promise<string> {
  * 목 모드에서 숨깁니다).
  *
  * **다운로드 버튼은 Figma에서 "PDF 형식으로 저장하기"/"DOCX 형식으로 저장하기"
- * 두 옵션이 있는 드롭다운입니다.** 그런데 백엔드 응답(`Proposal`)은 DOCX
- * `downloadUrl` 하나만 주고 PDF 변환 결과물은 없습니다 — `plan-detail-title-menu.tsx`의
- * "이미지로 저장하기"/"파일로 저장하기"와 같은 이유로, 스펙에 없는 변환을 임의로
- * 만들지 않고 "DOCX 형식으로 저장하기"만 실제 파일로 연결하고 "PDF 형식으로
- * 저장하기"는 비활성 처리했습니다(`docs/checklist/team-review-pending.md` 기록).
- * 목 모드는 반대로 `jsPDF` 자리표시자가 PDF만 있어 "PDF 형식으로 저장하기"만
- * 동작합니다.
+ * 두 옵션이 있는 드롭다운입니다.** 2026-09-10부터 백엔드가 `docxUrl`(항상 있음)과
+ * `pdfUrl`(PDF 변환 실패 시 `null`)을 둘 다 내려주므로, 실 API 모드에서는 두
+ * 옵션 다 활성화하되 `pdfUrl`이 `null`이면 "PDF 형식으로 저장하기"만 비활성
+ * 처리합니다(`docs/checklist/team-review-pending.md` T-10 참고). 목 모드는
+ * `docxUrl`/`pdfUrl`이 둘 다 `"about:blank"` 자리표시자라 실제 파일이 아니므로
+ * 다운로드 메뉴 자체를 비활성화하고, 대신 위 `buildMockPreviewPdf`로 미리보기
+ * 흐름만 확인합니다.
  */
 export function PlanDetailProposalViewer({ proposal }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -260,9 +260,9 @@ export function PlanDetailProposalViewer({ proposal }: Props) {
 
           <DropdownMenuContent align="center" side="top" className="w-full">
             <DropdownMenuItem
-              disabled={env.useMockApi}
+              disabled={env.useMockApi || !proposal.pdfUrl}
               render={
-                !env.useMockApi ? (
+                !env.useMockApi && proposal.pdfUrl ? (
                   <a
                     href={proposal.pdfUrl}
                     download={proposal.fileName.replace(/\.docx$/, ".pdf")}
@@ -279,7 +279,7 @@ export function PlanDetailProposalViewer({ proposal }: Props) {
               render={
                 !env.useMockApi ? (
                   <a
-                    href={proposal.downloadUrl}
+                    href={proposal.docxUrl}
                     download={proposal.fileName}
                     target="_blank"
                     rel="noopener noreferrer"

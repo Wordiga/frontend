@@ -14,8 +14,6 @@ import type { TourismContentSummary } from "@/entities/tourism-content/model/typ
 
 export interface EditableDay {
   dayNumber: number;
-  /** `PlanDay`와 같은 모양을 유지해 지도(`PlanDetailMap`)에 그대로 넘길 수 있게 합니다. */
-  date: string;
   contents: PlanContent[];
 }
 
@@ -44,6 +42,7 @@ function toPlaceholderContent(content: TourismContentSummary): PlanContent {
     travelDistanceMeters: null,
     estimatedCost: null,
     memo: null,
+    thumbnailUrl: content.firstImage,
   };
 }
 
@@ -55,7 +54,6 @@ export function toSelectionKey(dayNumber: number, contentId: string): string {
 function toEditableDays(days: PlanDay[]): EditableDay[] {
   return days.map((day) => ({
     dayNumber: day.dayNumber,
-    date: day.date,
     contents: [...day.contents],
   }));
 }

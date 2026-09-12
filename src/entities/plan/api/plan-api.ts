@@ -9,7 +9,6 @@ import type {
   PlanListResponse,
   PlanPatchRequest,
   Proposal,
-  ProposalCreateRequest,
 } from "../model/types";
 
 // ⚠️ [임시] 백엔드 전체 목 모드 동안만 쓰는 임시 경로입니다.
@@ -20,7 +19,6 @@ import {
   deleteMockProposal,
   getMockPlanDetail,
   getMockPlanList,
-  listMockProposals,
   patchMockPlan,
   putMockPlanContents,
 } from "./plan-mock";
@@ -79,21 +77,20 @@ export function deletePlan(planId: number) {
   return api.delete<void>(`/api/v1/plans/${planId}`);
 }
 
-/** AI 제안서 DOCX 생성 (api-spec.md 13). `POST /api/v1/plans/{planId}/proposals` — 인증 필수. */
-export function createProposal(planId: number, body: ProposalCreateRequest) {
-  if (env.useMockApi) return createMockProposal(planId, body);
+/**
+ * AI 제안서 DOCX 생성 (api-spec.md 13). `POST /api/v1/plans/{planId}/proposals` —
+ * 인증 필수. 2026-09-10부터 요청 본문이 없습니다(파일명·조직명을 백엔드가 고정
+ * 규칙으로 생성) — 일정 하나당 제안서 1개만 유지되며 다시 호출하면 기존 걸
+ * 교체합니다. 제안서 목록 조회 API는 이 변경과 함께 삭제됐습니다 — 최신 제안서는
+ * `GET /api/v1/plans/{planId}` 응답의 `proposal` 필드로 옵니다.
+ */
+export function createProposal(planId: number) {
+  if (env.useMockApi) return createMockProposal(planId);
 
-  return api.post<Proposal>(`/api/v1/plans/${planId}/proposals`, body);
+  return api.post<Proposal>(`/api/v1/plans/${planId}/proposals`);
 }
 
-/** 일정별 제안서 목록 조회 (api-spec.md 14). `GET /api/v1/plans/{planId}/proposals` — 인증 필수. */
-export function getProposals(planId: number) {
-  if (env.useMockApi) return listMockProposals(planId);
-
-  return api.get<Proposal[]>(`/api/v1/plans/${planId}/proposals`);
-}
-
-/** 제안서 영구 삭제 (api-spec.md 15). `DELETE /api/v1/plans/{planId}/proposals/{proposalId}` — 인증 필수, 204. */
+/** 제안서 영구 삭제 (api-spec.md 14). `DELETE /api/v1/plans/{planId}/proposals/{proposalId}` — 인증 필수, 204. */
 export function deleteProposal(planId: number, proposalId: number) {
   if (env.useMockApi) return deleteMockProposal(planId, proposalId);
 

@@ -30,11 +30,11 @@ export interface MockPlanContent {
   travelDistanceMeters: number | null;
   estimatedCost: number | null;
   memo: string | null;
+  thumbnailUrl: string | null;
 }
 
 export interface MockPlanDay {
   dayNumber: number;
-  date: string;
   contents: MockPlanContent[];
 }
 
@@ -49,8 +49,6 @@ export interface MockPlanRecord {
   planId: number;
   scheduleId: number | null;
   title: string;
-  startDate: string;
-  endDate: string;
   visitMonth: string;
   stayDays: number;
   proposal: Proposal | null;

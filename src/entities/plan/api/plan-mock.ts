@@ -1,9 +1,5 @@
 import { mockDelay } from "@/shared/api/mock/mock-delay";
 import {
-  readMockStorage,
-  writeMockStorage,
-} from "@/shared/api/mock/mock-storage";
-import {
   deleteMockPlan,
   findMockPlan,
   readMockPlans,
@@ -19,7 +15,6 @@ import type {
   PlanPatchRequest,
   PlanSummary,
   Proposal,
-  ProposalCreateRequest,
 } from "../model/types";
 
 /**
@@ -45,8 +40,6 @@ function toSummary(plan: PlanDetailResponse): PlanSummary {
     planId: plan.planId,
     scheduleId: plan.scheduleId,
     title: plan.title,
-    startDate: plan.startDate,
-    endDate: plan.endDate,
     visitMonth: plan.visitMonth,
     stayDays: plan.stayDays,
     proposal: plan.proposal,
@@ -66,8 +59,11 @@ export function getMockPlanList({
   sort = "LATEST",
 }: PlanListParams = {}): Promise<PlanListResponse> {
   const plans = [...readMockPlans()].sort((a, b) =>
+    // 실 백엔드는 삭제된 startDate 컬럼이 DB에는 남아있어 START_DATE_ASC로
+    // 여전히 정렬할 수 있지만(backend PlanService.getPlans), mock에는 그
+    // 내부 컬럼이 없어 visitMonth로 근사합니다.
     sort === "START_DATE_ASC"
-      ? a.startDate.localeCompare(b.startDate)
+      ? a.visitMonth.localeCompare(b.visitMonth)
       : b.createdAt.localeCompare(a.createdAt),
   );
 
@@ -107,9 +103,6 @@ export function putMockPlanContents(
     ...plan,
     days: body.days.map(({ dayNumber, contentIds }) => ({
       dayNumber,
-      date:
-        plan.days.find((d) => d.dayNumber === dayNumber)?.date ??
-        plan.startDate,
       contents: contentIds.map((contentId, index) => {
         const content = findMockContent(contentId);
         return {
@@ -128,6 +121,7 @@ export function putMockPlanContents(
           travelDistanceMeters: null,
           estimatedCost: null,
           memo: null,
+          thumbnailUrl: content?.firstImage ?? null,
         };
       }),
     })),
@@ -142,72 +136,43 @@ export function deleteMockPlanRecord(planId: number): Promise<void> {
   return mockDelay(undefined);
 }
 
-// ── AI 제안서 생성/조회/삭제 (api-spec.md 13~15) ──
+// ── AI 제안서 생성/삭제 (api-spec.md 13~14) ──
+//
+// 2026-09-10부터 제안서 목록 조회 API가 삭제되고 일정 하나당 제안서 1개만
+// 유지됩니다 — 별도 저장소 대신 `MockPlanRecord.proposal`에 직접 보관합니다.
 
-const PROPOSAL_MOCK_STORAGE_KEY = "wordiga-mock-proposals";
-
-function readMockProposals(): Proposal[] {
-  return readMockStorage<Proposal[]>(PROPOSAL_MOCK_STORAGE_KEY, []);
-}
-
-function writeMockProposals(proposals: Proposal[]): void {
-  writeMockStorage(PROPOSAL_MOCK_STORAGE_KEY, proposals);
-}
-
-/**
- * 다음 mock proposalId. `generate-plan-mock.ts`의 `nextMockPlanId`와 같은 이유로
- * top-level 카운터 대신 localStorage 최댓값+1로 매번 계산합니다(HMR·새로고침에
- * 카운터가 리셋돼도 중복 안 남).
- */
-function nextMockProposalId(): number {
-  const existingIds = readMockProposals().map(
-    (proposal) => proposal.proposalId,
-  );
-  return existingIds.length > 0 ? Math.max(...existingIds) + 1 : 1;
-}
-
-export function createMockProposal(
-  planId: number,
-  body: ProposalCreateRequest,
-): Promise<Proposal> {
+export function createMockProposal(planId: number): Promise<Proposal> {
   const plan = findMockPlan(planId);
   const now = new Date();
   const expires = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 
   const proposal: Proposal = {
-    proposalId: nextMockProposalId(),
+    // 목 모드는 로컬 카운터 대신 timestamp를 씁니다 — 제안서가 plan당 최대
+    // 1개라 충돌·중복 걱정 없이 매 생성마다 고유하면 충분합니다.
+    proposalId: now.getTime(),
     planId,
-    fileName: `${body.proposalTitle?.trim() || `${plan?.title ?? "일정"} 제안서`}.docx`,
+    fileName: `${plan?.title ?? "일정"} 제안서.docx`,
     fileSize: 152_340,
     // 목 모드는 실제 파일을 만들지 않습니다 — 미리보기·다운로드는 화면에서
     // "목 모드에서는 지원하지 않습니다" 안내로 대체하세요.
-    previewUrl: "about:blank",
-    downloadUrl: "about:blank",
-    pdfUrl: "about:blank",
     docxUrl: "about:blank",
+    pdfUrl: "about:blank",
     createdAt: now.toISOString().slice(0, 19),
     expiresAt: expires.toISOString().slice(0, 19),
   };
 
-  writeMockProposals([proposal, ...readMockProposals()]);
+  updateMockPlan(planId, (plan) => ({ ...plan, proposal }));
   return mockDelay(proposal);
-}
-
-export function listMockProposals(planId: number): Promise<Proposal[]> {
-  return mockDelay(
-    readMockProposals().filter((proposal) => proposal.planId === planId),
-  );
 }
 
 export function deleteMockProposal(
   planId: number,
   proposalId: number,
 ): Promise<void> {
-  writeMockProposals(
-    readMockProposals().filter(
-      (proposal) =>
-        !(proposal.planId === planId && proposal.proposalId === proposalId),
-    ),
+  updateMockPlan(planId, (plan) =>
+    plan.proposal?.proposalId === proposalId
+      ? { ...plan, proposal: null }
+      : plan,
   );
   return mockDelay(undefined);
 }

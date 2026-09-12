@@ -12,16 +12,7 @@ import type {
   WorkshopSearchCondition,
 } from "../model/types";
 
-/**
- * 검색바는 "월"까지만 받는데(`2026-08`) API는 `startDate`(`YYYY-MM-DD`)를
- * 요구해서, 해당 월의 이 날짜를 시작일로 씁니다.
- *
- * **잠정 결정(2026-09-05)** — 콘텐츠 상세의 `visitDate` 규칙(해당 월 1일)과
- * 맞췄습니다. 재논의 대상: team-review-pending.md T-1.
- */
-export const PLAN_START_DAY_OF_MONTH = 1;
-
-/** 숙박 유형 → 숙박 수(박). `endDate`는 시작일 + 이 값으로 계산합니다. */
+/** 숙박 유형 → 숙박 수(박). `stayDays`(체류 일수) = 이 값 + 1. */
 const STAY_NIGHTS_BY_TYPE: Record<PlanStayType, number> = {
   "day-trip": 0,
   "1n2d": 1,
@@ -72,13 +63,9 @@ export function toAgeGroupCodes(ageGroups: string[]): string[] {
   return [...new Set(codes)];
 }
 
-/** `2026-08` + 3일 → `2026-08-04`. 월·연 경계를 넘어가도 안전합니다. */
-function addDays(date: string, days: number): string {
-  const [year, month, day] = date.split("-").map(Number);
-  // 로컬 타임존에 따라 날짜가 하루씩 밀리지 않도록 UTC로만 계산합니다.
-  const shifted = new Date(Date.UTC(year, month - 1, day + days));
-
-  return shifted.toISOString().slice(0, 10);
+/** `2026-08`(검색바 값) → `202608`(백엔드 `visitMonth` 형식, `YYYYMM`). */
+function toVisitMonth(month: string): string {
+  return month.replace("-", "");
 }
 
 /** 필수 조건(월·숙박유형·인원)이 모두 채워졌는지. */
@@ -100,9 +87,7 @@ export function hasRequiredSearchCondition(
  *
  * 보내지 않는 값:
  * - `genderRatio` — 요청 본문에 성별 필드 자체가 없습니다 (T-4)
- * - `visitMonth` — `startDate`에서 파생되는 값이라 중복해 보내지 않습니다
- *   (백엔드가 `startDate`의 월을 씁니다)
- * - `title` — 생략하면 백엔드가 `{시군구} {MMdd}`로 자동 생성합니다
+ * - `title` — 생략하면 백엔드가 `{시군구} {yy년 MM월}`로 자동 생성합니다
  *
  * @param selectedContentIds 배열 순서가 그대로 사용자 우선순위로 전달됩니다.
  *   개수 제한(`MAX_SELECTED_CONTENT_COUNT`)은 여기서 자르지 않습니다 —
@@ -118,13 +103,10 @@ export function toGeneratePlanRequest(
   if (selectedContentIds.length === 0) return null;
 
   const stayNights = STAY_NIGHTS_BY_TYPE[stayType];
-  const startDate = `${month}-${String(PLAN_START_DAY_OF_MONTH).padStart(2, "0")}`;
   const ageGroupCodes = toAgeGroupCodes(ageGroups);
 
   return {
-    startDate,
-    visitMonth: month,
-    endDate: addDays(startDate, stayNights),
+    visitMonth: toVisitMonth(month),
     participantCount: Math.min(peopleCount, MAX_PARTICIPANT_COUNT),
     // 백엔드는 숙박 수(박)가 아니라 체류 일수(일)를 요구합니다 — `stayDays`
     // 필드가 `@NotNull`이라 이걸 안 보내면 항상 400
