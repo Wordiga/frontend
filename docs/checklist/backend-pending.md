@@ -81,6 +81,22 @@ GitHub 이슈로 기록돼 있습니다 → [problem/personalized-iswished-backe
 기록"이라고 이미 명시돼 있어 팀 확인 대기 항목이 아니라 알려진 제외 범위입니다** — 나중에
 백엔드가 필드를 추가하면 카드에 서브 콘텐츠 줄을 붙이면 됩니다.
 
+### ☐ A-10. "장소 추가" 조회에 필요한 `lDongSignguCd`를 일정 응답이 안 줌
+
+백엔드 PR #47 본문에 "장소 추가 조회에는 현재 plan의 `lDongSignguCd`를 반드시 함께
+전달해야 제목의 지역과 결과 지역이 일치합니다"라는 프론트 가이드가 있는데,
+`PlanDetailResponse`/`PlanSummaryResponse` 응답 어디에도 `lDongSignguCd` 필드가
+없습니다(`backend/src/main/java/com/wordiga/plan/dto/PlanDetailResponse.java` 직접
+확인, api-spec.md에도 없음).
+
+- **현재 프론트 동작**: `plan-detail-add-content-modal.tsx`("장소 추가"/"숙소 변경"
+  모달)가 `lDongSignguCd`를 전혀 안 보냄 — 일정 지역과 무관한 전국 결과가 섞여
+  나올 수 있음
+- **물어볼 것**: 일정 응답에 `lDongSignguCd`를 추가해 줄 계획이 있는지. 안 준다면
+  프론트가 일정 콘텐츠의 `addr1`에서 지역명을 역추출(`region-name.ts` 패턴)해
+  대신 구해야 하는데, 코드값이 아니라 정확도가 떨어짐
+- **관련**: [issue/2026-09-12-backend-pr47-review.md](../issue/2026-09-12-backend-pr47-review.md) 4번
+
 ---
 
 ## B. 배포를 기다리는 것 — 배포되면 아래 "할 일"만 하면 됩니다

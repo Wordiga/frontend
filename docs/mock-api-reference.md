@@ -13,6 +13,11 @@
 > 상태로 닫고 같은 브랜치에 직접 다시 고침 —
 > [issue/2026-09-12-pr12-review.md](issue/2026-09-12-pr12-review.md)). 아래 예시는
 > 이제 mock 응답과 실제 계약이 일치합니다.
+>
+> ⚠️ **같은 날 추가 갱신**: `visitMonth` 형식이 몇 시간 뒤 병합된 백엔드 PR #47에서
+> `YYYYMM`(구분자 없음) → **`YYYY-MM`(구분자 있음)로 다시 바뀌었습니다.** 아래
+> 예시는 이 최신 형식(`YYYY-MM`)으로 갱신했습니다 —
+> [issue/2026-09-12-backend-pr47-review.md](issue/2026-09-12-backend-pr47-review.md) 참고.
 
 ## 연결된 목 — 화면이 실제로 호출함
 
@@ -46,8 +51,8 @@
 
 ### `GET /api/v1/tourism/contents`
 
-**실제 계약(2026-09-12 기준)**: 쿼리 파라미터 `visitDate`는 폐지되고
-**`visitMonth`(`YYYYMM`, 예: `202608`)** 를 씁니다. 응답에는 `totalCount`/`totalPages`가
+**실제 계약(2026-09-12 PR #47 기준)**: 쿼리 파라미터 `visitDate`는 폐지되고
+**`visitMonth`(`YYYY-MM`, 예: `2026-08`)** 를 씁니다. 응답에는 `totalCount`/`totalPages`가
 추가됐고, **`items[].satisfaction`은 목록에서 제거**됐습니다(상세 조회에서만 제공) — 아래
 예시의 `satisfaction` 필드는 **mock 전용 잔재**이니 실 API 연동 코드에서 참고하지 마세요.
 
@@ -131,7 +136,7 @@
 있으니(`null`이 아님) 렌더링 쪽에서 "빈 배열 = 문구 없음"으로 착각해 안내 문구 자체를
 숨기지 않도록 주의하세요 — 실제로 이 실수가 PR #12에서 발견됐습니다
 ([issue/2026-09-12-pr12-review.md](issue/2026-09-12-pr12-review.md) 🟡6).
-쿼리 파라미터도 `visitDate` 대신 `visitMonth`(`YYYYMM`)를 씁니다(목록과 동일).
+쿼리 파라미터도 `visitDate` 대신 `visitMonth`(`YYYY-MM`)를 씁니다(목록과 동일).
 
 사진 1~5장을 콘텐츠마다 다르게 섞어 갤러리 분기(1장/2장/3장+)를 확인합니다. 각 사진도
 `{contentId}-img-{순번}`을 시드로 써서 같은 콘텐츠 안에서도 서로 다른 사진이 나옵니다.
@@ -228,12 +233,15 @@
 
 ### `POST /api/v1/plans/generate`
 
-**실제 계약(2026-09-12 기준)**: 요청·응답 양쪽에서 `startDate`/`endDate`가 완전히
-폐지되고 `visitMonth`(`YYYYMM`, 필수) + `stayDays`(1~3, 필수)로 대체됐습니다.
+**실제 계약(2026-09-12 PR #47 기준)**: 요청·응답 양쪽에서 `startDate`/`endDate`가
+완전히 폐지되고 `visitMonth`(`YYYY-MM`, 필수) + `stayDays`(1~3, 필수)로 대체됐습니다.
 `days[].date`도 함께 사라졌습니다(시작일이 없으니 일자별 실제 날짜를 계산할 수 없음) —
 `days[].dayNumber`만 남습니다. 제목 자동 생성 규칙도 `{시군구} {MMdd}`에서
-`{시군구} {yy년 MM월}`로 바뀌었습니다. 상세는
-[issue/2026-09-12-backend-api-sync.md](issue/2026-09-12-backend-api-sync.md) 5번 참고.
+`{시군구} {yy년 MM월}`로 바뀌었습니다. `estimatedBudget.breakdown`도 카테고리별
+**1인** 금액으로 바뀌었습니다(이전엔 참가 인원 전체 합계). 상세는
+[issue/2026-09-12-backend-api-sync.md](issue/2026-09-12-backend-api-sync.md) 5번,
+`visitMonth` 형식 정정은
+[issue/2026-09-12-backend-pr47-review.md](issue/2026-09-12-backend-pr47-review.md) 참고.
 
 아래는 `generate-plan-mock.ts`가 실제로 돌려주는 모양입니다(2026-09-12 반영 완료):
 
@@ -242,14 +250,14 @@
   "planId": 1000,
   "scheduleId": 10001,
   "title": "아산시 26년 10월",
-  "visitMonth": "202610",
+  "visitMonth": "2026-10",
   "stayDays": 1,
   "participantCount": 10,
   "estimatedBudget": {
     "totalAmount": 400000,
     "perPersonAmount": 40000,
     "currency": "KRW",
-    "breakdown": { "accommodation": 0, "food": 150000, "activity": 50000 }
+    "breakdown": { "accommodation": 0, "food": 15000, "activity": 5000 }
   },
   "proposal": null,
   "days": [
