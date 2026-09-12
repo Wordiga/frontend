@@ -13,7 +13,7 @@ interface TourismContentCarouselSectionProps {
   type: TourismListType;
   title: string;
   description: string;
-  /** 계절 정렬 기준 월 (`YYYYMM`). 없으면 백엔드가 현재 월을 사용합니다. */
+  /** 계절 정렬 기준 월 (`YYYY-MM`). 없으면 백엔드가 현재 월을 사용합니다. */
   visitMonth?: string;
   /** `type="RELATED"`일 때 기준이 되는 콘텐츠 ID. */
   referenceContentId?: string;

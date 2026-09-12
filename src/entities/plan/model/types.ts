@@ -13,7 +13,11 @@ export interface EstimatedBudget {
   totalAmount: number | null;
   perPersonAmount: number | null;
   currency: string | null;
-  /** AI 서버가 준 항목별 예상 금액. 항목명은 고정 집합이 아닙니다. */
+  /**
+   * 카테고리별 예상 금액. 항목명은 고정 집합이 아닙니다. **2026-09-12 PR #47부터
+   * 카테고리별 "1인" 금액**입니다(그 전엔 참가 인원 전체 합계) — 총액이
+   * 필요하면 `participantCount`를 곱해야 합니다.
+   */
   breakdown: Record<string, number> | null;
 }
 
@@ -58,7 +62,12 @@ export interface PlanDetailResponse {
   /** AI 서버 일정 식별자. */
   scheduleId: number | null;
   title: string;
-  /** `YYYYMM`. 2026-09-10부터 `startDate`/`endDate`를 대체합니다. */
+  /**
+   * `YYYY-MM`. 2026-09-10부터 `startDate`/`endDate`를 대체합니다. 구분자 없는
+   * `YYYYMM`으로 잠깐 바뀌었다가(09-10~12) 같은 날 병합된 PR #47에서 다시
+   * `YYYY-MM`으로 되돌아왔습니다 — 형식이 두 번 바뀐 이력이 있으니 파싱하는
+   * 곳을 고칠 땐 먼저 실제 응답을 확인하세요.
+   */
   visitMonth: string;
   stayDays: number;
   /** 유효한 제안서가 없으면 `null`. 일정 하나당 최대 1개 (2026-09-12부터). */
@@ -75,7 +84,7 @@ export interface PlanSummary {
   planId: number;
   scheduleId: number | null;
   title: string;
-  /** `YYYYMM`. 2026-09-10부터 `startDate`/`endDate`를 대체합니다. */
+  /** `YYYY-MM`. `PlanDetailResponse.visitMonth` 참고(형식 변경 이력 포함). */
   visitMonth: string;
   stayDays: number;
   proposal: Proposal | null;

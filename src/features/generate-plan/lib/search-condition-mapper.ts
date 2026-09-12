@@ -63,11 +63,6 @@ export function toAgeGroupCodes(ageGroups: string[]): string[] {
   return [...new Set(codes)];
 }
 
-/** `2026-08`(검색바 값) → `202608`(백엔드 `visitMonth` 형식, `YYYYMM`). */
-function toVisitMonth(month: string): string {
-  return month.replace("-", "");
-}
-
 /** 필수 조건(월·숙박유형·인원)이 모두 채워졌는지. */
 export function hasRequiredSearchCondition(
   condition: WorkshopSearchCondition,
@@ -106,7 +101,11 @@ export function toGeneratePlanRequest(
   const ageGroupCodes = toAgeGroupCodes(ageGroups);
 
   return {
-    visitMonth: toVisitMonth(month),
+    // 검색바 값(`2026-08`)이 백엔드 `visitMonth` 형식(`YYYY-MM`)과 이미 같아
+    // 변환 없이 그대로 보냅니다 — 2026-09-12 백엔드 PR #47에서 `YYYYMM`(구분자
+    // 없음)이었던 형식을 다시 `YYYY-MM`으로 되돌렸습니다
+    // (docs/issue/2026-09-12-backend-pr47-review.md 참고).
+    visitMonth: month,
     participantCount: Math.min(peopleCount, MAX_PARTICIPANT_COUNT),
     // 백엔드는 숙박 수(박)가 아니라 체류 일수(일)를 요구합니다 — `stayDays`
     // 필드가 `@NotNull`이라 이걸 안 보내면 항상 400

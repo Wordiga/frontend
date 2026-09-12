@@ -35,7 +35,12 @@ export interface WorkshopSearchCondition {
 export interface GeneratePlanRequest {
   /** 생략하면 백엔드가 `{시군구} {yy년 MM월}` 형태로 자동 생성합니다. */
   title?: string;
-  /** `YYYYMM`. 2026-09-10부터 `startDate`/`endDate`를 대체하는 필수 필드입니다. */
+  /**
+   * `YYYY-MM`(검색바 `WorkshopSearchCondition.month`와 같은 형식이라 변환
+   * 없이 그대로 보냅니다). 2026-09-10부터 `startDate`/`endDate`를 대체하는
+   * 필수 필드입니다 — 09-10~12엔 구분자 없는 `YYYYMM`이었다가 같은 날 병합된
+   * PR #47로 `YYYY-MM`으로 되돌아왔습니다.
+   */
   visitMonth: string;
   /**
    * 체류 일수(박이 아니라 일). `1`~`3`. 백엔드 필수 필드(`@NotNull`) — 안 보내면

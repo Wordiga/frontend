@@ -84,7 +84,12 @@ export interface TourismContentListResponse {
 
 export interface TourismContentListParams {
   type?: TourismListType;
-  /** 계절 정렬 기준 방문 월 (`YYYYMM`). 없으면 백엔드가 현재 월을 사용합니다. */
+  /**
+   * 계절 정렬 기준 방문 월 (`YYYY-MM`). 없으면 백엔드가 현재 월을 사용합니다.
+   * 2026-09-10~12엔 구분자 없는 `YYYYMM`이었다가 같은 날 병합된 PR #47로
+   * `YYYY-MM`으로 되돌아왔습니다 — `entities/plan/model/types.ts`의
+   * `visitMonth`와 같은 이력.
+   */
   visitMonth?: string;
   keyword?: string;
   contentTypeId?: string;
@@ -280,7 +285,7 @@ export interface SigunguArea {
 }
 
 export interface TourismContentDetailParams {
-  /** 집중률·계절 사진 판단 기준 월 (`YYYYMM`). 없으면 백엔드가 현재 월을 사용합니다. */
+  /** 집중률·계절 사진 판단 기준 월 (`YYYY-MM`). 없으면 백엔드가 현재 월을 사용합니다. */
   visitMonth?: string;
   /**
    * 숙박 콘텐츠의 수용 가능 여부(`capacitySatisfied`) 계산에만 쓰이는 인원.

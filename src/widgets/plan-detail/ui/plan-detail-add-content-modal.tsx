@@ -20,7 +20,7 @@ interface Props {
   mode: "add" | "accommodation";
   /** 숙소 변경 모드에서 바꿀 대상. */
   currentAccommodationId?: string | null;
-  /** `YYYYMM`. */
+  /** `YYYY-MM`. */
   visitMonth: string;
   participantCount: number;
   isAddContentFull: boolean;

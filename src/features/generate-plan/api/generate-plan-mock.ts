@@ -114,19 +114,22 @@ export function generateMockPlan(
     totalAmount: perPersonAmount * body.participantCount,
     perPersonAmount,
     currency: "KRW",
+    // 백엔드 PR #47(2026-09-12)부터 breakdown 값이 카테고리별 "1인" 금액으로
+    // 바뀌었습니다(이전엔 참가 인원 전체 합계) — 여기도 participantCount를
+    // 곱하지 않습니다.
     breakdown: {
-      accommodation:
-        dayCount > 1 ? 20000 * (dayCount - 1) * body.participantCount : 0,
-      food: 15000 * dayCount * body.participantCount,
-      activity: 5000 * dayCount * body.participantCount,
+      accommodation: dayCount > 1 ? 20000 * (dayCount - 1) : 0,
+      food: 15000 * dayCount,
+      activity: 5000 * dayCount,
     },
   };
 
   const firstSigunguName =
     resolveMockSigunguName(contents[0]?.addr1 ?? null) ?? "충남";
   // 백엔드 규칙(api-spec.md "7. AI 일정 생성 및 저장"): `{시군구} {yy년 MM월}`.
-  const yy = body.visitMonth.slice(2, 4);
-  const mm = body.visitMonth.slice(4, 6);
+  // `visitMonth`는 `YYYY-MM` 형식입니다(2026-09-12 PR #47로 재확정).
+  const [year, mm] = body.visitMonth.split("-");
+  const yy = year.slice(2);
   const title = body.title?.trim() || `${firstSigunguName} ${yy}년 ${mm}월`;
 
   const now = new Date().toISOString().slice(0, 19);

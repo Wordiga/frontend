@@ -121,8 +121,9 @@ export default function ContentDetailPage() {
   const satisfactionQuery = useTourismContentDetail(
     contentId,
     {
-      // 검색바 값(`2026-08`) → 백엔드 `visitMonth` 형식(`202608`).
-      visitMonth: month ? month.replace("-", "") : undefined,
+      // 검색바 값(`2026-08`)이 백엔드 `visitMonth` 형식(`YYYY-MM`)과 이미
+      // 같아 변환 없이 그대로 보냅니다.
+      visitMonth: month ?? undefined,
     },
     { enabled: hasSearchInput },
   );
