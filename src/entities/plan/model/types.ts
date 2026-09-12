@@ -40,6 +40,7 @@ export interface PlanContent {
   estimatedCost: number | null;
   /** 현재 백엔드가 AI 응답의 메모를 저장하지 않아 항상 `null`입니다. */
   memo: string | null;
+  thumbnailUrl: string | null;
 }
 
 export interface PlanDay {

@@ -70,7 +70,15 @@ export function PlanDetailCard({ content, className }: Props) {
         </div>
 
         <div className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-zinc-50 text-zinc-300">
-          <ImageOff className="size-5" />
+          {content.thumbnailUrl ? (
+            <img
+              src={content.thumbnailUrl}
+              alt="Thumbnail"
+              className="size-full rounded-lg object-cover"
+            />
+          ) : (
+            <ImageOff className="size-5" />
+          )}
         </div>
       </div>
     </div>
