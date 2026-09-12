@@ -11,7 +11,7 @@ import { Button } from "@/shared/ui/button";
 import {
   useCreateProposal,
   usePlan,
-  useProposals,
+  // useProposals,
 } from "@/entities/plan/api/plan-queries";
 import { useSigunguList } from "@/entities/tourism-content/api/tourism-content-queries";
 import { resolveRegionName } from "@/entities/tourism-content/lib/region-name";
@@ -67,8 +67,10 @@ export function PlanDetailSection({ planId }: Props) {
   const { data: plan, isPending, isError, error } = usePlan(planId);
   // AI 제안서가 하나도 없으면 "AI 제안서 보기" 탭을 비활성화합니다(Figma "AI 제안서
   // 생성 전" 상태).
-  const { data: proposals } = useProposals(planId);
-  const [view, setView] = useState<PlanDetailView>("map");
+  // const { data: proposals } = useProposals(planId);
+  const [view, setView] = useState<PlanDetailView>(
+    plan?.proposal ? "proposal" : "map",
+  );
   const [addContentMode, setAddContentMode] = useState<AddContentMode | null>(
     null,
   );
@@ -107,7 +109,7 @@ export function PlanDetailSection({ planId }: Props) {
   const currentAccommodationId =
     findAccommodation(edit.editDays)?.contentId ?? null;
   // 목록은 `createdAt DESC`로 옵니다(api-spec.md 14) — 맨 앞이 가장 최근 제안서.
-  const latestProposal = proposals?.[0] ?? null;
+  const latestProposal = plan.proposal ?? null;
   // "장소 추가" 모달 목록에서 이미 담은 콘텐츠를 제외하는 데 씁니다 — 인라인
   // 행 버튼·상세 모달 CTA 두 경로 모두에서 추가될 수 있어, 항상 최신
   // `editDays` 기준으로 다시 계산합니다(early return 이후라 `useMemo`가 아닌
@@ -182,6 +184,7 @@ export function PlanDetailSection({ planId }: Props) {
                       variant="secondary"
                       size="sm"
                       onClick={edit.startEdit}
+                      disabled={!!plan.proposal}
                     >
                       <Pencil className="size-4" />
                       편집
@@ -199,7 +202,7 @@ export function PlanDetailSection({ planId }: Props) {
         <PlanDetailViewTabs
           active={view}
           onChange={setView}
-          proposalDisabled={!proposals || proposals.length === 0}
+          proposalDisabled={!plan.proposal}
         />
         {/* `/plan` 장바구니 상세 모달과 같은 원리 — `plan-design-map.tsx`의
               `detailModalSlot`처럼, 이 우측 패널(지도/제안서) 자신의 relative

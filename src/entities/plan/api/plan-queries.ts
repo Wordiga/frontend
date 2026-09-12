@@ -16,7 +16,7 @@ import {
   deleteProposal,
   getPlan,
   getPlanList,
-  getProposals,
+  // getProposals,
   patchPlan,
   putPlanContents,
 } from "./plan-api";
@@ -91,12 +91,12 @@ export function useDeletePlan() {
   });
 }
 
-export function useProposals(planId: number) {
-  return useQuery({
-    queryKey: planKeys.proposals(planId),
-    queryFn: () => getProposals(planId),
-  });
-}
+// export function useProposals(planId: number) {
+//   return useQuery({
+//     queryKey: planKeys.proposals(planId),
+//     queryFn: () => getProposals(planId),
+//   });
+// }
 
 /**
  * AI 제안서 생성. 재시도는 켜지 않습니다 — 호출마다 AI 서버가 새 DOCX를
