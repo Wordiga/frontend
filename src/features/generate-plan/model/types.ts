@@ -42,7 +42,7 @@ export interface GeneratePlanRequest {
   /** 10~50. */
   participantCount: number;
   /** 1~12. 생략하면 백엔드가 `startDate`의 월을 씁니다. */
-  visitMonth?: number;
+  visitMonth?: string;
   /**
    * 체류 일수(박이 아니라 일). `1`~`3`, 시작일·종료일을 포함한 기간과 일치해야
    * 합니다. 백엔드 필수 필드(`@NotNull`) — 안 보내면 무조건 400

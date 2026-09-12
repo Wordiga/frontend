@@ -61,6 +61,9 @@ export interface PlanDetailResponse {
   title: string;
   startDate: string;
   endDate: string;
+  visitMonth: string;
+  stayDays: number;
+  proposal: Proposal | null;
   participantCount: number;
   estimatedBudget: EstimatedBudget | null;
   days: PlanDay[];
@@ -75,6 +78,9 @@ export interface PlanSummary {
   title: string;
   startDate: string;
   endDate: string;
+  visitMonth: string;
+  stayDays: number;
+  proposal: Proposal | null;
   participantCount: number;
   thumbnailUrl: string | null;
   contentCount: number;
@@ -126,6 +132,8 @@ export interface Proposal {
   previewUrl: string;
   /** 다운로드용 1일 유효 presigned URL. */
   downloadUrl: string;
+  docxUrl: string;
+  pdfUrl: string;
   createdAt: string;
   expiresAt: string;
 }

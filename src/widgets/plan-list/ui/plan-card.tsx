@@ -29,7 +29,7 @@ export function PlanCard({ plan, className }: Props) {
           {plan.title}
         </p>
         <p className="text-body-small text-zinc-500">
-          {formatPeriodLabel(plan.startDate, plan.endDate)} ·{" "}
+          {formatPeriodLabel(plan.visitMonth, plan.stayDays)} ·{" "}
           {plan.participantCount}명
         </p>
         <p className="text-body-small text-zinc-500">
