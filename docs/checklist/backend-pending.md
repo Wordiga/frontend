@@ -81,20 +81,27 @@ GitHub 이슈로 기록돼 있습니다 → [problem/personalized-iswished-backe
 기록"이라고 이미 명시돼 있어 팀 확인 대기 항목이 아니라 알려진 제외 범위입니다** — 나중에
 백엔드가 필드를 추가하면 카드에 서브 콘텐츠 줄을 붙이면 됩니다.
 
-### ☐ A-10. "장소 추가" 조회에 필요한 `lDongSignguCd`를 일정 응답이 안 줌
+### ~~A-10. "장소 추가" 조회에 필요한 `lDongSignguCd`를 일정 응답이 안 줌~~ — 프론트에서 addr1 역추출로 해결 (2026-09-12)
 
 백엔드 PR #47 본문에 "장소 추가 조회에는 현재 plan의 `lDongSignguCd`를 반드시 함께
-전달해야 제목의 지역과 결과 지역이 일치합니다"라는 프론트 가이드가 있는데,
+전달해야 제목의 지역과 결과 지역이 일치합니다"라는 프론트 가이드가 있었는데,
 `PlanDetailResponse`/`PlanSummaryResponse` 응답 어디에도 `lDongSignguCd` 필드가
-없습니다(`backend/src/main/java/com/wordiga/plan/dto/PlanDetailResponse.java` 직접
-확인, api-spec.md에도 없음).
+없습니다(`backend/src/main/java/com/wordiga/plan/dto/PlanDetailResponse.java` 확인,
+api-spec.md에도 없음) — 백엔드에 새 필드를 요청할 필요 없이, 이미 있는
+`region-name.ts`의 addr1 역추출 패턴(A-7 대응책과 동일)을 코드 반환 버전으로
+확장해 해결했습니다.
 
-- **현재 프론트 동작**: `plan-detail-add-content-modal.tsx`("장소 추가"/"숙소 변경"
-  모달)가 `lDongSignguCd`를 전혀 안 보냄 — 일정 지역과 무관한 전국 결과가 섞여
-  나올 수 있음
-- **물어볼 것**: 일정 응답에 `lDongSignguCd`를 추가해 줄 계획이 있는지. 안 준다면
-  프론트가 일정 콘텐츠의 `addr1`에서 지역명을 역추출(`region-name.ts` 패턴)해
-  대신 구해야 하는데, 코드값이 아니라 정확도가 떨어짐
+- **가리키는 화면**: `/plans/[planId]` 편집 모드의 "장소 추가"/"숙소 변경" 모달
+  (`PlanDetailAddContentModal`) — 유저가 생성해둔 일정에 장소를 더 담을 때 쓰는
+  검색으로, 일정과 무관한 전국 결과가 섞여 나오는 문제였습니다
+- **해결**: `entities/tourism-content/lib/region-name.ts`에 `resolveRegionCode()`
+  신설(`resolveRegionName()`과 매칭 로직 공유, 이름 대신 코드 반환).
+  `plan-detail-section.tsx`가 일정의 첫 콘텐츠 `addr1`으로 이 함수를 호출해
+  시군구 코드를 구하고, `PlanDetailAddContentModal`의 새 `lDongSignguCd` prop으로
+  전달 → `useTourismContentList({ lDongSignguCd, ... })`에 그대로 실림
+- **검증**: mock 모드에서 "공주시 26년 10월" 일정의 "장소 추가"를 열어보니 결과가
+  전부 "공주시 ..." 콘텐츠로 좁혀지는 것을 직접 확인(수정 전엔 충남 전역 결과가
+  섞여 나왔음)
 - **관련**: [issue/2026-09-12-backend-pr47-review.md](../issue/2026-09-12-backend-pr47-review.md) 4번
 
 ---

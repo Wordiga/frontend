@@ -101,16 +101,22 @@ PR #47 본문에 명시: "`visitMonth` 소비자 계약을 `YYYY-MM`으로 통�
 
 ## 🟡 4. 새로 생긴 프론트 작업 후보 (PR 본문의 "프론트 전달사항")
 
-PR 작성자가 본문에 직접 적어둔 항목인데, **API 계약 변경이 아니라 프론트 구현
-가이드**라 지금 당장 코드를 고치지는 않았습니다 — 필요할 때 참고하세요:
+PR 작성자가 본문에 직접 적어둔 항목입니다. 첫 번째 항목은 실제 화면 동작에 영향이
+있어 이 문서 작성과 함께 바로 구현했고, 나머지는 참고만 하면 됩니다:
 
 - **"일정의 장소 추가 조회에는 현재 plan의 `lDongSignguCd`를 반드시 함께 전달해야
-  제목의 지역과 결과 지역이 일치합니다."** — 그런데 `PlanDetailResponse`/`PlanSummary`
-  응답 어디에도 `lDongSignguCd` 필드가 없습니다(`git show origin/main:.../PlanDetailResponse.java`
-  직접 확인). 프론트가 이 필드를 보내려면 백엔드가 먼저 어딘가에 노출해야 하거나,
-  일정 콘텐츠의 `addr1`에서 지역명을 역추출(`region-name.ts`처럼)하는 우회가
-  필요합니다 — **구현 전에 백엔드에 필드 노출 계획을 물어봐야 할 항목**
-  (`plan-detail-add-content-modal.tsx`가 현재 이 파라미터를 아예 안 보냄)
+  제목의 지역과 결과 지역이 일치합니다."** — 여기서 "일정의 장소 추가"는
+  `/plans/[planId]`(일정 상세) 편집 모드의 "장소 추가"/"숙소 변경" 모달
+  (`PlanDetailAddContentModal`, `getTourismContentList` 호출)을 가리킵니다 — 유저가
+  일정을 만든 뒤 편집하면서 장소를 더 담을 때, 검색을 그 일정이 이미 자리 잡은
+  지역 주변으로 좁혀야 한다는 뜻입니다. **구현 완료(2026-09-12)**: `PlanDetailResponse`
+  응답에 `lDongSignguCd` 필드가 없어서(`git show origin/main:.../PlanDetailResponse.java`
+  직접 확인) 백엔드 필드를 기다릴 필요 없이, 일정의 첫 콘텐츠 `addr1`을
+  `region-name.ts`의 새 `resolveRegionCode()`로 역추출해 코드를 구하고
+  `PlanDetailAddContentModal`에 `lDongSignguCd` prop으로 내려 `useTourismContentList`에
+  전달했습니다(`plan-detail-section.tsx`). mock 모드에서 "장소 추가" 결과가 일정
+  지역으로 실제로 좁혀지는 것까지 확인 →
+  [checklist/backend-pending.md](../checklist/backend-pending.md) A-10 해결 처리
 - "관광지/체험 탭은 `theme=ATTRACTION_EXPERIENCE&category=EV,EX,HS` 형태로 호출" —
   이미 그렇게 구현돼 있음(`tourism-content-api.ts`가 `category` 배열을 그대로
   쿼리스트링에 spread). 추가 조치 불필요
@@ -133,6 +139,7 @@ PR 작성자가 본문에 직접 적어둔 항목인데, **API 계약 변경이 
 - `visitMonth` 형식은 이 문서 작성 시점(PR #47) 기준 `YYYY-MM`이 최종입니다 —
   단, 하루에 두 번 바뀐 전례가 있으니 **다음에 이 필드를 만질 때는 반드시
   `backend/docs/api-spec.md`와 실제 DTO 검증 애노테이션을 재확인**하세요
-- `lDongSignguCd` 항목(4번)은 실제 화면 동작에 영향(장소 추가 시 엉뚱한 지역이 섞여
-  나올 수 있음)이 있을 수 있어 백엔드 담당자에게 필드 노출 계획을 물어볼 가치가
-  있습니다 — `docs/checklist/backend-pending.md`에 새 항목으로 추가 권장
+- `lDongSignguCd` 항목(4번)은 프론트에서 addr1 역추출로 해결 완료 — 백엔드 확인은
+  더 필요 없습니다. 다만 이 방식은 A-7(실서버 `lDongSignguCd`가 종종 `null`)과 같은
+  한계(주소 문자열 매칭이라 코드값보다 정확도가 낮음)를 그대로 물려받으니, 나중에
+  백엔드가 일정 응답에 `lDongSignguCd`를 직접 노출하면 그쪽으로 바꾸는 게 더 정확합니다

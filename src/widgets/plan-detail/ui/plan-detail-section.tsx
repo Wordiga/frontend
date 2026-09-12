@@ -10,7 +10,10 @@ import { Button } from "@/shared/ui/button";
 
 import { useCreateProposal, usePlan } from "@/entities/plan/api/plan-queries";
 import { useSigunguList } from "@/entities/tourism-content/api/tourism-content-queries";
-import { resolveRegionName } from "@/entities/tourism-content/lib/region-name";
+import {
+  resolveRegionCode,
+  resolveRegionName,
+} from "@/entities/tourism-content/lib/region-name";
 import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
 
 import { findAccommodation } from "../model/plan-detail-helpers";
@@ -103,6 +106,17 @@ export function PlanDetailSection({ planId }: Props) {
 
   const currentAccommodationId =
     findAccommodation(edit.editDays)?.contentId ?? null;
+  // "장소 추가"/"숙소 변경" 검색을 이 일정의 지역으로 좁히는 데 씁니다 —
+  // PlanContent 응답엔 lDongSignguCd가 없어(entities/plan/model/types.ts)
+  // 첫 콘텐츠의 addr1으로 역추출합니다(백엔드가 일정 제목을 지을 때 쓰는
+  // "첫 번째 선택 콘텐츠의 시군구"와 같은 기준). 못 찾으면 필터 없이 검색.
+  const firstContent = plan.days[0]?.contents[0];
+  const planRegionCode = firstContent
+    ? resolveRegionCode(
+        { lDongSignguCd: null, addr1: firstContent.addr1 },
+        sigunguList ?? [],
+      )
+    : null;
   const latestProposal = plan.proposal ?? null;
   // "장소 추가" 모달 목록에서 이미 담은 콘텐츠를 제외하는 데 씁니다 — 인라인
   // 행 버튼·상세 모달 CTA 두 경로 모두에서 추가될 수 있어, 항상 최신
@@ -219,6 +233,7 @@ export function PlanDetailSection({ planId }: Props) {
                 currentAccommodationId={currentAccommodationId}
                 visitMonth={plan.visitMonth}
                 participantCount={plan.participantCount}
+                lDongSignguCd={planRegionCode}
                 isAddContentFull={edit.isAddContentFull}
                 existingContentIds={existingContentIds}
                 onClose={() => setAddContentMode(null)}
@@ -259,6 +274,7 @@ export function PlanDetailSection({ planId }: Props) {
                 currentAccommodationId={currentAccommodationId}
                 visitMonth={plan.visitMonth}
                 participantCount={plan.participantCount}
+                lDongSignguCd={planRegionCode}
                 isAddContentFull={edit.isAddContentFull}
                 existingContentIds={existingContentIds}
                 onClose={() => setAddContentMode(null)}

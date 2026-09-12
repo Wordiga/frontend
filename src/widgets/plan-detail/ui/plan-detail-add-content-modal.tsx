@@ -23,6 +23,14 @@ interface Props {
   /** `YYYY-MM`. */
   visitMonth: string;
   participantCount: number;
+  /**
+   * 이 일정이 속한 시군구 코드. 검색 결과를 일정 지역 주변으로 좁히는 데
+   * 씁니다(백엔드 PR #47 프론트 가이드 —
+   * docs/issue/2026-09-12-backend-pr47-review.md 4번). 호출부가 일정
+   * 콘텐츠의 `addr1`로 역추출한 값이라 못 찾으면 `null`이고, 그때는
+   * 필터 없이 검색합니다(지역 없이도 검색 자체는 되어야 하므로).
+   */
+  lDongSignguCd: string | null;
   isAddContentFull: boolean;
   /** 이미 일정에 담긴 콘텐츠 ID. 이 목록에서 제외합니다(중복 담기 방지). */
   existingContentIds: Set<string>;
@@ -67,6 +75,7 @@ export function PlanDetailAddContentModal({
   currentAccommodationId,
   visitMonth,
   participantCount,
+  lDongSignguCd,
   isAddContentFull,
   existingContentIds,
   onClose,
@@ -85,6 +94,7 @@ export function PlanDetailAddContentModal({
     capacitySatisfied: mode === "accommodation" ? true : undefined,
     visitMonth,
     participantCount,
+    lDongSignguCd: lDongSignguCd ?? undefined,
     size: 20,
   });
 
