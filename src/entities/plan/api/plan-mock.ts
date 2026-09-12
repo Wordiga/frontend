@@ -47,6 +47,9 @@ function toSummary(plan: PlanDetailResponse): PlanSummary {
     title: plan.title,
     startDate: plan.startDate,
     endDate: plan.endDate,
+    visitMonth: plan.visitMonth,
+    stayDays: plan.stayDays,
+    proposal: plan.proposal,
     participantCount: plan.participantCount,
     thumbnailUrl: firstContentId
       ? (findMockContent(firstContentId)?.firstImage ?? null)
@@ -180,6 +183,8 @@ export function createMockProposal(
     // "목 모드에서는 지원하지 않습니다" 안내로 대체하세요.
     previewUrl: "about:blank",
     downloadUrl: "about:blank",
+    pdfUrl: "about:blank",
+    docxUrl: "about:blank",
     createdAt: now.toISOString().slice(0, 19),
     expiresAt: expires.toISOString().slice(0, 19),
   };
