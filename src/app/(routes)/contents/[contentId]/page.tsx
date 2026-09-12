@@ -37,11 +37,13 @@ function SatisfactionNotice({
   isAuthenticated,
   totalScore,
   onLoginClick,
+  reasons,
 }: {
   isPending: boolean;
   isAuthenticated: boolean;
   totalScore?: number;
   onLoginClick: () => void;
+  reasons?: string[];
 }) {
   if (isPending) {
     return (
@@ -78,11 +80,21 @@ function SatisfactionNotice({
       <p className="text-body-small-bold text-zinc-800">
         워크샵 예상 만족도 {Math.round(totalScore)}%
       </p>
-      <ul className="list-disc pl-5.25">
-        <li className="text-body-small text-zinc-500">
-          인기도·연령 적합도·체류 적합도·쾌적도를 종합해 예상한 값이에요.
-        </li>
-      </ul>
+      {reasons ? (
+        reasons?.map((reason) => (
+          <ul className="list-disc pl-5.25" key={reason}>
+            <li className="text-body-small text-zinc-500">{reason}</li>
+          </ul>
+        ))
+      ) : (
+        <ul className="list-disc pl-5.25">
+          <li className="text-body-small text-zinc-500">
+            {reasons?.[0]}
+            {reasons?.[1]}
+            인기도·연령 적합도·체류 적합도·쾌적도를 종합해 예상한 값이에요.
+          </li>
+        </ul>
+      )}
     </div>
   );
 }
@@ -165,6 +177,7 @@ export default function ContentDetailPage() {
                 }
                 isAuthenticated={isAuthenticated}
                 totalScore={satisfactionQuery.data?.satisfaction?.totalScore}
+                reasons={satisfactionQuery.data?.satisfaction?.reasons}
                 onLoginClick={() => setIsLoginOpen(true)}
               />
             }

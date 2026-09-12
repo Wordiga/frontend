@@ -178,6 +178,7 @@ export interface Satisfaction {
   comfortScore: SatisfactionScoreComponent;
   /** 만족도 계산 시각. */
   calculatedAt: string;
+  reasons: string[];
 }
 
 /**
