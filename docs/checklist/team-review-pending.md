@@ -8,17 +8,23 @@
 
 ---
 
-## ☐ T-1. 여행 시작일을 "해당 월 1일"로 고정한 것
+## ~~T-1. 여행 시작일을 "해당 월 1일"로 고정한 것~~ — 논의 자체가 무의미해짐 (2026-09-12)
 
 검색바는 **월까지만** 받는데(`2026-08`) `POST /api/v1/plans/generate`는 `startDate`(`YYYY-MM-DD`)를
-요구합니다. 그래서 해당 월 1일을 시작일로 씁니다.
+요구합니다. 그래서 해당 월 1일을 시작일로 썼습니다.
 
-- **잠정 결정**: 시작일 = 해당 월 1일. 콘텐츠 상세의 만족도 조회(`visitDate`)에 이미 쓰는 규칙과 맞췄습니다
-- **재논의 지점**: 실제 워크숍은 보통 주중/주말이 정해져 있는데 매번 1일로 고정되면
-  AI가 받는 요일·주차 정보가 실제와 달라집니다. 일정설계 화면에서 날짜를 다시 받을지,
-  검색바 자체를 날짜 선택으로 바꿀지
-- **고칠 곳**: `search-condition-mapper.ts`의 `PLAN_START_DAY_OF_MONTH` 상수 한 줄
-  (날짜를 직접 받는 방향이면 `WorkshopSearchCondition`에 필드 추가)
+**2026-09-12**: 백엔드가 `startDate`/`endDate`를 요청·응답에서 완전히 폐지하고
+`visitMonth`(`YYYYMM`)+`stayDays`만 받도록 바꿨습니다
+([issue/2026-09-12-backend-api-sync.md](../issue/2026-09-12-backend-api-sync.md) 5번).
+"시작일을 며칠로 고정할지" 자체가 더 이상 필요 없는 질문이 됐습니다 — 이제 보낼 건
+검색바가 이미 갖고 있는 `month`(`YYYY-MM`)를 `YYYYMM`으로 포맷만 바꾼 값입니다.
+`PLAN_START_DAY_OF_MONTH`/`addDays`/`startDate` 관련 코드는 삭제 대상입니다. 단,
+콘텐츠 상세 만족도 조회의 `visitMonth` 기준일 규칙은 이 항목과 별개이니 그대로 둡니다.
+
+- **고칠 곳**: `search-condition-mapper.ts`에서 `startDate`/`endDate` 계산 로직
+  (`PLAN_START_DAY_OF_MONTH`, `addDays`) 제거, `visitMonth: month.replace("-", "")`
+  같은 변환으로 교체 — 미반영 상태(PR #12가 시도했으나 하이픈 제거를 빠뜨려 여전히
+  잘못됨, [issue/2026-09-12-pr12-review.md](../issue/2026-09-12-pr12-review.md) 🔴4)
 
 ## ☐ T-2. 참가 인원 범위가 UI와 API에서 다름 🔴
 
@@ -67,19 +73,14 @@
   입력을 빼기로 하면 [people-select-panel.tsx](../../src/widgets/workshop-search-bar/ui/people-select-panel.tsx)와
   [options.ts](../../src/widgets/workshop-search-bar/model/options.ts)의 `GENDER_RATIO_OPTIONS`
 
-## ☐ T-5. 목록 API가 총 개수를 주지 않아 번호 페이지네이션이 불가능
+## ~~T-5. 목록 API가 총 개수를 주지 않아 번호 페이지네이션이 불가능~~ — 해결됨 (2026-09-12)
 
-일정설계 화면은 페이지네이션 방식으로 정해졌는데,
-`GET /api/v1/tourism/contents` 응답에는 `page`·`size`·`hasNext`만 있고 총 개수
-(`totalElements`/`totalPages`)가 없습니다. **`1 2 3 … 12` 같은 번호 목록을 그릴 수 없습니다.**
-
-기존 [wish-folder-detail-list.tsx](../../src/widgets/wish-folder-detail/ui/wish-folder-detail-list.tsx)는
-전체를 한 번에 받아 클라이언트에서 잘라 쓰기 때문에 `pageCount`를 알 수 있었지만,
-관광 콘텐츠 목록은 서버 페이지네이션이라 같은 방식을 쓸 수 없습니다.
-
-- **선택지**: (1) 이전/다음 버튼만 (지금 API로 바로 가능) · (2) 백엔드에 총 개수 추가 요청 →
-  [backend-pending.md](backend-pending.md) A-6 · (3) 무한스크롤로 변경
-- **결정 전까지**: Figma 목업의 페이지네이션 형태를 보고 (1)로 가능한지 먼저 확인
+`GET /api/v1/tourism/contents` 응답에 `totalCount`/`totalPages`가 추가됐습니다
+([backend-pending.md](backend-pending.md) A-6,
+[issue/2026-09-12-backend-api-sync.md](../issue/2026-09-12-backend-api-sync.md) 2번).
+`1 2 3 … 12`식 번호 페이지네이션을 이제 그대로 구현할 수 있습니다 — 아직 프론트
+코드는 미반영(화면 자체가 이 필드를 안 읽음). 일정설계 화면 페이지네이션 UI 붙일 때
+`totalPages`로 번호 목록을 그리세요.
 
 ## ☐ T-6. 지도 "이 지역에서 검색"을 비활성으로 둔 것
 
@@ -119,21 +120,19 @@
   지시서에 명시된 값이라 별도 재논의 대상이 아닙니다
 - **관련 코드**: [use-plan-edit.ts](../../src/widgets/plan-detail/model/use-plan-edit.ts)
 
-## ☐ T-10. AI 제안서 "PDF 형식으로 저장하기" — 백엔드에 PDF 변환 결과물이 없음
+## ~~T-10. AI 제안서 "PDF 형식으로 저장하기" — 백엔드에 PDF 변환 결과물이 없음~~ — 해결됨 (2026-09-12)
 
-일정생성 결과 화면(`/plans/[planId]`) AI 제안서 다운로드 버튼을 Figma대로(node-id=1761-17146)
-"PDF 형식으로 저장하기"/"DOCX 형식으로 저장하기" 두 옵션이 있는 드롭다운으로 만들었지만,
-백엔드 `Proposal` 응답(api-spec.md)은 DOCX `downloadUrl` 하나만 주고 PDF 변환 결과물은
-없습니다. `plan-detail-title-menu.tsx`의 "이미지로 저장하기"/"파일로 저장하기"와 같은 이유로
-스펙에 없는 변환을 임의로 만들지 않고, 실제 백엔드 모드에서는 "PDF 형식으로 저장하기"를
-비활성 placeholder로 남겨뒀습니다("DOCX 형식으로 저장하기"만 동작). 목 모드는 반대로
-`jsPDF` 자리표시자가 PDF만 있어 "PDF 형식으로 저장하기"만 동작하고 "DOCX 형식으로
-저장하기"가 비활성입니다.
+백엔드가 제안서 생성 응답에 실제로 `pdfUrl`(PDF 변환 결과, S3 presigned URL)을 내려주기
+시작했습니다 — DOCX를 S3에 저장할 때 PDF로도 변환해 함께 저장하도록 바뀜
+([issue/2026-09-12-backend-api-sync.md](../issue/2026-09-12-backend-api-sync.md) 7번).
+필드명도 `previewUrl`/`downloadUrl` → `docxUrl`/`pdfUrl`로 개명됐습니다. **단, `pdfUrl`은
+PDF 변환이 실패하면 `null`이 옵니다** — "PDF 형식으로 저장하기" 항목은 `pdfUrl`이
+`null`일 때 비활성 처리하는 nullable 분기가 필요합니다(placeholder 자체를 없애는 건
+아님). PR #12가 이 방향으로 고치려 시도했으나 타입을 `pdfUrl: string`으로 non-null
+선언해 null 케이스를 못 잡음 —
+[issue/2026-09-12-pr12-review.md](../issue/2026-09-12-pr12-review.md) 🟠5 참고.
 
-- **재논의 지점**: 백엔드가 PDF 변환도 내려줄지(별도 `pdfDownloadUrl` 필드 추가 등),
-  아니면 프론트에서 클라이언트 변환(예: 이미 그린 `docx-preview` DOM을 `html2canvas`+
-  `jsPDF`로 래스터화)을 할지 결정 필요. 후자는 새 의존성(`html2canvas`)과 페이지별
-  스타일 깨짐 리스크가 있어 백엔드 지원을 먼저 요청하는 쪽을 권장합니다
-- **고칠 곳**: `plan-detail-proposal-viewer.tsx`의 다운로드 드롭다운 두 `DropdownMenuItem`
-  중 "PDF 형식으로 저장하기" 항목
+- **고칠 곳**: `entities/plan/model/types.ts`의 `Proposal.pdfUrl`을
+  `string | null`로, `plan-detail-proposal-viewer.tsx`의 다운로드 드롭다운에 null 분기
+  추가
 - **관련 코드**: [plan-detail-proposal-viewer.tsx](../../src/widgets/plan-detail/ui/plan-detail-proposal-viewer.tsx)

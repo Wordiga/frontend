@@ -39,16 +39,12 @@ GitHub 이슈로 기록돼 있습니다 → [problem/personalized-iswished-backe
 - **현재 프론트 동작**: 콘텐츠 상세 화면의 하트는 항상 빈 상태로 시작합니다. 로그인 후 실제로는 위시에 담아둔 콘텐츠여도 최초 진입 시 빈 하트로 보이고, 눌러야 다시 반영됩니다
 - **관련 코드**: [tourism-content-detail-header.tsx](../../src/widgets/tourism-content-detail/ui/tourism-content-detail-header.tsx)
 
-### ☐ A-6. 관광 콘텐츠 목록 응답에 총 개수를 추가해 줄 수 있는가?
+### ~~A-6. 관광 콘텐츠 목록 응답에 총 개수를 추가해 줄 수 있는가?~~ — 해결됨 (2026-09-12)
 
-`GET /api/v1/tourism/contents` 응답은 `page`·`size`·`hasNext`만 주고
-총 개수(`totalElements`) 또는 총 페이지 수(`totalPages`)를 주지 않습니다.
-
-- **막히는 것**: 일정설계 화면이 페이지네이션 방식으로 정해졌는데, 총 개수가 없으면
-  `1 2 3 … 12` 같은 **번호 목록을 그릴 수 없고** 이전/다음 버튼만 가능합니다
-- **물어볼 것**: Spring `Page`를 쓰고 있다면 `totalElements`는 이미 계산되고 있을 텐데
-  응답 DTO에서 빠놓은 것인지, 아니면 TourAPI 특성상 총 개수를 알 수 없어 의도적으로 버린 것인지
-- **관련**: [team-review-pending.md](team-review-pending.md) T-5
+`GET /api/v1/tourism/contents` 응답에 `totalCount`(전체 후보 수, `RELATED`는 `null`)와
+`totalPages`가 추가됐습니다 →
+[issue/2026-09-12-backend-api-sync.md](../issue/2026-09-12-backend-api-sync.md) 2번,
+[team-review-pending.md](team-review-pending.md) T-5. 번호 페이지네이션 구현 가능.
 
 ### ☐ A-7. 목록 응답의 `lDongSignguCd`가 실서버에서 항상 `null`입니다
 
@@ -63,17 +59,19 @@ GitHub 이슈로 기록돼 있습니다 → [problem/personalized-iswished-backe
 - **물어볼 것**: 채울 계획이 있는지. 안 준다면 지역 필터(`lDongSignguCd` 쿼리)는
   정상 동작하는데 응답에만 없는 것이라 불일치가 이상합니다
 
-### ☐ A-8. 일정 콘텐츠(`PlanContent`) 응답에 썸네일 이미지를 줄 계획이 있는가?
+### ~~A-8. 일정 콘텐츠(`PlanContent`) 응답에 썸네일 이미지를 줄 계획이 있는가?~~ — 해결됨 (2026-09-12)
 
-`api-spec.md` 7·9·11(`PlanContent`)에는 이미지 필드가 전혀 없습니다. 그런데 일정생성 결과
-화면 Figma 카드에는 콘텐츠마다 썸네일이 있습니다.
+백엔드 `PlanDetailResponse.PlanContent`(`backend/src/main/java/com/wordiga/plan/dto/PlanDetailResponse.java:77`)에
+`thumbnailUrl`이 이미 추가되어 내려오고 있습니다(콘텐츠 `firstImage` 스냅샷,
+`PlanSummaryResponse`도 동일). `api-spec.md`에는 아직 등재되지 않은 코드 전용 필드라
+직접 소스로 확인했습니다 →
+[issue/2026-09-12-backend-api-sync.md](../issue/2026-09-12-backend-api-sync.md) 9번.
 
-- **막힌 것**: 카드에 이미지를 그리려면 `contentId`마다 `GET /api/v1/tourism/contents/{contentId}`를
-  추가로 호출해야 하는데(일정 하나에 최대 10개), N+1 호출이라 부담이 큽니다
-- **현재 프론트 동작**: 썸네일 자리에 타입 아이콘 placeholder만 표시합니다
-  (`widgets/plan-detail/ui/plan-detail-card.tsx`)
-- **물어볼 것**: `PlanContent`에 `firstImage`를 추가해 줄 수 있는지(생성 시점에 콘텐츠
-  스냅샷을 이미 참조하므로 위시 목록처럼 스냅샷 저장이 가능할 것으로 보임)
+- **할 일**: `entities/plan/model/types.ts`의 `PlanContent`에 `thumbnailUrl: string | null`
+  추가, `plan-detail-card.tsx`의 아이콘 placeholder를 실제 이미지로 교체 — PR #12가
+  시도했으나 다른 파일 3곳(`generate-plan-mock.ts`, `use-plan-edit.ts`,
+  `plan-mock.ts`)에 반영이 빠져 타입체크가 깨짐
+  ([issue/2026-09-12-pr12-review.md](../issue/2026-09-12-pr12-review.md) 🔴1)
 
 ### ☐ A-9. 일정 카드의 실내 여부·우천시 추천 — 백엔드 미제공 (지시서에 이미 명시됨)
 
