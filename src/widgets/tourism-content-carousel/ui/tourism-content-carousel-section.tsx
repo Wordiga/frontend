@@ -13,8 +13,8 @@ interface TourismContentCarouselSectionProps {
   type: TourismListType;
   title: string;
   description: string;
-  /** 계절 정렬 기준일 (`YYYY-MM-DD`). 없으면 백엔드가 오늘을 사용합니다. */
-  visitDate?: string;
+  /** 계절 정렬 기준 월 (`YYYYMM`). 없으면 백엔드가 현재 월을 사용합니다. */
+  visitMonth?: string;
   /** `type="RELATED"`일 때 기준이 되는 콘텐츠 ID. */
   referenceContentId?: string;
   size?: number;
@@ -41,14 +41,14 @@ export function TourismContentCarouselSection({
   type,
   title,
   description,
-  visitDate,
+  visitMonth,
   referenceContentId,
   size,
   onUnauthenticatedWish,
 }: TourismContentCarouselSectionProps) {
   const { data, isPending, isError, error } = useTourismContentList({
     type,
-    visitDate,
+    visitMonth,
     referenceContentId,
     size,
   });

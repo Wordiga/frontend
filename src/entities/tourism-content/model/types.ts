@@ -84,8 +84,8 @@ export interface TourismContentListResponse {
 
 export interface TourismContentListParams {
   type?: TourismListType;
-  /** 계절 정렬 기준 방문일 (`YYYY-MM-DD`). 없으면 백엔드가 오늘을 사용합니다. */
-  visitDate?: string;
+  /** 계절 정렬 기준 방문 월 (`YYYYMM`). 없으면 백엔드가 현재 월을 사용합니다. */
+  visitMonth?: string;
   keyword?: string;
   contentTypeId?: string;
   /** 일정설계 화면 상단 탭(단일 선택). */
@@ -259,7 +259,7 @@ export interface TourismContentDetailResponse {
   /** 관광타입별 소개정보. 타입에 따라 채워지는 필드가 다릅니다. */
   intro: TourismContentIntro | null;
   /**
-   * `visitDate`·`ageGroups`에 따라 값이 달라집니다. `participantCount`는
+   * `visitMonth`·`ageGroups`에 따라 값이 달라집니다. `participantCount`는
    * 영향을 주지 않습니다 (checklist/planning-design-pending.md 참고).
    */
   satisfaction: Satisfaction | null;
@@ -280,8 +280,8 @@ export interface SigunguArea {
 }
 
 export interface TourismContentDetailParams {
-  /** 집중률·계절 사진 판단 기준일 (`YYYY-MM-DD`). 없으면 백엔드가 오늘을 사용합니다. */
-  visitDate?: string;
+  /** 집중률·계절 사진 판단 기준 월 (`YYYYMM`). 없으면 백엔드가 현재 월을 사용합니다. */
+  visitMonth?: string;
   /**
    * 숙박 콘텐츠의 수용 가능 여부(`capacitySatisfied`) 계산에만 쓰이는 인원.
    * 만족도(`satisfaction`) 점수에는 반영되지 않습니다 (api-spec.md a71e639 명시).

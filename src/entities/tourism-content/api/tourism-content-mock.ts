@@ -119,7 +119,7 @@ export function getMockTourismContentList(
 
 export function getMockTourismContentDetail(
   contentId: string,
-  // 실 API는 visitDate·ageGroups로 만족도를 다시 계산하지만, 목은 고정값을 돌려줍니다.
+  // 실 API는 visitMonth·ageGroups로 만족도를 다시 계산하지만, 목은 고정값을 돌려줍니다.
   _params: TourismContentDetailParams = {},
 ): Promise<TourismContentDetailResponse> {
   const { summary, seed, imageCount } = getMockContentDetailParts(contentId);

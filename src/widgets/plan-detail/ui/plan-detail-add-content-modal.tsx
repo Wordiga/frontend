@@ -20,7 +20,8 @@ interface Props {
   mode: "add" | "accommodation";
   /** 숙소 변경 모드에서 바꿀 대상. */
   currentAccommodationId?: string | null;
-  visitDate: string;
+  /** `YYYYMM`. */
+  visitMonth: string;
   participantCount: number;
   isAddContentFull: boolean;
   /** 이미 일정에 담긴 콘텐츠 ID. 이 목록에서 제외합니다(중복 담기 방지). */
@@ -64,7 +65,7 @@ const REVEAL_TRANSITION = {
 export function PlanDetailAddContentModal({
   mode,
   currentAccommodationId,
-  visitDate,
+  visitMonth,
   participantCount,
   isAddContentFull,
   existingContentIds,
@@ -82,7 +83,7 @@ export function PlanDetailAddContentModal({
     contentTypeId:
       mode === "accommodation" ? ACCOMMODATION_CONTENT_TYPE_ID : undefined,
     capacitySatisfied: mode === "accommodation" ? true : undefined,
-    visitDate,
+    visitMonth,
     participantCount,
     size: 20,
   });

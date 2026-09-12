@@ -32,6 +32,13 @@ export interface MockSatisfaction {
   stayFitScore: MockSatisfactionScoreComponent;
   comfortScore: MockSatisfactionScoreComponent;
   calculatedAt: string;
+  /**
+   * 점수 높은 구성요소 최대 2개를 문장으로 만든 배열 (2026-09-12 실 API 추가
+   * 필드, `TourismSatisfactionService.reasons()`). 네 구성요소가 전부
+   * imputed면 실제로도 빈 배열이 옵니다 — mock도 그 가능성을 재현하려면
+   * 아래 값 대신 `[]`를 넣어 확인하세요.
+   */
+  reasons: string[];
 }
 
 export interface MockCodeName {
@@ -493,6 +500,12 @@ function buildCatalog(): GeneratedContent[] {
                     source: "mock",
                   },
                   calculatedAt: "2026-09-06T09:00:00",
+                  // 위 popularityScore(80점)·ageFitScore(74점)가 가장 높아 그
+                  // 둘의 문구를 씁니다(실 API처럼 점수 내림차순 최대 2개).
+                  reasons: [
+                    "최근 3개월 방문 수요가 상위 10%입니다.",
+                    "선택한 연령대의 재방문율이 높습니다.",
+                  ],
                 },
           // 카탈로그 생성 시점엔 "누가 보는지"를 모릅니다 — 실제 값은
           // `tourism-content-mock.ts`가 로그인 여부·위시 저장소를 보고
