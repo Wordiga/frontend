@@ -4,10 +4,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type {
   PlanContentsUpdateRequest,
+  PlanDetailResponse,
   PlanListParams,
   PlanPatchRequest,
-  Proposal,
-  ProposalCreateRequest,
 } from "../model/types";
 
 import {
@@ -16,7 +15,6 @@ import {
   deleteProposal,
   getPlan,
   getPlanList,
-  getProposals,
   patchPlan,
   putPlanContents,
 } from "./plan-api";
@@ -31,8 +29,6 @@ export const planKeys = {
   list: (params: PlanListParams) => [...planKeys.lists(), params] as const,
   details: () => [...planKeys.all, "detail"] as const,
   detail: (planId: number) => [...planKeys.details(), planId] as const,
-  proposals: (planId: number) =>
-    [...planKeys.detail(planId), "proposals"] as const,
 };
 
 export function usePlanList(params: PlanListParams = {}) {
@@ -91,32 +87,25 @@ export function useDeletePlan() {
   });
 }
 
-export function useProposals(planId: number) {
-  return useQuery({
-    queryKey: planKeys.proposals(planId),
-    queryFn: () => getProposals(planId),
-  });
-}
-
 /**
  * AI 제안서 생성. 재시도는 켜지 않습니다 — 호출마다 AI 서버가 새 DOCX를
  * 생성·저장하므로 멱등하지 않습니다(일정 생성 mutation과 같은 이유,
  * `features/generate-plan/model/use-generate-plan.ts` 참고).
  *
- * 응답으로 바로 완성된 제안서가 오므로(동기 API, api-spec.md 13) 목록을 다시
- * 불러오는 대신 캐시 맨 앞에 바로 끼워 넣습니다 — "생성 완료" 뷰어가 refetch를
- * 기다리지 않고 바로 뜨게 하기 위해서입니다.
+ * 2026-09-10부터 요청 본문이 없고, 제안서 목록 조회 API도 삭제돼 응답이 바로
+ * 일정 상세의 `proposal` 필드 자리를 대신합니다 — 목록을 refetch하는 대신
+ * 상세 캐시의 `proposal`만 바로 갱신해 "생성 완료" 뷰어가 즉시 뜨게 합니다.
  */
 export function useCreateProposal(planId: number) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (body: ProposalCreateRequest) => createProposal(planId, body),
+    mutationFn: () => createProposal(planId),
     retry: false,
-    onSuccess: (data) => {
-      queryClient.setQueryData(
-        planKeys.proposals(planId),
-        (old: Proposal[] | undefined) => [data, ...(old ?? [])],
+    onSuccess: (proposal) => {
+      queryClient.setQueryData<PlanDetailResponse | undefined>(
+        planKeys.detail(planId),
+        (old) => (old ? { ...old, proposal } : old),
       );
     },
   });
@@ -128,7 +117,10 @@ export function useDeleteProposal(planId: number) {
   return useMutation({
     mutationFn: (proposalId: number) => deleteProposal(planId, proposalId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: planKeys.proposals(planId) });
+      queryClient.setQueryData<PlanDetailResponse | undefined>(
+        planKeys.detail(planId),
+        (old) => (old ? { ...old, proposal: null } : old),
+      );
     },
   });
 }

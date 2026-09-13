@@ -1,3 +1,6 @@
+// eslint-disable-next-line boundaries/dependencies
+import { Proposal } from "@/entities/plan/model/types";
+
 import { readMockStorage, writeMockStorage } from "./mock-storage";
 
 /**
@@ -27,11 +30,11 @@ export interface MockPlanContent {
   travelDistanceMeters: number | null;
   estimatedCost: number | null;
   memo: string | null;
+  thumbnailUrl: string | null;
 }
 
 export interface MockPlanDay {
   dayNumber: number;
-  date: string;
   contents: MockPlanContent[];
 }
 
@@ -46,8 +49,9 @@ export interface MockPlanRecord {
   planId: number;
   scheduleId: number | null;
   title: string;
-  startDate: string;
-  endDate: string;
+  visitMonth: string;
+  stayDays: number;
+  proposal: Proposal | null;
   participantCount: number;
   estimatedBudget: MockEstimatedBudget | null;
   days: MockPlanDay[];

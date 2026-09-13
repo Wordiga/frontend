@@ -22,6 +22,8 @@ interface Props {
   /** 1부터 시작하는 현재 페이지. */
   page: number;
   hasNext: boolean;
+  /** 전체 페이지 수. `null`이면 페이지네이션을 그리지 않습니다. */
+  totalPages: number | null;
   onPageChange: (page: number) => void;
   onUnauthenticatedWish?: () => void;
   onCardHover?: (contentId: string | null) => void;
@@ -44,21 +46,34 @@ function FitScore({ score }: { score: number }) {
   );
 }
 
+/** 한 화면에 보여줄 페이지 번호 개수 (5개 단위 고정 구간, Fixed Range Pagination). */
+const PAGE_BLOCK_SIZE = 5;
+
 export function PlanDesignContentList({
   contents,
   getRegionName,
   page,
   hasNext,
+  totalPages,
   onPageChange,
   onUnauthenticatedWish,
   onCardHover,
   onCardClick,
 }: Props) {
-  // 목록 API가 총 개수를 주지 않아(hasNext만 제공) 전체 페이지 수를 알 수 없습니다.
-  // 지금까지 확인된 범위(1 ~ 현재 페이지, 다음이 있으면 +1)만 번호로 그립니다.
-  // 백엔드가 `totalPages`를 주면 이 한 줄만 바꾸면 목업대로 전체 번호가 나옵니다
-  // → docs/checklist/backend-pending.md A-6
-  const knownPageCount = page + (hasNext ? 1 : 0);
+  // 5개 단위 고정 구간: 현재 페이지가 속한 구간의 번호만 그립니다
+  // (예: 1~5 페이지에서는 "1 2 3 4 5", 6페이지로 넘어가면 "6 7 8 9 10").
+  // "이전"/"다음"은 구간 경계를 넘어갈 때 이전/다음 구간의 첫·마지막 페이지로 이동합니다.
+  const blockStart =
+    Math.floor((page - 1) / PAGE_BLOCK_SIZE) * PAGE_BLOCK_SIZE + 1;
+  const blockEnd = totalPages
+    ? Math.min(blockStart + PAGE_BLOCK_SIZE - 1, totalPages)
+    : blockStart + PAGE_BLOCK_SIZE - 1;
+  const blockPageNumbers = Array.from(
+    { length: blockEnd - blockStart + 1 },
+    (_, index) => blockStart + index,
+  );
+  const hasPrevBlock = blockStart > 1;
+  const hasNextBlock = totalPages ? blockEnd < totalPages : hasNext;
 
   return (
     <div className="flex w-full flex-col gap-6 px-10 pt-4 pb-16">
@@ -91,7 +106,7 @@ export function PlanDesignContentList({
         ))}
       </div>
 
-      {knownPageCount > 1 && (
+      {(totalPages ?? 0) > 1 && (
         <Pagination>
           <PaginationContent>
             <PaginationItem className="mr-2">
@@ -99,18 +114,15 @@ export function PlanDesignContentList({
                 variant="ghost"
                 size="icon-md"
                 className="rounded-full ring-1 ring-zinc-200"
-                disabled={page <= 1}
-                onClick={() => onPageChange(page - 1)}
+                disabled={!hasPrevBlock}
+                onClick={() => onPageChange(blockStart - 1)}
                 aria-label="이전 페이지"
               >
                 <ChevronLeftIcon className="size-4! [&_path]:fill-zinc-800" />
               </Button>
             </PaginationItem>
 
-            {Array.from(
-              { length: knownPageCount },
-              (_, index) => index + 1,
-            ).map((pageNumber) => (
+            {blockPageNumbers.map((pageNumber) => (
               <PaginationItem key={pageNumber}>
                 <Button
                   type="button"
@@ -133,8 +145,8 @@ export function PlanDesignContentList({
                 variant="ghost"
                 size="icon-md"
                 className="rounded-full ring-1 ring-zinc-200"
-                disabled={!hasNext}
-                onClick={() => onPageChange(page + 1)}
+                disabled={!hasNextBlock}
+                onClick={() => onPageChange(blockEnd + 1)}
                 aria-label="다음 페이지"
               >
                 <ChevronRightIcon className="size-4! [&_path]:fill-zinc-800" />

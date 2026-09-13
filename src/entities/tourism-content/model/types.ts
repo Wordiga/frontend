@@ -67,6 +67,8 @@ export interface TourismContentSummary {
   satisfaction: Satisfaction | null;
   /** 현재 로그인 회원의 위시 등록 여부. 비회원은 항상 false. */
   isWished: boolean;
+  /** 1인 예상 비용(원). 2026-09-12 백엔드 PR #47에서 추가된 필수 필드. */
+  estimatedCost: number;
 }
 
 /** `GET /api/v1/tourism/categories` 응답 — 테마별 세부 카테고리 목록. */
@@ -80,12 +82,23 @@ export interface TourismContentListResponse {
   page: number;
   size: number;
   hasNext: boolean;
+  /**
+   * 전체 후보 수·페이지 수 (2026-09-12 추가, checklist/backend-pending.md A-6
+   * 해결됨). `type=RELATED`는 페이지네이션 대상이 아니라 둘 다 `null`입니다.
+   */
+  totalCount: number | null;
+  totalPages: number | null;
 }
 
 export interface TourismContentListParams {
   type?: TourismListType;
-  /** 계절 정렬 기준 방문일 (`YYYY-MM-DD`). 없으면 백엔드가 오늘을 사용합니다. */
-  visitDate?: string;
+  /**
+   * 계절 정렬 기준 방문 월 (`YYYY-MM`). 없으면 백엔드가 현재 월을 사용합니다.
+   * 2026-09-10~12엔 구분자 없는 `YYYYMM`이었다가 같은 날 병합된 PR #47로
+   * `YYYY-MM`으로 되돌아왔습니다 — `entities/plan/model/types.ts`의
+   * `visitMonth`와 같은 이력.
+   */
+  visitMonth?: string;
   keyword?: string;
   contentTypeId?: string;
   /** 일정설계 화면 상단 탭(단일 선택). */
@@ -178,6 +191,7 @@ export interface Satisfaction {
   comfortScore: SatisfactionScoreComponent;
   /** 만족도 계산 시각. */
   calculatedAt: string;
+  reasons: string[];
 }
 
 /**
@@ -258,7 +272,7 @@ export interface TourismContentDetailResponse {
   /** 관광타입별 소개정보. 타입에 따라 채워지는 필드가 다릅니다. */
   intro: TourismContentIntro | null;
   /**
-   * `visitDate`·`ageGroups`에 따라 값이 달라집니다. `participantCount`는
+   * `visitMonth`·`ageGroups`에 따라 값이 달라집니다. `participantCount`는
    * 영향을 주지 않습니다 (checklist/planning-design-pending.md 참고).
    */
   satisfaction: Satisfaction | null;
@@ -279,8 +293,8 @@ export interface SigunguArea {
 }
 
 export interface TourismContentDetailParams {
-  /** 집중률·계절 사진 판단 기준일 (`YYYY-MM-DD`). 없으면 백엔드가 오늘을 사용합니다. */
-  visitDate?: string;
+  /** 집중률·계절 사진 판단 기준 월 (`YYYY-MM`). 없으면 백엔드가 현재 월을 사용합니다. */
+  visitMonth?: string;
   /**
    * 숙박 콘텐츠의 수용 가능 여부(`capacitySatisfied`) 계산에만 쓰이는 인원.
    * 만족도(`satisfaction`) 점수에는 반영되지 않습니다 (api-spec.md a71e639 명시).

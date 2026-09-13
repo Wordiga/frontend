@@ -33,22 +33,22 @@ export interface WorkshopSearchCondition {
 
 /** `POST /api/v1/plans/generate` 요청 본문. */
 export interface GeneratePlanRequest {
-  /** 생략하면 백엔드가 `{시군구} {MMdd}` 형태로 자동 생성합니다. */
+  /** 생략하면 백엔드가 `{시군구} {yy년 MM월}` 형태로 자동 생성합니다. */
   title?: string;
-  /** `YYYY-MM-DD`. */
-  startDate: string;
-  /** `YYYY-MM-DD`. */
-  endDate: string;
-  /** 10~50. */
-  participantCount: number;
-  /** 1~12. 생략하면 백엔드가 `startDate`의 월을 씁니다. */
-  visitMonth?: number;
   /**
-   * 체류 일수(박이 아니라 일). `1`~`3`, 시작일·종료일을 포함한 기간과 일치해야
-   * 합니다. 백엔드 필수 필드(`@NotNull`) — 안 보내면 무조건 400
-   * (docs/issue/2026-09-07-api-integration-audit.md 🔴 1번).
+   * `YYYY-MM`(검색바 `WorkshopSearchCondition.month`와 같은 형식이라 변환
+   * 없이 그대로 보냅니다). 2026-09-10부터 `startDate`/`endDate`를 대체하는
+   * 필수 필드입니다 — 09-10~12엔 구분자 없는 `YYYYMM`이었다가 같은 날 병합된
+   * PR #47로 `YYYY-MM`으로 되돌아왔습니다.
+   */
+  visitMonth: string;
+  /**
+   * 체류 일수(박이 아니라 일). `1`~`3`. 백엔드 필수 필드(`@NotNull`) — 안 보내면
+   * 무조건 400 (docs/issue/2026-09-07-api-integration-audit.md 🔴 1번).
    */
   stayDays: number;
+  /** 10~50. */
+  participantCount: number;
   /** `10S`~`70S`. */
   ageGroups?: string[];
   /**

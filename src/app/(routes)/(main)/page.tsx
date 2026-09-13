@@ -121,6 +121,7 @@ export default function Home() {
           title="지금 떠나기 좋은 곳"
           description="이번 시기에 방문 수요가 높았던 충남 지역을 모았어요."
           onUnauthenticatedWish={() => setIsLoginOpen(true)}
+          showCost={false}
         />
 
         <TourismContentCarouselSection
@@ -128,6 +129,7 @@ export default function Home() {
           title="요즘 인기 있는 콘텐츠"
           description="소비와 체류가 활발한 충남 시군구의 대표 콘텐츠예요."
           onUnauthenticatedWish={() => setIsLoginOpen(true)}
+          showCost={false}
         />
       </div>
 

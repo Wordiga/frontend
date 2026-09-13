@@ -8,13 +8,12 @@ import { getApiErrorMessage } from "@/shared/api/api-error";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
-import {
-  useCreateProposal,
-  usePlan,
-  useProposals,
-} from "@/entities/plan/api/plan-queries";
+import { useCreateProposal, usePlan } from "@/entities/plan/api/plan-queries";
 import { useSigunguList } from "@/entities/tourism-content/api/tourism-content-queries";
-import { resolveRegionName } from "@/entities/tourism-content/lib/region-name";
+import {
+  resolveRegionCode,
+  resolveRegionName,
+} from "@/entities/tourism-content/lib/region-name";
 import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
 
 import { findAccommodation } from "../model/plan-detail-helpers";
@@ -65,10 +64,11 @@ function PlanDetailSkeleton() {
  */
 export function PlanDetailSection({ planId }: Props) {
   const { data: plan, isPending, isError, error } = usePlan(planId);
-  // AI 제안서가 하나도 없으면 "AI 제안서 보기" 탭을 비활성화합니다(Figma "AI 제안서
-  // 생성 전" 상태).
-  const { data: proposals } = useProposals(planId);
-  const [view, setView] = useState<PlanDetailView>("map");
+  // 일정 상세 응답에 제안서가 없으면(`plan.proposal === null`) "AI 제안서 보기"
+  // 탭을 비활성화합니다(Figma "AI 제안서 생성 전" 상태).
+  const [view, setView] = useState<PlanDetailView>(
+    plan?.proposal ? "proposal" : "map",
+  );
   const [addContentMode, setAddContentMode] = useState<AddContentMode | null>(
     null,
   );
@@ -106,8 +106,18 @@ export function PlanDetailSection({ planId }: Props) {
 
   const currentAccommodationId =
     findAccommodation(edit.editDays)?.contentId ?? null;
-  // 목록은 `createdAt DESC`로 옵니다(api-spec.md 14) — 맨 앞이 가장 최근 제안서.
-  const latestProposal = proposals?.[0] ?? null;
+  // "장소 추가"/"숙소 변경" 검색을 이 일정의 지역으로 좁히는 데 씁니다 —
+  // PlanContent 응답엔 lDongSignguCd가 없어(entities/plan/model/types.ts)
+  // 첫 콘텐츠의 addr1으로 역추출합니다(백엔드가 일정 제목을 지을 때 쓰는
+  // "첫 번째 선택 콘텐츠의 시군구"와 같은 기준). 못 찾으면 필터 없이 검색.
+  const firstContent = plan.days[0]?.contents[0];
+  const planRegionCode = firstContent
+    ? resolveRegionCode(
+        { lDongSignguCd: null, addr1: firstContent.addr1 },
+        sigunguList ?? [],
+      )
+    : null;
+  const latestProposal = plan.proposal ?? null;
   // "장소 추가" 모달 목록에서 이미 담은 콘텐츠를 제외하는 데 씁니다 — 인라인
   // 행 버튼·상세 모달 CTA 두 경로 모두에서 추가될 수 있어, 항상 최신
   // `editDays` 기준으로 다시 계산합니다(early return 이후라 `useMemo`가 아닌
@@ -118,7 +128,7 @@ export function PlanDetailSection({ planId }: Props) {
   );
 
   const handleCreateProposal = () => {
-    createProposal.mutate({}, { onSuccess: () => setView("proposal") });
+    createProposal.mutate(undefined, { onSuccess: () => setView("proposal") });
   };
 
   return (
@@ -182,6 +192,7 @@ export function PlanDetailSection({ planId }: Props) {
                       variant="secondary"
                       size="sm"
                       onClick={edit.startEdit}
+                      disabled={!!plan.proposal}
                     >
                       <Pencil className="size-4" />
                       편집
@@ -199,7 +210,7 @@ export function PlanDetailSection({ planId }: Props) {
         <PlanDetailViewTabs
           active={view}
           onChange={setView}
-          proposalDisabled={!proposals || proposals.length === 0}
+          proposalDisabled={!plan.proposal}
         />
         {/* `/plan` 장바구니 상세 모달과 같은 원리 — `plan-design-map.tsx`의
               `detailModalSlot`처럼, 이 우측 패널(지도/제안서) 자신의 relative
@@ -220,8 +231,9 @@ export function PlanDetailSection({ planId }: Props) {
               <PlanDetailAddContentModal
                 mode={addContentMode}
                 currentAccommodationId={currentAccommodationId}
-                visitDate={plan.startDate}
+                visitMonth={plan.visitMonth}
                 participantCount={plan.participantCount}
+                lDongSignguCd={planRegionCode}
                 isAddContentFull={edit.isAddContentFull}
                 existingContentIds={existingContentIds}
                 onClose={() => setAddContentMode(null)}
@@ -260,8 +272,9 @@ export function PlanDetailSection({ planId }: Props) {
               <PlanDetailAddContentModal
                 mode={addContentMode}
                 currentAccommodationId={currentAccommodationId}
-                visitDate={plan.startDate}
+                visitMonth={plan.visitMonth}
                 participantCount={plan.participantCount}
+                lDongSignguCd={planRegionCode}
                 isAddContentFull={edit.isAddContentFull}
                 existingContentIds={existingContentIds}
                 onClose={() => setAddContentMode(null)}

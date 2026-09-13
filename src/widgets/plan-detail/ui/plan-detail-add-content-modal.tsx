@@ -5,6 +5,7 @@ import { Search, X } from "lucide-react";
 import { motion } from "motion/react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
+import { MAX_SELECTED_CONTENT_COUNT } from "@/shared/config/plan-limits";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -20,8 +21,17 @@ interface Props {
   mode: "add" | "accommodation";
   /** 숙소 변경 모드에서 바꿀 대상. */
   currentAccommodationId?: string | null;
-  visitDate: string;
+  /** `YYYY-MM`. */
+  visitMonth: string;
   participantCount: number;
+  /**
+   * 이 일정이 속한 시군구 코드. 검색 결과를 일정 지역 주변으로 좁히는 데
+   * 씁니다(백엔드 PR #47 프론트 가이드 —
+   * docs/issue/2026-09-12-backend-pr47-review.md 4번). 호출부가 일정
+   * 콘텐츠의 `addr1`로 역추출한 값이라 못 찾으면 `null`이고, 그때는
+   * 필터 없이 검색합니다(지역 없이도 검색 자체는 되어야 하므로).
+   */
+  lDongSignguCd: string | null;
   isAddContentFull: boolean;
   /** 이미 일정에 담긴 콘텐츠 ID. 이 목록에서 제외합니다(중복 담기 방지). */
   existingContentIds: Set<string>;
@@ -64,8 +74,9 @@ const REVEAL_TRANSITION = {
 export function PlanDetailAddContentModal({
   mode,
   currentAccommodationId,
-  visitDate,
+  visitMonth,
   participantCount,
+  lDongSignguCd,
   isAddContentFull,
   existingContentIds,
   onClose,
@@ -82,8 +93,9 @@ export function PlanDetailAddContentModal({
     contentTypeId:
       mode === "accommodation" ? ACCOMMODATION_CONTENT_TYPE_ID : undefined,
     capacitySatisfied: mode === "accommodation" ? true : undefined,
-    visitDate,
+    visitMonth,
     participantCount,
+    lDongSignguCd: lDongSignguCd ?? undefined,
     size: 20,
   });
 
@@ -188,6 +200,14 @@ export function PlanDetailAddContentModal({
               />
             ))}
           </div>
+        )}
+
+        {/* 디자이너 UI 전달 전까지의 임시 구현 — plan-design-detail-modal.tsx의
+            안내 문구와 같은 스타일 (checklist/team-review-pending.md T-9). */}
+        {mode === "add" && isAddContentFull && (
+          <p className="text-body-small pt-3 text-center text-zinc-500">
+            최대 {MAX_SELECTED_CONTENT_COUNT}개까지 담을 수 있습니다.
+          </p>
         )}
       </div>
     </motion.div>

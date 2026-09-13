@@ -37,11 +37,13 @@ function SatisfactionNotice({
   isAuthenticated,
   totalScore,
   onLoginClick,
+  reasons,
 }: {
   isPending: boolean;
   isAuthenticated: boolean;
   totalScore?: number;
   onLoginClick: () => void;
+  reasons?: string[];
 }) {
   if (isPending) {
     return (
@@ -78,11 +80,24 @@ function SatisfactionNotice({
       <p className="text-body-small-bold text-zinc-800">
         워크샵 예상 만족도 {Math.round(totalScore)}%
       </p>
-      <ul className="list-disc pl-5.25">
-        <li className="text-body-small text-zinc-500">
-          인기도·연령 적합도·체류 적합도·쾌적도를 종합해 예상한 값이에요.
-        </li>
-      </ul>
+      {/* 네 구성요소가 전부 중립값(imputed)이면 `reasons`가 빈 배열로 옵니다
+          (undefined 아님) — length로 판단해야지 배열 자체의 진리값(빈 배열도
+          truthy)으로 판단하면 이 케이스에서 안내 문구가 통째로 사라집니다. */}
+      {reasons && reasons.length > 0 ? (
+        <ul className="list-disc pl-5.25">
+          {reasons.map((reason) => (
+            <li key={reason} className="text-body-small text-zinc-500">
+              {reason}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="list-disc pl-5.25">
+          <li className="text-body-small text-zinc-500">
+            인기도·연령 적합도·체류 적합도·쾌적도를 종합해 예상한 값이에요.
+          </li>
+        </ul>
+      )}
     </div>
   );
 }
@@ -100,15 +115,15 @@ export default function ContentDetailPage() {
   const peopleCount = useWorkshopSearchStore((state) => state.peopleCount);
   const hasSearchInput = month !== null && peopleCount !== null;
 
-  // 월만 고른 경우 방문일을 해당 월 1일로 고정합니다 (checklist/planning-design-pending.md B-1).
-  //
   // participantCount는 만족도 점수에 반영되지 않아(api-spec.md a71e639) 보내지
   // 않습니다 — 인원수 입력을 만족도 조회에 쓸지는 기획 확인 필요
   // (checklist/planning-design-pending.md B-9).
   const satisfactionQuery = useTourismContentDetail(
     contentId,
     {
-      visitDate: month ? `${month}-01` : undefined,
+      // 검색바 값(`2026-08`)이 백엔드 `visitMonth` 형식(`YYYY-MM`)과 이미
+      // 같아 변환 없이 그대로 보냅니다.
+      visitMonth: month ?? undefined,
     },
     { enabled: hasSearchInput },
   );
@@ -138,6 +153,9 @@ export default function ContentDetailPage() {
       recommendationScore: 0,
       satisfaction: detail.satisfaction,
       isWished: detail.isWished ?? false,
+      // 상세 조회 응답엔 estimatedCost가 없어 0으로 둡니다 — 카드 표시 정확성보다
+      // 장바구니 담기 동작을 우선한 임시값입니다.
+      estimatedCost: 0,
     };
 
     addToCart(summary);
@@ -165,6 +183,7 @@ export default function ContentDetailPage() {
                 }
                 isAuthenticated={isAuthenticated}
                 totalScore={satisfactionQuery.data?.satisfaction?.totalScore}
+                reasons={satisfactionQuery.data?.satisfaction?.reasons}
                 onLoginClick={() => setIsLoginOpen(true)}
               />
             }

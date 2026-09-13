@@ -103,6 +103,13 @@ Enforced by `eslint-plugin-check-file` (files/folders) and `@typescript-eslint/n
 - Object-literal property names and imported identifiers are not checked (API response fields must match the backend spec verbatim; external package exports aren't ours to rename).
 - Storybook story files (`*.stories.tsx`) are exempt from the identifier-naming rule — Storybook's own convention uses underscores in exported story names for display labels (e.g. `Button_Icon`, `No_Image`).
 
+## Git 커밋 메시지 작성 규칙
+
+- **배경**: 왜 이 변경이 필요한지 핵심만 최대 1줄로.
+- **변경 내용**: 컴팩트한 불릿 나열 — 긴 문단 설명 금지.
+- **테스트/검증 결과는 커밋 메시지에 쓰지 않는다.** 대화 응답으로 이미 전달했으면
+  그걸로 충분하고, 꼭 기록이 필요하면 관련 `docs/` 파일에만 남긴다.
+
 ## Priorities when working here
 
 1. Don't guess at unclear API or design specs — ask first.

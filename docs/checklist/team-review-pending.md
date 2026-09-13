@@ -8,36 +8,36 @@
 
 ---
 
-## ☐ T-1. 여행 시작일을 "해당 월 1일"로 고정한 것
+## ~~T-1. 여행 시작일을 "해당 월 1일"로 고정한 것~~ — 논의 자체가 무의미해짐 (2026-09-12)
 
 검색바는 **월까지만** 받는데(`2026-08`) `POST /api/v1/plans/generate`는 `startDate`(`YYYY-MM-DD`)를
-요구합니다. 그래서 해당 월 1일을 시작일로 씁니다.
+요구합니다. 그래서 해당 월 1일을 시작일로 썼습니다.
 
-- **잠정 결정**: 시작일 = 해당 월 1일. 콘텐츠 상세의 만족도 조회(`visitDate`)에 이미 쓰는 규칙과 맞췄습니다
-- **재논의 지점**: 실제 워크숍은 보통 주중/주말이 정해져 있는데 매번 1일로 고정되면
-  AI가 받는 요일·주차 정보가 실제와 달라집니다. 일정설계 화면에서 날짜를 다시 받을지,
-  검색바 자체를 날짜 선택으로 바꿀지
-- **고칠 곳**: `search-condition-mapper.ts`의 `PLAN_START_DAY_OF_MONTH` 상수 한 줄
-  (날짜를 직접 받는 방향이면 `WorkshopSearchCondition`에 필드 추가)
+**2026-09-12**: 백엔드가 `startDate`/`endDate`를 요청·응답에서 완전히 폐지하고
+`visitMonth`(`YYYYMM`)+`stayDays`만 받도록 바꿨습니다
+([issue/2026-09-12-backend-api-sync.md](../issue/2026-09-12-backend-api-sync.md) 5번).
+"시작일을 며칠로 고정할지" 자체가 더 이상 필요 없는 질문이 됐습니다 — 이제 보낼 건
+검색바가 이미 갖고 있는 `month`(`YYYY-MM`)를 `YYYYMM`으로 포맷만 바꾼 값입니다.
+`PLAN_START_DAY_OF_MONTH`/`addDays`/`startDate` 관련 코드는 삭제 대상입니다. 단,
+콘텐츠 상세 만족도 조회의 `visitMonth` 기준일 규칙은 이 항목과 별개이니 그대로 둡니다.
 
-## ☐ T-2. 참가 인원 범위가 UI와 API에서 다름 🔴
+- **고칠 곳**: `search-condition-mapper.ts`에서 `startDate`/`endDate` 계산 로직
+  (`PLAN_START_DAY_OF_MONTH`, `addDays`) 제거, `visitMonth: month.replace("-", "")`
+  같은 변환으로 교체 — 미반영 상태(PR #12가 시도했으나 하이픈 제거를 빠뜨려 여전히
+  잘못됨, [issue/2026-09-12-pr12-review.md](../issue/2026-09-12-pr12-review.md) 🔴4)
 
-`api-spec.md` API 7 검증은 **10~50명**인데, 검색바는 **2명부터** 받고 상한이 없습니다.
+## ~~T-2. 참가 인원 범위가 UI와 API에서 다름~~ — 해결됨 (2026-09-13)
 
-| 입력      | 지금 동작                              | 결과         |
-| --------- | -------------------------------------- | ------------ |
-| 2~9명     | 그대로 전송                            | **400 오류** |
-| 10~50명   | 그대로 전송                            | 정상         |
-| 51명 이상 | `50`으로 낮춰 전송 (표기는 `50+` 유지) | 정상         |
+`api-spec.md` API 7 검증은 **10~50명**인데, 검색바는 기존에 **2명부터** 받고 있어
+2~9명 입력이 `INVALID_REQUEST`(400)가 되는 문제가 있었습니다.
 
-- **잠정 결정(2026-09-05)**: 상한만 50으로 맞추고, **하한은 보정하지 않습니다.**
-  2명을 조용히 10명으로 올리면 사용자가 입력한 것과 다른 인원으로 일정이 생성되므로,
-  서버 오류로 드러나게 두는 편이 낫다고 봤습니다
-- **재논의 지점**: 검색바 하한을 10으로 올릴지(= 워크숍 최소 인원을 10명으로 정의),
-  아니면 백엔드 검증을 2명까지 낮출지. **둘 중 하나는 정해져야 2~9명 입력이 안 깨집니다**
-- **고칠 곳**: `search-condition-mapper.ts`의 `MIN_PARTICIPANT_COUNT`/`MAX_PARTICIPANT_COUNT`,
-  검색바는 [people-select-panel.tsx](../../src/widgets/workshop-search-bar/ui/people-select-panel.tsx)의
-  `MIN_PEOPLE_COUNT`
+**최종 결정**: 검색바 하한을 **10명**으로 올리고, 기본값도 **10명**으로 설정했습니다
+(워크숍 최소 인원을 10명으로 정의). 상한(50명)은 기존과 동일.
+
+- **고친 곳**: [workshop-search-store.ts](../../src/widgets/workshop-search-bar/model/workshop-search-store.ts)의
+  `MIN_PEOPLE_COUNT`(2→10)와 `peopleCount` 초기값(null→10),
+  [people-select-panel.tsx](../../src/widgets/workshop-search-bar/ui/people-select-panel.tsx)의
+  안내 문구, `search-condition-mapper.ts`의 `MIN_PARTICIPANT_COUNT` 적용(하한 방어 로직 추가)
 
 ## ☐ T-3. `50대 이상`을 `50S`,`60S`,`70S` 세 코드로 펼치는 것
 
@@ -50,7 +50,7 @@
 - **고칠 곳**: `search-condition-mapper.ts`의 `AGE_GROUP_CODES_BY_OPTION` 표 한 줄
   (한 옵션 → 여러 코드 구조라 다른 옵션이 늘어도 표만 고치면 됩니다)
 
-## ☐ T-4. 성별 비율이 AI에 전달되지 않음 🔴
+## ~~T-4. 성별 비율이 AI에 전달되지 않음~~ — 최종 결정 (2026-09-13)
 
 검색바는 "남성 많음 / 여성 많음 / 절반"을 받는데, **`POST /api/v1/plans/generate` 요청
 본문에 성별 필드가 없습니다** (`api-spec.md` 941~952행). 반면 AI 연동 계약(1067행)에는
@@ -58,28 +58,21 @@
 
 → 백엔드가 성별 값을 받을 통로가 없어, **AI는 성별을 모른 채 일정을 만듭니다.**
 
-- **잠정 결정(2026-09-05)**: **현재 백엔드 구현을 따릅니다** — 프론트는 `genderRatio`를 보내지 않습니다.
-  검색바의 입력 UI는 그대로 두었습니다 (지우면 나중에 필드가 생겼을 때 되살려야 함)
-- **재논의 지점**: 백엔드가 요청 본문에 성별 필드를 추가할 계획인지. 계획이 없다면
-  검색바에서 성별 입력을 **빼는 게 맞습니다** — 지금은 사용자가 고른 값이 아무 데도 안 쓰입니다
-- **고칠 곳**: 필드가 생기면 `GeneratePlanRequest`에 추가하고
-  `WorkshopSearchCondition`에 `genderRatio`를 되살린 뒤 매퍼에 변환 규칙 추가.
-  입력을 빼기로 하면 [people-select-panel.tsx](../../src/widgets/workshop-search-bar/ui/people-select-panel.tsx)와
-  [options.ts](../../src/widgets/workshop-search-bar/model/options.ts)의 `GENDER_RATIO_OPTIONS`
+**최종 결정**: 성별은 보내지 않습니다. 검색바 입력 UI는 그대로 유지 — 나중에 백엔드
+요청 본문에 성별 필드가 생기면 되살립니다. `app/(routes)/plan/page.tsx`의
+`searchCondition` 조립부에 이 결정을 명시하는 주석을 남겨뒀습니다.
 
-## ☐ T-5. 목록 API가 총 개수를 주지 않아 번호 페이지네이션이 불가능
+- **되살릴 곳**: 필드가 생기면 `GeneratePlanRequest`에 추가하고
+  `WorkshopSearchCondition`에 `genderRatio`를 되살린 뒤 매퍼에 변환 규칙 추가
 
-일정설계 화면은 페이지네이션 방식으로 정해졌는데,
-`GET /api/v1/tourism/contents` 응답에는 `page`·`size`·`hasNext`만 있고 총 개수
-(`totalElements`/`totalPages`)가 없습니다. **`1 2 3 … 12` 같은 번호 목록을 그릴 수 없습니다.**
+## ~~T-5. 목록 API가 총 개수를 주지 않아 번호 페이지네이션이 불가능~~ — 해결됨 (2026-09-12)
 
-기존 [wish-folder-detail-list.tsx](../../src/widgets/wish-folder-detail/ui/wish-folder-detail-list.tsx)는
-전체를 한 번에 받아 클라이언트에서 잘라 쓰기 때문에 `pageCount`를 알 수 있었지만,
-관광 콘텐츠 목록은 서버 페이지네이션이라 같은 방식을 쓸 수 없습니다.
-
-- **선택지**: (1) 이전/다음 버튼만 (지금 API로 바로 가능) · (2) 백엔드에 총 개수 추가 요청 →
-  [backend-pending.md](backend-pending.md) A-6 · (3) 무한스크롤로 변경
-- **결정 전까지**: Figma 목업의 페이지네이션 형태를 보고 (1)로 가능한지 먼저 확인
+`GET /api/v1/tourism/contents` 응답에 `totalCount`/`totalPages`가 추가됐습니다
+([backend-pending.md](backend-pending.md) A-6,
+[issue/2026-09-12-backend-api-sync.md](../issue/2026-09-12-backend-api-sync.md) 2번).
+`1 2 3 … 12`식 번호 페이지네이션을 이제 그대로 구현할 수 있습니다 — 아직 프론트
+코드는 미반영(화면 자체가 이 필드를 안 읽음). 일정설계 화면 페이지네이션 UI 붙일 때
+`totalPages`로 번호 목록을 그리세요.
 
 ## ☐ T-6. 지도 "이 지역에서 검색"을 비활성으로 둔 것
 
@@ -91,49 +84,42 @@
 - **고칠 곳**: [plan-design-map.tsx](../../src/widgets/plan-design/ui/plan-design-map.tsx)의 비활성 버튼.
   반경 계산 코드는 `test/kakao-map-compare` 브랜치의 `map-area.ts`에 이미 있습니다
 
-## ☐ T-7. 장바구니 최대 개수를 25개로 둔 것 (백엔드 문서는 10개)
+## ~~T-7. 장바구니 최대 개수를 25개로 둔 것 (백엔드 문서는 10개)~~ — 해결됨 (2026-09-13)
 
-기획 지시(2026-09-06)로 장바구니(`MAX_SELECTED_CONTENT_COUNT`) 상한을 **25개**로 구현했는데,
+기획 지시(2026-09-06)로 장바구니(`MAX_SELECTED_CONTENT_COUNT`) 상한을 25개로 구현했었는데,
 `api-spec.md` 1132행은 `POST /api/v1/plans/generate`의 `selectedContentIds`가 **"중복 없이
-1~10개"**라고 적혀 있습니다.
+1~10개"**라고 적혀 있어 어긋났습니다.
 
-- **잠정 결정(2026-09-06)**: 기획 지시대로 25를 그대로 둡니다. 백엔드 실제 검증이
-  10개에서 안 바뀌었다면 11개 이상 담아 생성을 누른 사용자가 **400 오류**를 받습니다
-- **재논의 지점**: `stale-backend-api-doc.md`와 같은 패턴(문서만 낡음)인지, 백엔드
-  검증이 실제로 10개인지 확인 필요. 실제로 10개가 맞다면 상한을 10으로 되돌리거나
-  백엔드에 25로 올려달라고 요청해야 합니다
-- **고칠 곳**: `features/generate-plan/lib/search-condition-mapper.ts`의
-  `MAX_SELECTED_CONTENT_COUNT` 상수 한 줄
+**최종 결정**: `api-spec.md` 기준대로 **10개**로 확정하고, 상한에 도달하면 안내 문구를
+보여주도록 했습니다(디자이너 UI 전달 전까지 임시 구현).
 
-## ☐ T-9. 일정생성 결과 화면 "장소 추가"의 8개/일·25개/총 상한도 T-7과 같은 25 사용
+- **고친 곳**: [plan-limits.ts](../../src/shared/config/plan-limits.ts)의
+  `MAX_SELECTED_CONTENT_COUNT`(25→10)
 
-일정생성 결과 화면(`/plans/[planId]`) 편집 모드의 "장소 추가" 모달도 지시서 명시대로
-하루 8개·전체 25개 상한을 그대로 구현했습니다(`use-plan-edit.ts`의
-`MAX_CONTENTS_PER_DAY`/`MAX_SELECTED_CONTENT_COUNT`). 후자는 T-7과 **같은 상수를
-재사용**하므로, T-7에서 25를 다른 값으로 바꾸면 이 화면의 상한도 같이 바뀝니다 —
-별도 상수가 아니라 이 항목은 T-7 결정을 그대로 따라갑니다.
+## ~~T-9. 일정생성 결과 화면 "장소 추가"의 8개/일·25개/총 상한도 T-7과 같은 25 사용~~ — 해결됨 (2026-09-13)
 
-- **재논의 지점**: T-7과 동일 (백엔드 `PUT /plans/{id}/contents` 실제 검증이 api-spec.md
-  11 "총 1~10개"에서 안 바뀌었다면 11개 이상 담긴 일정을 저장할 때 400 오류)
-- **고칠 곳**: T-7과 같은 `MAX_SELECTED_CONTENT_COUNT` 상수 한 줄. 하루 8개 상한은
-  지시서에 명시된 값이라 별도 재논의 대상이 아닙니다
+일정생성 결과 화면(`/plans/[planId]`) 편집 모드의 "장소 추가" 모달도 T-7과 **같은 상수**
+(`MAX_SELECTED_CONTENT_COUNT`)를 재사용하므로 T-7 해결로 자동으로 10개가 됐습니다.
+이 모달은 기존에 상한 도달 시 행이 `disabled`될 뿐 안내 문구가 없었는데, T-7과 같은
+스타일의 안내 문구를 추가했습니다. 하루 8개 상한(`MAX_CONTENTS_PER_DAY`)은 지시서에
+명시된 값이라 이번 변경 대상이 아닙니다.
+
+- **고친 곳**: [plan-detail-add-content-modal.tsx](../../src/widgets/plan-detail/ui/plan-detail-add-content-modal.tsx)
 - **관련 코드**: [use-plan-edit.ts](../../src/widgets/plan-detail/model/use-plan-edit.ts)
 
-## ☐ T-10. AI 제안서 "PDF 형식으로 저장하기" — 백엔드에 PDF 변환 결과물이 없음
+## ~~T-10. AI 제안서 "PDF 형식으로 저장하기" — 백엔드에 PDF 변환 결과물이 없음~~ — 해결됨 (2026-09-12)
 
-일정생성 결과 화면(`/plans/[planId]`) AI 제안서 다운로드 버튼을 Figma대로(node-id=1761-17146)
-"PDF 형식으로 저장하기"/"DOCX 형식으로 저장하기" 두 옵션이 있는 드롭다운으로 만들었지만,
-백엔드 `Proposal` 응답(api-spec.md)은 DOCX `downloadUrl` 하나만 주고 PDF 변환 결과물은
-없습니다. `plan-detail-title-menu.tsx`의 "이미지로 저장하기"/"파일로 저장하기"와 같은 이유로
-스펙에 없는 변환을 임의로 만들지 않고, 실제 백엔드 모드에서는 "PDF 형식으로 저장하기"를
-비활성 placeholder로 남겨뒀습니다("DOCX 형식으로 저장하기"만 동작). 목 모드는 반대로
-`jsPDF` 자리표시자가 PDF만 있어 "PDF 형식으로 저장하기"만 동작하고 "DOCX 형식으로
-저장하기"가 비활성입니다.
+백엔드가 제안서 생성 응답에 실제로 `pdfUrl`(PDF 변환 결과, S3 presigned URL)을 내려주기
+시작했습니다 — DOCX를 S3에 저장할 때 PDF로도 변환해 함께 저장하도록 바뀜
+([issue/2026-09-12-backend-api-sync.md](../issue/2026-09-12-backend-api-sync.md) 7번).
+필드명도 `previewUrl`/`downloadUrl` → `docxUrl`/`pdfUrl`로 개명됐습니다. **단, `pdfUrl`은
+PDF 변환이 실패하면 `null`이 옵니다** — "PDF 형식으로 저장하기" 항목은 `pdfUrl`이
+`null`일 때 비활성 처리하는 nullable 분기가 필요합니다(placeholder 자체를 없애는 건
+아님). PR #12가 이 방향으로 고치려 시도했으나 타입을 `pdfUrl: string`으로 non-null
+선언해 null 케이스를 못 잡음 —
+[issue/2026-09-12-pr12-review.md](../issue/2026-09-12-pr12-review.md) 🟠5 참고.
 
-- **재논의 지점**: 백엔드가 PDF 변환도 내려줄지(별도 `pdfDownloadUrl` 필드 추가 등),
-  아니면 프론트에서 클라이언트 변환(예: 이미 그린 `docx-preview` DOM을 `html2canvas`+
-  `jsPDF`로 래스터화)을 할지 결정 필요. 후자는 새 의존성(`html2canvas`)과 페이지별
-  스타일 깨짐 리스크가 있어 백엔드 지원을 먼저 요청하는 쪽을 권장합니다
-- **고칠 곳**: `plan-detail-proposal-viewer.tsx`의 다운로드 드롭다운 두 `DropdownMenuItem`
-  중 "PDF 형식으로 저장하기" 항목
+- **고칠 곳**: `entities/plan/model/types.ts`의 `Proposal.pdfUrl`을
+  `string | null`로, `plan-detail-proposal-viewer.tsx`의 다운로드 드롭다운에 null 분기
+  추가
 - **관련 코드**: [plan-detail-proposal-viewer.tsx](../../src/widgets/plan-detail/ui/plan-detail-proposal-viewer.tsx)

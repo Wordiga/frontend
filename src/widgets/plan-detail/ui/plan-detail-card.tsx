@@ -1,4 +1,4 @@
-import { ImageOff } from "lucide-react";
+import { Banknote, ImageOff } from "lucide-react";
 
 import TimeIcon from "@/shared/assets/icons/time.svg?react";
 import { cn } from "@/shared/lib/utils";
@@ -30,6 +30,9 @@ interface Props {
  * ⚠️ 썸네일 이미지가 없습니다 — `PlanContent` 응답(api-spec.md 7·9)에 이미지 필드
  * 자체가 없어(관광 콘텐츠 상세를 다시 조회해야 얻을 수 있음) 타입 아이콘
  * placeholder로 대체했습니다 → `docs/checklist/backend-pending.md` A-8.
+ *
+ * ⚠️ 비용 앞 원화 아이콘(`Banknote`)은 디자인 시스템에 원화 아이콘 asset이 없어
+ * lucide-react로 임시 대체했습니다 — 디자이너 asset이 오면 교체하세요.
  */
 export function PlanDetailCard({ content, className }: Props) {
   const category = content.contentTypeId
@@ -65,12 +68,23 @@ export function PlanDetailCard({ content, className }: Props) {
               </span>
             )}
             {content.startTime && <span>·</span>}
-            <span>{formatContentCost(content.estimatedCost)}</span>
+            <span className="flex items-center gap-1">
+              <Banknote className="size-4" />
+              {formatContentCost(content.estimatedCost)}
+            </span>
           </div>
         </div>
 
         <div className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-zinc-50 text-zinc-300">
-          <ImageOff className="size-5" />
+          {content.thumbnailUrl ? (
+            <img
+              src={content.thumbnailUrl}
+              alt="Thumbnail"
+              className="size-full rounded-lg object-cover"
+            />
+          ) : (
+            <ImageOff className="size-5" />
+          )}
         </div>
       </div>
     </div>

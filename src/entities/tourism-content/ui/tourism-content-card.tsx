@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
+import { Banknote } from "lucide-react";
 
 import TimeIcon from "@/shared/assets/icons/time.svg?react";
+import { formatContentCost } from "@/shared/lib/format-content-cost";
 import { cn } from "@/shared/lib/utils";
 import { Card, CardContent } from "@/shared/ui/card";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
@@ -30,6 +32,11 @@ interface Props {
    * — 목록 API가 `lDongSignguCd`만 주므로 시군구명 변환은 호출부가 합니다.
    */
   regionName?: string | null;
+  /**
+   * 1인 예상 비용 줄을 보여줄지. 일정설계 화면(가격 비교가 목적)은 기본값(true)을
+   * 쓰고, 메인화면 캐러셀처럼 둘러보기 목적인 화면은 `false`로 꺼서 숨깁니다.
+   */
+  showCost?: boolean;
   className?: string;
 }
 
@@ -40,6 +47,7 @@ export function TourismContentCard({
   wishlistSlot,
   trailingSlot,
   regionName,
+  showCost = true,
   className,
 }: Props) {
   const category =
@@ -83,6 +91,16 @@ export function TourismContentCard({
             <TimeIcon className="inline-block h-4 w-4 shrink-0 [&_path]:fill-zinc-500" />
             <p className="text-body-medium w-full min-w-0 truncate text-zinc-500">
               관람 {durationMinutes}분 소요
+            </p>
+          </div>
+        )}
+        {/* 원화 아이콘(Banknote)은 디자인 시스템에 원화 아이콘 asset이 없어
+            lucide-react로 임시 대체했습니다 — 디자이너 asset이 오면 교체하세요. */}
+        {showCost && (
+          <div className="flex h-6 w-full min-w-0 items-center gap-1 truncate">
+            <Banknote className="inline-block h-4 w-4 shrink-0 text-zinc-500" />
+            <p className="text-body-medium w-full min-w-0 truncate text-zinc-500">
+              {formatContentCost(content.estimatedCost)}
             </p>
           </div>
         )}

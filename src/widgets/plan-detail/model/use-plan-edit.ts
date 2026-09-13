@@ -14,8 +14,6 @@ import type { TourismContentSummary } from "@/entities/tourism-content/model/typ
 
 export interface EditableDay {
   dayNumber: number;
-  /** `PlanDay`와 같은 모양을 유지해 지도(`PlanDetailMap`)에 그대로 넘길 수 있게 합니다. */
-  date: string;
   contents: PlanContent[];
 }
 
@@ -44,6 +42,7 @@ function toPlaceholderContent(content: TourismContentSummary): PlanContent {
     travelDistanceMeters: null,
     estimatedCost: null,
     memo: null,
+    thumbnailUrl: content.firstImage,
   };
 }
 
@@ -55,7 +54,6 @@ export function toSelectionKey(dayNumber: number, contentId: string): string {
 function toEditableDays(days: PlanDay[]): EditableDay[] {
   return days.map((day) => ({
     dayNumber: day.dayNumber,
-    date: day.date,
     contents: [...day.contents],
   }));
 }
@@ -149,8 +147,8 @@ export function usePlanEdit(planId: number, days: PlanDay[]) {
   );
   /**
    * "장소 추가" 모달의 담기 버튼 상한 (일정생성 페이지 작업.txt "장소 추가 모달"
-   * 명시). 모든 일자가 8개씩 꽉 찼거나 총 25개(`MAX_SELECTED_CONTENT_COUNT`,
-   * 장바구니와 같은 선례)에 닿으면 더 담을 자리가 없습니다.
+   * 명시). 모든 일자가 8개씩 꽉 찼거나 총 개수가 `MAX_SELECTED_CONTENT_COUNT`
+   * (장바구니와 같은 선례)에 닿으면 더 담을 자리가 없습니다.
    */
   const isAddContentFull =
     totalContentCount >= MAX_SELECTED_CONTENT_COUNT ||

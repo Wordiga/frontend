@@ -32,6 +32,13 @@ export interface MockSatisfaction {
   stayFitScore: MockSatisfactionScoreComponent;
   comfortScore: MockSatisfactionScoreComponent;
   calculatedAt: string;
+  /**
+   * 점수 높은 구성요소 최대 2개를 문장으로 만든 배열 (2026-09-12 실 API 추가
+   * 필드, `TourismSatisfactionService.reasons()`). 네 구성요소가 전부
+   * imputed면 실제로도 빈 배열이 옵니다 — mock도 그 가능성을 재현하려면
+   * 아래 값 대신 `[]`를 넣어 확인하세요.
+   */
+  reasons: string[];
 }
 
 export interface MockCodeName {
@@ -60,6 +67,8 @@ export interface MockTourismContentSummary {
   recommendationScore: number;
   satisfaction: MockSatisfaction | null;
   isWished: boolean;
+  /** 1인 예상 비용(원). 2026-09-12 실 API 추가 필드. */
+  estimatedCost: number;
 }
 
 export interface MockTourismContentIntro {
@@ -126,6 +135,18 @@ const CATEGORY_NAME: Record<string, string> = {
 
 /** 목록·상세·장바구니가 조회하는 관광타입 8종 전부 — 지역×타입 조합 생성에 씁니다. */
 const CONTENT_TYPE_IDS = Object.keys(CATEGORY_NAME);
+
+/** 관광타입별 1인 예상 비용(원) 기준값. 관광타입마다 그럴듯한 가격대만 흉내 냅니다. */
+const CONTENT_TYPE_BASE_COST: Record<string, number> = {
+  "12": 0, // 관광지 — 대부분 무료
+  "14": 5000, // 문화시설
+  "15": 3000, // 축제/공연/행사
+  "25": 0, // 여행코스
+  "28": 25000, // 레포츠
+  "32": 80000, // 숙박
+  "38": 0, // 쇼핑
+  "39": 12000, // 음식점
+};
 
 /**
  * 화면 대분류 테마·세부 카테고리 (api-spec.md "관광 테마·카테고리 목록 조회").
@@ -493,11 +514,21 @@ function buildCatalog(): GeneratedContent[] {
                     source: "mock",
                   },
                   calculatedAt: "2026-09-06T09:00:00",
+                  // 위 popularityScore(80점)·ageFitScore(74점)가 가장 높아 그
+                  // 둘의 문구를 씁니다(실 API처럼 점수 내림차순 최대 2개).
+                  reasons: [
+                    "최근 3개월 방문 수요가 상위 10%입니다.",
+                    "선택한 연령대의 재방문율이 높습니다.",
+                  ],
                 },
           // 카탈로그 생성 시점엔 "누가 보는지"를 모릅니다 — 실제 값은
           // `tourism-content-mock.ts`가 로그인 여부·위시 저장소를 보고
           // 요청마다 다시 계산해 덮어씁니다(비회원은 항상 false).
           isWished: false,
+          // 관광타입 기준값에 순번만큼 소액 변주를 줘 콘텐츠마다 값이 다르게 보이도록 합니다.
+          estimatedCost:
+            (CONTENT_TYPE_BASE_COST[contentTypeId] ?? 0) +
+            (CONTENT_TYPE_BASE_COST[contentTypeId] > 0 ? (n % 3) * 1000 : 0),
         };
 
         generated.push({

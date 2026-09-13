@@ -49,7 +49,7 @@ export function PeopleSelectPanel() {
     !Number.isNaN(parsedInput) && parsedInput > MAX_DISPLAY_PEOPLE_COUNT;
   const tooltipOpen = isBelowMin || isAboveMax;
   const tooltipMessage = isBelowMin
-    ? "최소 2명부터 조회할 수 있습니다."
+    ? `최소 ${MIN_PEOPLE_COUNT}명부터 조회할 수 있습니다.`
     : isAboveMax
       ? "50명 이상은 50+로 표기됩니다."
       : "";

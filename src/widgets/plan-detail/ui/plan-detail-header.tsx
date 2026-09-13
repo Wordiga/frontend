@@ -213,7 +213,9 @@ export function PlanDetailHeader({
             <div className="flex flex-col gap-4">
               <div className="text-body-medium flex flex-col gap-1.5 text-zinc-600">
                 <div className="flex items-center gap-1">
-                  <span>{formatPeriodLabel(plan.startDate, plan.endDate)}</span>
+                  <span>
+                    {formatPeriodLabel(plan.visitMonth, plan.stayDays)}
+                  </span>
                   <span>·</span>
                   <span>{plan.participantCount}명</span>
                   <span>·</span>
@@ -249,7 +251,7 @@ export function PlanDetailHeader({
                 type="button"
                 size="md"
                 className="w-full"
-                disabled={isCreatingProposal}
+                disabled={isCreatingProposal || !!plan.proposal}
                 onClick={onCreateProposal}
               >
                 {isCreatingProposal ? (

@@ -451,3 +451,27 @@ header.tsx`, 접힌/펼친 버튼 둘 다).
 확대되곤 했습니다. 그때마다 같은 node-id URL로 다시 `navigate`하면(재진입) Figma가
 대상 프레임을 다시 뷰포트에 맞춰 자동으로 스크롤/줌해 주는 걸 활용했습니다 — 한 번에
 안 되면 무리해서 pan/zoom을 반복하지 말고 재진입하는 게 더 빨랐습니다.
+
+## 8. 백엔드 계약 대변경 (2026-09-12) — `startDate`/`endDate` 폐지, 이 화면 전면 영향
+
+이 화면(그리고 목록 화면·일정 생성 화면)이 쓰는 `PlanDetailResponse`/`PlanSummary`의
+핵심 필드가 백엔드에서 통째로 바뀌었습니다:
+
+- `startDate`/`endDate` **완전 폐지** → `visitMonth`(`YYYYMM`) + `stayDays`로 교체,
+  `days[].date`도 같이 사라짐(§2 "확정한 것"에 적어둔 날짜 기반 로직들이 전부 영향권)
+- 제안서 `previewUrl`/`downloadUrl` → `docxUrl`/`pdfUrl`(nullable)로 개명, **일정
+  하나당 제안서 1개**로 정책 변경 + 제안서 목록 API 삭제(대신 일정 상세 응답에
+  `proposal` 필드 내장) — §7의 T-10 placeholder는 이제 실제로 채울 수 있게 됐지만
+  `pdfUrl`이 `null`일 수 있다는 전제로 다시 짜야 함
+- `PlanContent`에 `thumbnailUrl`이 추가됨(§3 A-8 해결) — 카드 아이콘 placeholder를
+  실제 이미지로 교체 가능
+
+**백엔드 개발자가 이 변경을 반영한 PR #12(`refactor/plan-fields`)를 올렸는데, 리뷰
+결과 머지 보류로 결론 냈습니다** — `visitMonth` 포맷을 잘못 만들어 여전히 400이 날
+가능성이 있고, 기간 표시 함수(`formatPeriodLabel`)에 하루 오차 버그가 있고, 무엇보다
+`generate-plan-mock.ts`/`use-plan-edit.ts` 등 4개 파일을 안 고쳐서 **`tsc --noEmit`
+자체가 실패**합니다. 상세 버그 목록과 고칠 순서는
+[issue/2026-09-12-pr12-review.md](issue/2026-09-12-pr12-review.md), 백엔드 계약
+변경 전체 정리는 [issue/2026-09-12-backend-api-sync.md](issue/2026-09-12-backend-api-sync.md)
+참고. **이 화면을 다음에 다시 만지게 되면 두 문서부터 읽고, PR #12를 그대로
+머지하지 말고 참고해서 새로 고칠 것.**

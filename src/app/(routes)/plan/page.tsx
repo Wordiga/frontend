@@ -24,6 +24,9 @@ export default function PlanPage() {
   // (메인화면과 같은 패턴 — 같은 로그인 모달을 재사용합니다).
   const [isLoginOpen, setIsLoginOpen] = useState(false);
 
+  // genderRatio는 최종적으로 보내지 않기로 결정했습니다(2026-09-13 확정,
+  // checklist/team-review-pending.md T-4) — 검색 UI는 그대로 두고, 백엔드
+  // 요청 본문에 성별 필드가 생기면 여기서 searchCondition에 되살리세요.
   const { month, stayType, peopleCount, ageGroups } = useWorkshopSearchStore();
   const searchCondition: WorkshopSearchCondition = {
     month,

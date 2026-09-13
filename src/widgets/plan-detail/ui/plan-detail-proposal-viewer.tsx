@@ -33,7 +33,7 @@ type Status = "loading" | "ready" | "error";
 
 /**
  * 목 모드 전용 대체 미리보기. 목 모드(`plan-mock.ts`)는 실제 DOCX를 만들지
- * 않고 `previewUrl`을 `"about:blank"`로 두므로 `docx-preview`로 검증할 도리가
+ * 않고 `docxUrl`을 `"about:blank"`로 두므로 `docx-preview`로 검증할 도리가
  * 없습니다 — 대신 `jsPDF`로 그 자리에서 간단한 PDF를 만들어(여러 페이지 포함)
  * 뷰어·다운로드 흐름 자체는 끝까지 눌러볼 수 있게 합니다. **실제 제안서
  * 내용이 아니라 테스트용 자리표시자**라는 걸 화면에 분명히 적어 둡니다.
@@ -85,7 +85,7 @@ async function buildMockPreviewPdf(proposal: Proposal): Promise<string> {
  * AI 제안서 DOCX 뷰어 (Figma node-id=1652-16891 "AI 제안서 생성 완료",
  * 다운로드 드롭다운은 node-id=1761-17146 "AI 제안서 다운로드 버튼 클릭 시").
  *
- * `previewUrl`은 presigned S3 URL이라 우리 백엔드(`shared/api/instance.ts`)를 거치지
+ * `docxUrl`은 presigned S3 URL이라 우리 백엔드(`shared/api/instance.ts`)를 거치지
  * 않고 브라우저에서 바로 `fetch`합니다. `docx-preview`가 DOCX를 페이지 단위
  * `<section>`으로 렌더링해 주므로("스크롤 가능·페이지네이션 가능" 요구사항), 그
  * section들 사이를 "이전/다음" 버튼으로 스크롤 이동시키는 방식으로 페이지네이션을
@@ -96,13 +96,13 @@ async function buildMockPreviewPdf(proposal: Proposal): Promise<string> {
  * 목 모드에서 숨깁니다).
  *
  * **다운로드 버튼은 Figma에서 "PDF 형식으로 저장하기"/"DOCX 형식으로 저장하기"
- * 두 옵션이 있는 드롭다운입니다.** 그런데 백엔드 응답(`Proposal`)은 DOCX
- * `downloadUrl` 하나만 주고 PDF 변환 결과물은 없습니다 — `plan-detail-title-menu.tsx`의
- * "이미지로 저장하기"/"파일로 저장하기"와 같은 이유로, 스펙에 없는 변환을 임의로
- * 만들지 않고 "DOCX 형식으로 저장하기"만 실제 파일로 연결하고 "PDF 형식으로
- * 저장하기"는 비활성 처리했습니다(`docs/checklist/team-review-pending.md` 기록).
- * 목 모드는 반대로 `jsPDF` 자리표시자가 PDF만 있어 "PDF 형식으로 저장하기"만
- * 동작합니다.
+ * 두 옵션이 있는 드롭다운입니다.** 2026-09-10부터 백엔드가 `docxUrl`(항상 있음)과
+ * `pdfUrl`(PDF 변환 실패 시 `null`)을 둘 다 내려주므로, 실 API 모드에서는 두
+ * 옵션 다 활성화하되 `pdfUrl`이 `null`이면 "PDF 형식으로 저장하기"만 비활성
+ * 처리합니다(`docs/checklist/team-review-pending.md` T-10 참고). 목 모드는
+ * `docxUrl`/`pdfUrl`이 둘 다 `"about:blank"` 자리표시자라 실제 파일이 아니므로
+ * 다운로드 메뉴 자체를 비활성화하고, 대신 위 `buildMockPreviewPdf`로 미리보기
+ * 흐름만 확인합니다.
  */
 export function PlanDetailProposalViewer({ proposal }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -141,7 +141,7 @@ export function PlanDetailProposalViewer({ proposal }: Props) {
       container.innerHTML = "";
 
       try {
-        const response = await fetch(proposal.previewUrl);
+        const response = await fetch(proposal.docxUrl);
         if (!response.ok) throw new Error(`fetch failed: ${response.status}`);
         const blob = await response.blob();
         if (cancelled) return;
@@ -260,11 +260,11 @@ export function PlanDetailProposalViewer({ proposal }: Props) {
 
           <DropdownMenuContent align="center" side="top" className="w-full">
             <DropdownMenuItem
-              disabled={!env.useMockApi || !mockPdfUrl}
+              disabled={env.useMockApi || !proposal.pdfUrl}
               render={
-                env.useMockApi && mockPdfUrl ? (
+                !env.useMockApi && proposal.pdfUrl ? (
                   <a
-                    href={mockPdfUrl}
+                    href={proposal.pdfUrl}
                     download={proposal.fileName.replace(/\.docx$/, ".pdf")}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -279,7 +279,7 @@ export function PlanDetailProposalViewer({ proposal }: Props) {
               render={
                 !env.useMockApi ? (
                   <a
-                    href={proposal.downloadUrl}
+                    href={proposal.docxUrl}
                     download={proposal.fileName}
                     target="_blank"
                     rel="noopener noreferrer"
