@@ -23,9 +23,15 @@
 - **주지 않기로 하면**: 디자이너와 카드 레이아웃을 확정해야 합니다
 - 프론트 카드 컴포넌트는 이미 준비돼 있어, 배포되면 **호출부 2줄**이면 켜집니다
 
-### ☐ A-3. `tourism-content-api.md`를 폐기해도 되는가?
+### ~~A-3. `tourism-content-api.md`를 폐기해도 되는가?~~ — 프론트 쪽은 해결됨 (2026-09-13)
 
 `api-spec.md`와 내용이 어긋나 있습니다 → [problem/stale-backend-api-doc.md](../problem/stale-backend-api-doc.md)
+
+유일하게 옮겨야 했던 내용(`contentTypeId` → 한글 라벨 표)은 이미
+`entities/tourism-content/model/types.ts`의 `CONTENT_TYPE_LABEL`로 이전 완료된
+상태라, 프론트 쪽에서는 더 이상 이 문서를 참조할 필요가 없습니다. 실제
+`tourism-content-api.md` 파일은 `backend` 레포에 있어 삭제 여부는 백엔드
+담당자가 정할 일입니다(이 레포 작업 범위 아님).
 
 ### ☐ A-4. `type=PERSONALIZED`에서 `isWished`가 항상 `false`인 버그 — 수정 일정
 
