@@ -18,11 +18,14 @@ interface TourismContentCarouselProps {
   contents: TourismContentSummary[];
   /** 비로그인 상태에서 하트를 눌렀을 때 (예: 로그인 모달 열기) */
   onUnauthenticatedWish?: () => void;
+  /** `TourismContentCard`의 같은 이름 prop 그대로 전달 (기본값 true). */
+  showCost?: boolean;
 }
 
 export function TourismContentCarousel({
   contents,
   onUnauthenticatedWish,
+  showCost,
 }: TourismContentCarouselProps) {
   return (
     <Carousel opts={{ align: "start", slidesToScroll: 4 }} className="w-full">
@@ -32,6 +35,7 @@ export function TourismContentCarousel({
             <TourismContentCard
               content={content}
               onCardClick={openTourismContentDetail}
+              showCost={showCost}
               wishlistSlot={
                 <WishlistButton
                   contentId={content.contentId}

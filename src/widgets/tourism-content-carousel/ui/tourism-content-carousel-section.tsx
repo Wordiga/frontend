@@ -19,6 +19,8 @@ interface TourismContentCarouselSectionProps {
   referenceContentId?: string;
   size?: number;
   onUnauthenticatedWish?: () => void;
+  /** `TourismContentCard`의 같은 이름 prop 그대로 전달 (기본값 true). */
+  showCost?: boolean;
 }
 
 function CarouselSkeleton() {
@@ -45,6 +47,7 @@ export function TourismContentCarouselSection({
   referenceContentId,
   size,
   onUnauthenticatedWish,
+  showCost,
 }: TourismContentCarouselSectionProps) {
   const { data, isPending, isError, error } = useTourismContentList({
     type,
@@ -83,6 +86,7 @@ export function TourismContentCarouselSection({
         <TourismContentCarousel
           contents={contents}
           onUnauthenticatedWish={onUnauthenticatedWish}
+          showCost={showCost}
         />
       )}
     </section>
