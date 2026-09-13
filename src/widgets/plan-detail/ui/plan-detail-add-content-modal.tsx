@@ -5,6 +5,7 @@ import { Search, X } from "lucide-react";
 import { motion } from "motion/react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
+import { MAX_SELECTED_CONTENT_COUNT } from "@/shared/config/plan-limits";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -199,6 +200,14 @@ export function PlanDetailAddContentModal({
               />
             ))}
           </div>
+        )}
+
+        {/* 디자이너 UI 전달 전까지의 임시 구현 — plan-design-detail-modal.tsx의
+            안내 문구와 같은 스타일 (checklist/team-review-pending.md T-9). */}
+        {mode === "add" && isAddContentFull && (
+          <p className="text-body-small pt-3 text-center text-zinc-500">
+            최대 {MAX_SELECTED_CONTENT_COUNT}개까지 담을 수 있습니다.
+          </p>
         )}
       </div>
     </motion.div>

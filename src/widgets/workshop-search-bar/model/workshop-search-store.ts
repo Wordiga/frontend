@@ -3,7 +3,8 @@ import { persist } from "zustand/middleware";
 
 import type { GenderRatio, StayType } from "./types";
 
-export const MIN_PEOPLE_COUNT = 2;
+/** 2026-09-13 팀 결정으로 10명으로 상향 (checklist/team-review-pending.md T-2). */
+export const MIN_PEOPLE_COUNT = 10;
 
 interface WorkshopSearchState {
   month: string | null;
@@ -34,7 +35,7 @@ export const useWorkshopSearchStore = create<WorkshopSearchState>()(
     (set) => ({
       month: null,
       stayType: null,
-      peopleCount: null,
+      peopleCount: MIN_PEOPLE_COUNT,
       ageGroups: [],
       genderRatio: null,
 

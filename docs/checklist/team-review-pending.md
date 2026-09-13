@@ -26,24 +26,18 @@
   같은 변환으로 교체 — 미반영 상태(PR #12가 시도했으나 하이픈 제거를 빠뜨려 여전히
   잘못됨, [issue/2026-09-12-pr12-review.md](../issue/2026-09-12-pr12-review.md) 🔴4)
 
-## ☐ T-2. 참가 인원 범위가 UI와 API에서 다름 🔴
+## ~~T-2. 참가 인원 범위가 UI와 API에서 다름~~ — 해결됨 (2026-09-13)
 
-`api-spec.md` API 7 검증은 **10~50명**인데, 검색바는 **2명부터** 받고 상한이 없습니다.
+`api-spec.md` API 7 검증은 **10~50명**인데, 검색바는 기존에 **2명부터** 받고 있어
+2~9명 입력이 `INVALID_REQUEST`(400)가 되는 문제가 있었습니다.
 
-| 입력      | 지금 동작                              | 결과         |
-| --------- | -------------------------------------- | ------------ |
-| 2~9명     | 그대로 전송                            | **400 오류** |
-| 10~50명   | 그대로 전송                            | 정상         |
-| 51명 이상 | `50`으로 낮춰 전송 (표기는 `50+` 유지) | 정상         |
+**최종 결정**: 검색바 하한을 **10명**으로 올리고, 기본값도 **10명**으로 설정했습니다
+(워크숍 최소 인원을 10명으로 정의). 상한(50명)은 기존과 동일.
 
-- **잠정 결정(2026-09-05)**: 상한만 50으로 맞추고, **하한은 보정하지 않습니다.**
-  2명을 조용히 10명으로 올리면 사용자가 입력한 것과 다른 인원으로 일정이 생성되므로,
-  서버 오류로 드러나게 두는 편이 낫다고 봤습니다
-- **재논의 지점**: 검색바 하한을 10으로 올릴지(= 워크숍 최소 인원을 10명으로 정의),
-  아니면 백엔드 검증을 2명까지 낮출지. **둘 중 하나는 정해져야 2~9명 입력이 안 깨집니다**
-- **고칠 곳**: `search-condition-mapper.ts`의 `MIN_PARTICIPANT_COUNT`/`MAX_PARTICIPANT_COUNT`,
-  검색바는 [people-select-panel.tsx](../../src/widgets/workshop-search-bar/ui/people-select-panel.tsx)의
-  `MIN_PEOPLE_COUNT`
+- **고친 곳**: [workshop-search-store.ts](../../src/widgets/workshop-search-bar/model/workshop-search-store.ts)의
+  `MIN_PEOPLE_COUNT`(2→10)와 `peopleCount` 초기값(null→10),
+  [people-select-panel.tsx](../../src/widgets/workshop-search-bar/ui/people-select-panel.tsx)의
+  안내 문구, `search-condition-mapper.ts`의 `MIN_PARTICIPANT_COUNT` 적용(하한 방어 로직 추가)
 
 ## ☐ T-3. `50대 이상`을 `50S`,`60S`,`70S` 세 코드로 펼치는 것
 
@@ -56,7 +50,7 @@
 - **고칠 곳**: `search-condition-mapper.ts`의 `AGE_GROUP_CODES_BY_OPTION` 표 한 줄
   (한 옵션 → 여러 코드 구조라 다른 옵션이 늘어도 표만 고치면 됩니다)
 
-## ☐ T-4. 성별 비율이 AI에 전달되지 않음 🔴
+## ~~T-4. 성별 비율이 AI에 전달되지 않음~~ — 최종 결정 (2026-09-13)
 
 검색바는 "남성 많음 / 여성 많음 / 절반"을 받는데, **`POST /api/v1/plans/generate` 요청
 본문에 성별 필드가 없습니다** (`api-spec.md` 941~952행). 반면 AI 연동 계약(1067행)에는
@@ -64,14 +58,12 @@
 
 → 백엔드가 성별 값을 받을 통로가 없어, **AI는 성별을 모른 채 일정을 만듭니다.**
 
-- **잠정 결정(2026-09-05)**: **현재 백엔드 구현을 따릅니다** — 프론트는 `genderRatio`를 보내지 않습니다.
-  검색바의 입력 UI는 그대로 두었습니다 (지우면 나중에 필드가 생겼을 때 되살려야 함)
-- **재논의 지점**: 백엔드가 요청 본문에 성별 필드를 추가할 계획인지. 계획이 없다면
-  검색바에서 성별 입력을 **빼는 게 맞습니다** — 지금은 사용자가 고른 값이 아무 데도 안 쓰입니다
-- **고칠 곳**: 필드가 생기면 `GeneratePlanRequest`에 추가하고
-  `WorkshopSearchCondition`에 `genderRatio`를 되살린 뒤 매퍼에 변환 규칙 추가.
-  입력을 빼기로 하면 [people-select-panel.tsx](../../src/widgets/workshop-search-bar/ui/people-select-panel.tsx)와
-  [options.ts](../../src/widgets/workshop-search-bar/model/options.ts)의 `GENDER_RATIO_OPTIONS`
+**최종 결정**: 성별은 보내지 않습니다. 검색바 입력 UI는 그대로 유지 — 나중에 백엔드
+요청 본문에 성별 필드가 생기면 되살립니다. `app/(routes)/plan/page.tsx`의
+`searchCondition` 조립부에 이 결정을 명시하는 주석을 남겨뒀습니다.
+
+- **되살릴 곳**: 필드가 생기면 `GeneratePlanRequest`에 추가하고
+  `WorkshopSearchCondition`에 `genderRatio`를 되살린 뒤 매퍼에 변환 규칙 추가
 
 ## ~~T-5. 목록 API가 총 개수를 주지 않아 번호 페이지네이션이 불가능~~ — 해결됨 (2026-09-12)
 
@@ -92,32 +84,27 @@
 - **고칠 곳**: [plan-design-map.tsx](../../src/widgets/plan-design/ui/plan-design-map.tsx)의 비활성 버튼.
   반경 계산 코드는 `test/kakao-map-compare` 브랜치의 `map-area.ts`에 이미 있습니다
 
-## ☐ T-7. 장바구니 최대 개수를 25개로 둔 것 (백엔드 문서는 10개)
+## ~~T-7. 장바구니 최대 개수를 25개로 둔 것 (백엔드 문서는 10개)~~ — 해결됨 (2026-09-13)
 
-기획 지시(2026-09-06)로 장바구니(`MAX_SELECTED_CONTENT_COUNT`) 상한을 **25개**로 구현했는데,
+기획 지시(2026-09-06)로 장바구니(`MAX_SELECTED_CONTENT_COUNT`) 상한을 25개로 구현했었는데,
 `api-spec.md` 1132행은 `POST /api/v1/plans/generate`의 `selectedContentIds`가 **"중복 없이
-1~10개"**라고 적혀 있습니다.
+1~10개"**라고 적혀 있어 어긋났습니다.
 
-- **잠정 결정(2026-09-06)**: 기획 지시대로 25를 그대로 둡니다. 백엔드 실제 검증이
-  10개에서 안 바뀌었다면 11개 이상 담아 생성을 누른 사용자가 **400 오류**를 받습니다
-- **재논의 지점**: `stale-backend-api-doc.md`와 같은 패턴(문서만 낡음)인지, 백엔드
-  검증이 실제로 10개인지 확인 필요. 실제로 10개가 맞다면 상한을 10으로 되돌리거나
-  백엔드에 25로 올려달라고 요청해야 합니다
-- **고칠 곳**: `features/generate-plan/lib/search-condition-mapper.ts`의
-  `MAX_SELECTED_CONTENT_COUNT` 상수 한 줄
+**최종 결정**: `api-spec.md` 기준대로 **10개**로 확정하고, 상한에 도달하면 안내 문구를
+보여주도록 했습니다(디자이너 UI 전달 전까지 임시 구현).
 
-## ☐ T-9. 일정생성 결과 화면 "장소 추가"의 8개/일·25개/총 상한도 T-7과 같은 25 사용
+- **고친 곳**: [plan-limits.ts](../../src/shared/config/plan-limits.ts)의
+  `MAX_SELECTED_CONTENT_COUNT`(25→10)
 
-일정생성 결과 화면(`/plans/[planId]`) 편집 모드의 "장소 추가" 모달도 지시서 명시대로
-하루 8개·전체 25개 상한을 그대로 구현했습니다(`use-plan-edit.ts`의
-`MAX_CONTENTS_PER_DAY`/`MAX_SELECTED_CONTENT_COUNT`). 후자는 T-7과 **같은 상수를
-재사용**하므로, T-7에서 25를 다른 값으로 바꾸면 이 화면의 상한도 같이 바뀝니다 —
-별도 상수가 아니라 이 항목은 T-7 결정을 그대로 따라갑니다.
+## ~~T-9. 일정생성 결과 화면 "장소 추가"의 8개/일·25개/총 상한도 T-7과 같은 25 사용~~ — 해결됨 (2026-09-13)
 
-- **재논의 지점**: T-7과 동일 (백엔드 `PUT /plans/{id}/contents` 실제 검증이 api-spec.md
-  11 "총 1~10개"에서 안 바뀌었다면 11개 이상 담긴 일정을 저장할 때 400 오류)
-- **고칠 곳**: T-7과 같은 `MAX_SELECTED_CONTENT_COUNT` 상수 한 줄. 하루 8개 상한은
-  지시서에 명시된 값이라 별도 재논의 대상이 아닙니다
+일정생성 결과 화면(`/plans/[planId]`) 편집 모드의 "장소 추가" 모달도 T-7과 **같은 상수**
+(`MAX_SELECTED_CONTENT_COUNT`)를 재사용하므로 T-7 해결로 자동으로 10개가 됐습니다.
+이 모달은 기존에 상한 도달 시 행이 `disabled`될 뿐 안내 문구가 없었는데, T-7과 같은
+스타일의 안내 문구를 추가했습니다. 하루 8개 상한(`MAX_CONTENTS_PER_DAY`)은 지시서에
+명시된 값이라 이번 변경 대상이 아닙니다.
+
+- **고친 곳**: [plan-detail-add-content-modal.tsx](../../src/widgets/plan-detail/ui/plan-detail-add-content-modal.tsx)
 - **관련 코드**: [use-plan-edit.ts](../../src/widgets/plan-detail/model/use-plan-edit.ts)
 
 ## ~~T-10. AI 제안서 "PDF 형식으로 저장하기" — 백엔드에 PDF 변환 결과물이 없음~~ — 해결됨 (2026-09-12)

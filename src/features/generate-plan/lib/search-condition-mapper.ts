@@ -39,15 +39,14 @@ const AGE_GROUP_CODES_BY_OPTION: Record<string, string[]> = {
 /**
  * 참가 인원 상한. 검색바는 51명 이상도 입력받아 `50+`로 표기하지만(스토어에는
  * 원래 값이 그대로 남습니다), API 검증이 50명까지라 보낼 때 여기로 맞춥니다.
- *
- * **하한(10명)은 일부러 보정하지 않습니다.** 검색바는 2명까지 허용해서
- * 2~9명은 `INVALID_REQUEST`(400)가 됩니다 — 조용히 10으로 올리면 사용자가
- * 입력한 인원과 다른 일정이 생성되므로, 서버 오류로 드러나게 둡니다
- * (team-review-pending.md T-2).
  */
 export const MAX_PARTICIPANT_COUNT = 50;
 
-/** 백엔드 검증 하한. UI가 이 값을 강제하지 않아 지금은 참고용입니다. */
+/**
+ * 참가 인원 하한. **2026-09-13 팀 결정으로 10명 확정**(검색바 하한도 10명,
+ * 기본값도 10명 — team-review-pending.md T-2 해결됨). 검색바가 이미 10 미만
+ * 입력을 막지만, 여기서도 방어적으로 한 번 더 맞춥니다.
+ */
 export const MIN_PARTICIPANT_COUNT = 10;
 
 // MAX_SELECTED_CONTENT_COUNT는 `shared/config/plan-limits.ts`로 옮겼습니다 —
@@ -106,7 +105,10 @@ export function toGeneratePlanRequest(
     // 없음)이었던 형식을 다시 `YYYY-MM`으로 되돌렸습니다
     // (docs/issue/2026-09-12-backend-pr47-review.md 참고).
     visitMonth: month,
-    participantCount: Math.min(peopleCount, MAX_PARTICIPANT_COUNT),
+    participantCount: Math.max(
+      Math.min(peopleCount, MAX_PARTICIPANT_COUNT),
+      MIN_PARTICIPANT_COUNT,
+    ),
     // 백엔드는 숙박 수(박)가 아니라 체류 일수(일)를 요구합니다 — `stayDays`
     // 필드가 `@NotNull`이라 이걸 안 보내면 항상 400
     // (docs/issue/2026-09-07-api-integration-audit.md 🔴 1번).
