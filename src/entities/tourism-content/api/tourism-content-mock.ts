@@ -105,6 +105,8 @@ export function getMockTourismContentList(
 
   const start = page * size;
   const isLoggedIn = isMockLoggedIn();
+  // RELATED는 페이지네이션 대상이 아니라 실 API처럼 totalCount/totalPages를 null로 둡니다.
+  const isPaginated = params.type !== "RELATED";
 
   return mockDelay({
     items: sorted.slice(start, start + size).map((item) => ({
@@ -114,6 +116,8 @@ export function getMockTourismContentList(
     page,
     size,
     hasNext: start + size < sorted.length,
+    totalCount: isPaginated ? sorted.length : null,
+    totalPages: isPaginated ? Math.ceil(sorted.length / size) : null,
   });
 }
 

@@ -275,6 +275,7 @@ export function PlanDesignSection({
               getRegionName={getRegionName}
               page={page}
               hasNext={categoryList.data?.hasNext ?? false}
+              totalPages={categoryList.data?.totalPages ?? null}
               onPageChange={(next) => {
                 setPage(next);
                 setSelectedContentId(null);

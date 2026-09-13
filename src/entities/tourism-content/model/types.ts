@@ -67,6 +67,8 @@ export interface TourismContentSummary {
   satisfaction: Satisfaction | null;
   /** 현재 로그인 회원의 위시 등록 여부. 비회원은 항상 false. */
   isWished: boolean;
+  /** 1인 예상 비용(원). 2026-09-12 백엔드 PR #47에서 추가된 필수 필드. */
+  estimatedCost: number;
 }
 
 /** `GET /api/v1/tourism/categories` 응답 — 테마별 세부 카테고리 목록. */
@@ -80,6 +82,12 @@ export interface TourismContentListResponse {
   page: number;
   size: number;
   hasNext: boolean;
+  /**
+   * 전체 후보 수·페이지 수 (2026-09-12 추가, checklist/backend-pending.md A-6
+   * 해결됨). `type=RELATED`는 페이지네이션 대상이 아니라 둘 다 `null`입니다.
+   */
+  totalCount: number | null;
+  totalPages: number | null;
 }
 
 export interface TourismContentListParams {

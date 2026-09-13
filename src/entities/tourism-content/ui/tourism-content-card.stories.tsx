@@ -24,6 +24,7 @@ const mockContent: TourismContentSummary = {
   recommendationScore: 88.3,
   satisfaction: null,
   isWished: false,
+  estimatedCost: 0,
 };
 
 function DummyWishlistButton({
