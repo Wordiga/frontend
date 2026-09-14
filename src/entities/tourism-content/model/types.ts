@@ -137,8 +137,8 @@ export interface TourismContentListParams {
  * 추가하세요 (docs/issue/2026-08-19-wishlist-cache-coherence.md의 "타입에
  * 필드를 선언하지 않아 읽지 않았다" 실수를 반복하지 않기 위한 의도적 표시입니다).
  *
- * 목록 API와 달리 `isWished`를 내려주지 않습니다 (api-spec.md grep 확인) —
- * 상세 화면의 하트는 항상 `false`로 시작합니다 → checklist/backend-pending.md A-5.
+ * 목록 API처럼 로그인 상태로 조회하면 `isWished`가 채워집니다
+ * (checklist/backend-pending.md A-5 해결됨).
  */
 export interface CommonDetail {
   contentId: string;
@@ -277,11 +277,11 @@ export interface TourismContentDetailResponse {
    */
   satisfaction: Satisfaction | null;
   /**
-   * ⚠️ 실 API는 이 필드를 내려주지 않습니다 (api-spec.md에 없음 —
-   * checklist/backend-pending.md A-5). 항상 `undefined`로 오므로 화면은
-   * `?? false`로 다루고, 없는 동안은 로컬 상태로 하트를 표시합니다
-   * (docs/problem/wishlist-toggle-residual-risks.md 3번). 목 모드에서만
-   * 실제 위시 여부로 채워집니다.
+   * 로그인 상태로 조회했을 때만 채워집니다(checklist/backend-pending.md A-5
+   * 해결됨) — 비로그인 조회는 `undefined`로 오므로 화면은 여전히 `?? false`로
+   * 다룹니다. 최초 진입 이후의 토글은 서버값 재조회 없이 로컬 상태로 반영합니다
+   * (docs/problem/wishlist-toggle-residual-risks.md 3번 — 이유는 캐시 부재가
+   * 아니라 같은 콘텐츠가 상세 화면에 중복 렌더되지 않는다는 전제).
    */
   isWished?: boolean;
 }
