@@ -10,6 +10,7 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
 import { useTourismContentDetail } from "@/entities/tourism-content/api/tourism-content-queries";
+import { getDetailGalleryImages } from "@/entities/tourism-content/lib/detail-gallery-images";
 import { buildDetailRows } from "@/entities/tourism-content/lib/intro-display";
 import {
   CONTENT_TYPE_LABEL,
@@ -198,7 +199,11 @@ export function TourismContentDetailPanel({
         {data && (
           <>
             <TourismContentDetailGallery
-              images={data.images}
+              images={getDetailGalleryImages(
+                data.common,
+                data.images,
+                content.title,
+              )}
               title={content.title}
             />
 

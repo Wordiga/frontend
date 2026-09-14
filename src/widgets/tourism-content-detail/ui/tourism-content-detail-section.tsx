@@ -12,6 +12,7 @@ import { getApiErrorMessage } from "@/shared/api/api-error";
 import { cn } from "@/shared/lib/utils";
 
 import { useTourismContentDetail } from "@/entities/tourism-content/api/tourism-content-queries";
+import { getDetailGalleryImages } from "@/entities/tourism-content/lib/detail-gallery-images";
 import { buildDetailRows } from "@/entities/tourism-content/lib/intro-display";
 import { TourismContentDetailInfo } from "@/entities/tourism-content/ui/tourism-content-detail-info";
 
@@ -174,7 +175,10 @@ export function TourismContentDetailSection({
           !relatedContentSlot && "pb-24",
         )}
       >
-        <TourismContentDetailGallery images={images} title={common.title} />
+        <TourismContentDetailGallery
+          images={getDetailGalleryImages(common, images, common.title)}
+          title={common.title}
+        />
 
         <div className="flex w-full items-start gap-10">
           <div className="min-w-0 flex-1">
