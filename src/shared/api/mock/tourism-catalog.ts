@@ -92,13 +92,17 @@ export const SIGUNGU_LIST: SigunguAreaSeed[] = [
   { code: "230", name: "논산시" },
   { code: "250", name: "계룡시" },
   { code: "270", name: "당진시" },
-  { code: "310", name: "금산군" },
-  { code: "330", name: "부여군" },
-  { code: "350", name: "서천군" },
-  { code: "370", name: "청양군" },
-  { code: "390", name: "홍성군" },
-  { code: "410", name: "예산군" },
-  { code: "430", name: "태안군" },
+  // 2026-09-14: 아래 7개 군(郡)은 예전엔 "20씩 증가"하는 가짜 순번(310~430)이었으나,
+  // 실제 법정동코드(행정안전부 공개 코드 + 백엔드 `TourismResponseMappingUnitTest`
+  // 등 자체 테스트 데이터와 교차검증 완료 — docs/checklist/backend-pending.md A-11)로
+  // 교체했습니다. 시(市) 8곳(130~270)은 원래도 실제 코드와 일치해 그대로 둡니다.
+  { code: "710", name: "금산군" },
+  { code: "760", name: "부여군" },
+  { code: "770", name: "서천군" },
+  { code: "790", name: "청양군" },
+  { code: "800", name: "홍성군" },
+  { code: "810", name: "예산군" },
+  { code: "825", name: "태안군" },
 ];
 
 /** 시군구 중심 좌표 — 마커가 지도에 흩어져 보이도록. */
@@ -113,13 +117,13 @@ const SIGUNGU_CENTER: Record<string, { mapx: number; mapy: number }> = {
   "230": { mapx: 127.0987, mapy: 36.1872 },
   "250": { mapx: 127.2487, mapy: 36.2745 },
   "270": { mapx: 126.6459, mapy: 36.8894 },
-  "310": { mapx: 127.4881, mapy: 36.1089 },
-  "330": { mapx: 126.9099, mapy: 36.2756 },
-  "350": { mapx: 126.6919, mapy: 36.0803 },
-  "370": { mapx: 126.8022, mapy: 36.459 },
-  "390": { mapx: 126.6608, mapy: 36.6014 },
-  "410": { mapx: 126.6509, mapy: 36.6809 },
-  "430": { mapx: 126.2979, mapy: 36.7455 },
+  "710": { mapx: 127.4881, mapy: 36.1089 },
+  "760": { mapx: 126.9099, mapy: 36.2756 },
+  "770": { mapx: 126.6919, mapy: 36.0803 },
+  "790": { mapx: 126.8022, mapy: 36.459 },
+  "800": { mapx: 126.6608, mapy: 36.6014 },
+  "810": { mapx: 126.6509, mapy: 36.6809 },
+  "825": { mapx: 126.2979, mapy: 36.7455 },
 };
 
 const CATEGORY_NAME: Record<string, string> = {
@@ -239,6 +243,17 @@ interface MockSeed {
   intro: MockTourismContentIntro;
   homepage?: string;
   tel?: string;
+  /**
+   * 일정 콘텐츠 카드 비용(`PlanContent.estimatedCost`, api-spec.md 7)을 흉내 낼 때 쓰는
+   * 1인(또는 객실)당 요금. `0`이면 무료 — `PlanCostPolicy`의 실제 로직(타입별 기본값:
+   * 관광지·문화시설 10,000원, 축제 20,000원, 레포츠 30,000원, 숙박 100,000원/객실,
+   * 음식점 15,000원, 여행코스·쇼핑 0원)을 참고해 타입마다 그럴듯한 값을 골랐고, 이미
+   * `intro.useFee`에 적어둔 요금 텍스트가 있는 항목(백제문화체험박물관·안면도
+   * 짚트랙)은 그 문구의 첫 금액과 일치시켰습니다. 생략하면 무료(0)로 취급합니다.
+   */
+  feePerUnit?: number;
+  /** `"ROOM"`이면 참가인원을 2인 1실로 나눠 곱합니다(숙박 전용). 기본값 `"PERSON"`. */
+  feeUnit?: "PERSON" | "ROOM";
 }
 
 /**
@@ -254,6 +269,8 @@ const SEEDS: MockSeed[] = [
   {
     title: "상화원",
     contentTypeId: "12",
+    // 유료 정원(관광지 기본값 10,000원과 별개로 실제 입장료가 있다고 가정).
+    feePerUnit: 8000,
     homepage:
       '<a href="http://www.sanghwawon.com" target="_blank">http://www.sanghwawon.com</a><a href="https://instagram.com/sanghwawon">인스타그램</a><a href="https://pf.kakao.com/sanghwawon">카카오채널</a>',
     tel: "041-931-9200",
@@ -274,6 +291,8 @@ const SEEDS: MockSeed[] = [
   {
     title: "천흥사지 당간지주",
     contentTypeId: "12",
+    // 무료(상시 개방된 야외 문화재 — 같은 타입 안에서도 유·무료가 섞이도록).
+    feePerUnit: 0,
     tel: "041-521-5169",
     intro: {
       useTime: "상시 개방<br>기상 악화 시 출입이 제한될 수 있습니다.",
@@ -288,6 +307,8 @@ const SEEDS: MockSeed[] = [
   {
     title: "백제문화체험박물관",
     contentTypeId: "14",
+    // 아래 intro.useFee의 첫 금액("어른 7,000원")과 일치시켰습니다.
+    feePerUnit: 7000,
     homepage:
       '<a href="https://www.baekje-museum.kr" target="_blank">https://www.baekje-museum.kr</a>',
     tel: "041-840-8290",
@@ -306,6 +327,8 @@ const SEEDS: MockSeed[] = [
   {
     title: "천안흥타령춤축제",
     contentTypeId: "15",
+    // 행사·축제 기본값(20,000원) — 이 타입엔 useFee 필드 자체가 없어 항상 기본값입니다.
+    feePerUnit: 20000,
     homepage:
       '<a href="https://www.cheonanfestival.com" target="_blank">https://www.cheonanfestival.com</a><a href="https://blog.naver.com/cheonanfest">블로그</a>',
     tel: "041-900-7021",
@@ -321,6 +344,8 @@ const SEEDS: MockSeed[] = [
   {
     title: "백제 문화유산 순례길",
     contentTypeId: "25",
+    // 무료(여행코스는 실제로도 기본값이 0원 — 도보 코스 자체는 요금이 없음).
+    feePerUnit: 0,
     intro: {
       infoCenter: "041-830-2523",
     },
@@ -328,6 +353,8 @@ const SEEDS: MockSeed[] = [
   {
     title: "안면도 짚트랙",
     contentTypeId: "28",
+    // 아래 intro.useFee의 첫 금액("1인 25,000원")과 일치시켰습니다.
+    feePerUnit: 25000,
     intro: {
       useTime: "09:00 - 17:00",
       openPeriod: "3월 ~ 11월 (동절기 휴장)",
@@ -341,6 +368,9 @@ const SEEDS: MockSeed[] = [
   {
     title: "신라스테이 천안",
     contentTypeId: "32",
+    // 숙박 기본값(100,000원/객실)보다 조금 비싼 값 — 2인 1실 기준으로 곱합니다.
+    feePerUnit: 120000,
+    feeUnit: "ROOM",
     homepage:
       '<a href="https://www.shillastay.com/cheonan" target="_blank">https://www.shillastay.com/cheonan</a>',
     tel: "041-590-1000",
@@ -366,6 +396,8 @@ const SEEDS: MockSeed[] = [
   {
     title: "예산 전통시장",
     contentTypeId: "38",
+    // 무료(쇼핑은 실제로도 기본값이 0원 — 시장 입장 자체는 요금이 없음).
+    feePerUnit: 0,
     tel: "041-339-8283",
     intro: {
       fairDay: "매월 5, 10일",
@@ -381,6 +413,8 @@ const SEEDS: MockSeed[] = [
   {
     title: "공주집",
     contentTypeId: "39",
+    // 음식점 기본값(15,000원/인).
+    feePerUnit: 15000,
     tel: "041-856-0093",
     intro: {
       openTime:
@@ -570,6 +604,27 @@ export function getMockContentDetailParts(contentId: string) {
     seed: entry.seed,
     imageCount: entry.imageCount,
   };
+}
+
+/**
+ * 일정 콘텐츠 카드 비용(`PlanContent.estimatedCost`) 목. 실 백엔드
+ * `PlanCostPolicy.estimate()`처럼 이미 참가인원(숙박은 2인 1실 객실 수)을 곱한
+ * **총액**을 돌려줍니다 — `entities/tourism-content`의 `estimatedCost`(1인 기준)와는
+ * 성격이 다릅니다. 콘텐츠를 못 찾으면 0(무료)으로 취급합니다.
+ */
+export function estimateMockContentCost(
+  contentId: string,
+  participantCount: number,
+): number {
+  const feePerUnit = CATALOG_BY_ID.get(contentId)?.seed.feePerUnit ?? 0;
+  if (feePerUnit === 0) return 0;
+
+  const feeUnit = CATALOG_BY_ID.get(contentId)?.seed.feeUnit ?? "PERSON";
+  if (feeUnit === "ROOM") {
+    const rooms = Math.max(1, Math.ceil(participantCount / 2));
+    return feePerUnit * rooms;
+  }
+  return feePerUnit * participantCount;
 }
 
 /**

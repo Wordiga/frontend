@@ -6,7 +6,7 @@ import { cn } from "@/shared/lib/utils";
 import type { PlanContent } from "@/entities/plan/model/types";
 import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content/model/types";
 
-import { formatContentCost } from "../model/plan-detail-helpers";
+import { formatTotalContentCost } from "../model/plan-detail-helpers";
 
 interface Props {
   content: PlanContent;
@@ -70,7 +70,7 @@ export function PlanDetailCard({ content, className }: Props) {
             {content.startTime && <span>·</span>}
             <span className="flex items-center gap-1">
               <Banknote className="size-4" />
-              {formatContentCost(content.estimatedCost)}
+              {formatTotalContentCost(content.estimatedCost)}
             </span>
           </div>
         </div>

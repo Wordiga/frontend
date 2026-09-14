@@ -18,6 +18,22 @@
 > `YYYYMM`(구분자 없음) → **`YYYY-MM`(구분자 있음)로 다시 바뀌었습니다.** 아래
 > 예시는 이 최신 형식(`YYYY-MM`)으로 갱신했습니다 —
 > [issue/2026-09-12-backend-pr47-review.md](issue/2026-09-12-backend-pr47-review.md) 참고.
+>
+> ⚠️ **2026-09-14 갱신**: 일일호출 한도(1,000트래픽)에 걸려 실 API로 화면을 못 보는
+> 동안 목을 실제 응답과 다시 대조해 두 가지를 고쳤습니다.
+>
+> 1. `POST /api/v1/plans/generate`의 `startTime`/`endTime`이 실제로는 `"09:00"`이
+>    아니라 **`"09:00:00"`(초 단위 고정 포함)** 로 옵니다 — `LocalTime` 필드를
+>    Jackson `ISO_LOCAL_TIME`으로 직렬화하면 초가 0이어도 항상 `:ss`가 붙기
+>    때문입니다(실 API 직접 호출로 확인). `generate-plan-mock.ts`의
+>    `minutesToClock`을 고쳤습니다.
+> 2. `POST /api/v1/wishes`의 `createdAt`이 `LocalDateTime`이라 밀리초·`Z` 없이
+>    `"2026-07-28T15:20:00"` 형태여야 하는데, mock이 `toISOString()`을 그대로 써서
+>    `".423Z"` 꼬리가 붙어 있었습니다(`wish-mock.ts`, plan 쪽은 이미
+>    `.slice(0, 19)`로 맞춰져 있었음). 아래 예시도 갱신했습니다.
+>
+> 같은 이유로 아직 화면이 없어 mock도 없던 `GET /api/v1/weather`의 생성 함수를
+> 미리 준비해뒀습니다 — 맨 아래 "준비된 목(아직 연결 안 됨)" 참고.
 
 ## 연결된 목 — 화면이 실제로 호출함
 
@@ -191,7 +207,7 @@
   "lDongSignguCd": null,
   "sigunguName": "금산군",
   "folderName": "금산군",
-  "createdAt": "2026-09-06T14:40:34.423Z"
+  "createdAt": "2026-09-06T14:40:34"
 }
 ```
 
@@ -268,8 +284,8 @@
           "sequence": 1,
           "contentId": "mock-52",
           "title": "예산 전통시장 6호점",
-          "startTime": "09:00",
-          "endTime": "10:30",
+          "startTime": "09:00:00",
+          "endTime": "10:30:00",
           "travelTimeMinutes": null,
           "estimatedCost": 0,
           "thumbnailUrl": "https://picsum.photos/seed/mock-52/640/480"
@@ -318,13 +334,51 @@ placeholder를 씁니다(`docx-preview` 검증용 대체 경로는
 
 ---
 
-## 아직 mock이 없는 것
+## 준비된 목 (아직 연결 안 됨)
 
-- `GET /api/v1/weather?lDongSignguCd=&visitMonth=` — 2026-09-10 신설된 공개 엔드포인트
-  (관광 콘텐츠 상세의 `monthlyWeather`가 여기로 분리됨). **이 API를 부르는 프론트 코드
-  자체가 아직 없어**(화면 없음) mock도 아직 안 만들었습니다. 날씨 표시 화면을 새로
-  만들 때 `shared/api/mock/`에 추가하세요 — 상세는
-  [issue/2026-09-12-backend-api-sync.md](issue/2026-09-12-backend-api-sync.md) 3번 참고
+### `GET /api/v1/weather?lDongSignguCd=&visitMonth=`
+
+2026-09-10 신설된 공개 엔드포인트(관광 콘텐츠 상세의 `monthlyWeather`가 여기로
+분리됨). **이 API를 부르는 프론트 코드 자체가 아직 없어**(화면 없음) 어떤
+`*-api.ts`에도 연결돼 있지 않지만, 일일호출 한도로 실 API를 못 쓰는 동안에도 화면을
+바로 만들 수 있도록 생성 함수는 미리 준비해뒀습니다 —
+`shared/api/mock/weather-mock.ts`의 `getMockWeather(lDongSignguCd, visitMonth)`.
+화면을 만들 때 이 함수를 적절한 `entities/`(또는 `features/`) 슬라이스로 옮기고
+새 `weather-api.ts`에 `env.useMockApi` 분기를 연결하세요(다른 도메인과 같은 패턴).
+
+```json
+{
+  "locationName": "아산시",
+  "targetMonth": 10,
+  "averageMinTemp": 10.6,
+  "averageMaxTemp": 21.1,
+  "averageRainyDays": 6,
+  "monthlyPrecipitation": 55,
+  "historicalYears": 5,
+  "stationName": "천안",
+  "basis": "ASOS_HISTORICAL_MONTHLY_AVERAGE"
+}
+```
+
+매핑되는 관측소가 없으면(목에는 없지만 실 API에는 있을 수 있는 경우 대비) `null`을
+돌려줍니다 — 연결할 때 `WeatherController`처럼 이 경우 503으로 처리하세요.
+
+✅ **시군구 코드 체계 검증 완료(2026-09-14)**: 이 `SIGUNGU_LIST`는 mock 모드에서만
+쓰이는 프론트 전용 하드코딩입니다 — 실 API 연동 시에는 `GET /api/v1/tourism/
+contents/sigungu` 응답을 그대로 쓰고 코드를 하드코딩하지 않습니다
+(`entities/tourism-content/api/tourism-content-api.ts`). 행정안전부 공개
+법정동코드(TourAPI 할당량과 무관하게 웹에서 대조 가능) + 백엔드 자체 유닛테스트
+데이터로 대조한 결과, **시(市) 8곳(천안·공주·보령·아산·서산·논산·계룡·당진, 130~270)은
+`SIGUNGU_LIST`가 원래도 실제 법정동코드와 일치**했지만, **군(郡) 7곳(금산·부여·
+서천·청양·홍성·예산·태안)은 실제 코드(710/760/770/790/800/810/825)가 아니라
+"20씩 증가"하는 가짜 순번(310~430)을 쓰고 있어서 이번에 실제 코드로 고쳤습니다**
+(`tourism-catalog.ts`). 반대로 백엔드 `MonthlyWeatherService.
+ASOS_STATION_BY_SIGUNGU_CODE`의 코드·주석은 천안시 동남구·서북구(131/133) 2곳을
+제외하면 전부 어긋나 있어(군 7곳은 맵에 아예 없음), 화면을 연결하면 그 2곳을 뺀
+나머지 지역에서 실 API가 503을 낼 가능성이 높습니다 — 이건 mock이 아니라 백엔드
+쪽 문제라 고치지 않고 이슈로만 등록해뒀습니다 →
+[checklist/backend-pending.md](checklist/backend-pending.md) A-11. 이 목의 관측소
+매핑(`weather-mock.ts`)도 새 `SIGUNGU_LIST` 코드에 맞춰 함께 갱신했습니다.
 
 > 이전에 이 절에 있던 "준비만 된 목"(옛 `shared/api/mock/future-plans-mock.ts`) 표는
 > 2026-09-07 "내 일정"/"일정 상세" 화면이 실제로 만들어지면서 전부 위 "연결된 목"

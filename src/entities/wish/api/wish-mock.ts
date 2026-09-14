@@ -51,7 +51,10 @@ export function addMockWish(request: WishMutationRequest): Promise<Wish> {
     lDongSignguCd,
     sigunguName,
     folderName: sigunguName ?? "위시리스트",
-    createdAt: new Date().toISOString(),
+    // 실 API의 `createdAt`은 `LocalDateTime`이라 밀리초·`Z` 없이
+    // `"2026-07-28T15:20:00"` 형태로 옵니다 — `toISOString()`이 붙이는
+    // `.423Z` 꼬리를 잘라 맞춥니다(plan-mock.ts·generate-plan-mock.ts와 동일 패턴).
+    createdAt: new Date().toISOString().slice(0, 19),
   };
 
   writeMockWishes([wish, ...wishes]);

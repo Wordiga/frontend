@@ -1,6 +1,7 @@
 import { mockDelay } from "@/shared/api/mock/mock-delay";
 import { readMockPlans, saveMockPlan } from "@/shared/api/mock/plan-store";
 import {
+  estimateMockContentCost,
   findMockContent,
   resolveMockSigunguName,
 } from "@/shared/api/mock/tourism-catalog";
@@ -26,10 +27,17 @@ import type { GeneratePlanRequest, GeneratePlanResponse } from "../model/types";
  * ────────────────────────────────────────────────────────────
  */
 
+/**
+ * 실 백엔드는 `startTime`/`endTime`을 `LocalTime`으로 내려주는데, Jackson의
+ * `DateTimeFormatter.ISO_LOCAL_TIME`은 초가 0이어도 항상 `:ss`를 붙입니다
+ * (`AiPlanResponse.parseTime`이 AI의 `"HH:mm"`에 `:00`을 붙여 `LocalTime.parse`하므로
+ * 실제 값도 항상 정각). 그래서 `"09:00"`이 아니라 `"09:00:00"`으로 나갑니다 —
+ * 실제 API 호출로 직접 확인된 값(2026-09-14)입니다.
+ */
 function minutesToClock(totalMinutes: number): string {
   const hours = String(Math.floor(totalMinutes / 60) % 24).padStart(2, "0");
   const minutes = String(totalMinutes % 60).padStart(2, "0");
-  return `${hours}:${minutes}`;
+  return `${hours}:${minutes}:00`;
 }
 
 /**
@@ -97,7 +105,13 @@ export function generateMockPlan(
         durationMinutes,
         travelTimeMinutes,
         travelDistanceMeters,
-        estimatedCost: 0,
+        // 실 백엔드(`PlanCostPolicy`)처럼 콘텐츠별 요금 × 참가인원(숙박은 2인 1실)의
+        // 총액입니다 — 이전엔 항상 0(무료)이라 유료 콘텐츠 카드를 mock에서 볼 수
+        // 없었습니다(2026-09-14 추가).
+        estimatedCost: estimateMockContentCost(
+          content.contentId,
+          body.participantCount,
+        ),
         memo: null,
         thumbnailUrl: content.thumbnailUrl,
       };
