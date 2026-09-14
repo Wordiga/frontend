@@ -6,12 +6,56 @@ import Link from "next/link";
 import CalendarIcon from "@/shared/assets/icons/calendar_1.svg?react";
 import HeartIcon from "@/shared/assets/icons/toggle/heart_false.svg?react";
 import UserIcon from "@/shared/assets/icons/user.svg?react";
+import { cn } from "@/shared/lib/utils";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
 import { useMyProfile } from "@/entities/auth/api/auth-queries";
 import { useAuthStore } from "@/entities/auth/model/auth-store";
 
 import { useLogout } from "@/features/auth-logout/model/use-logout";
+
+/**
+ * 비로그인 시 비활성화되는 헤더 nav 링크("내 일정"·"위시리스트" 공통). 비활성일 땐
+ * 내비게이션이 없는 `<span>`으로 대체합니다 — `disabled:` 유사 스타일은 실제 폼
+ * 엘리먼트가 아니라 직접 재현해야 해서 `cn()`(tailwind-merge)으로 `ghost` variant의
+ * 기본 텍스트색 위에 `zinc-300`을 덮어씁니다.
+ */
+function HeaderNavLink({
+  href,
+  enabled,
+  icon,
+  label,
+}: {
+  href: string;
+  enabled: boolean;
+  icon: ReactNode;
+  label: string;
+}) {
+  if (enabled) {
+    return (
+      <Link
+        href={href}
+        className={buttonVariants({ variant: "ghost", size: "md" })}
+      >
+        {icon}
+        {label}
+      </Link>
+    );
+  }
+
+  return (
+    <span
+      aria-disabled="true"
+      className={cn(
+        buttonVariants({ variant: "ghost", size: "md" }),
+        "pointer-events-none text-zinc-300",
+      )}
+    >
+      {icon}
+      {label}
+    </span>
+  );
+}
 
 interface MainHeaderProps {
   /** 로그인/회원가입 버튼 자리에 렌더링할 트리거 엘리먼트 (widgets/auth-modal의 LoginModal).
@@ -29,6 +73,10 @@ export function MainHeader({ loginTrigger, searchSlot }: MainHeaderProps) {
   const { data: profile } = useMyProfile();
   const logout = useLogout();
 
+  // 하이드레이션 전(로그인 여부 미확정)도 비활성으로 취급해, 확정 후 갑자기
+  // 활성화되는 깜빡임을 막습니다.
+  const isAuthNavEnabled = isHydrated && isAuthenticated;
+
   return (
     <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-border bg-white px-6">
       <Link href="/" className="text-heading-small text-zinc-950">
@@ -42,19 +90,18 @@ export function MainHeader({ loginTrigger, searchSlot }: MainHeaderProps) {
             경고합니다(문서: "Links have their own semantics and should not be
             rendered as buttons through the render prop") — 링크는 Button을 감싸지
             않고 buttonVariants()로 직접 스타일링합니다. */}
-        <Link
+        <HeaderNavLink
           href="/plans"
-          className={buttonVariants({ variant: "ghost", size: "md" })}
-        >
-          <CalendarIcon />내 일정
-        </Link>
-        <Link
+          enabled={isAuthNavEnabled}
+          icon={<CalendarIcon />}
+          label="내 일정"
+        />
+        <HeaderNavLink
           href="/wishlist"
-          className={buttonVariants({ variant: "ghost", size: "md" })}
-        >
-          <HeartIcon className="color-keep size-5" />
-          위시리스트
-        </Link>
+          enabled={isAuthNavEnabled}
+          icon={<HeartIcon className="color-keep size-5" />}
+          label="위시리스트"
+        />
 
         {!isHydrated && <div className="h-10 w-32" />}
 

@@ -175,6 +175,62 @@ code.go.kr, 웹 검색으로 개별 대조)와 백엔드 자체 테스트 데이
   `TourismContentSnapshotServiceUnitTest`) — 위 표의 각 코드는 웹 검색 + 코드베이스
   교차 대조 완료(2026-09-14)
 
+### ☐ A-12. 일정 콘텐츠 카드의 예상 금액을 1인 단가로 보여주기로 결정 — `PlanContent`에 1인 단가 필드 필요
+
+**결정(2026-09-14)**: Figma 목업 기준 콘텐츠 카드는 1인 예상금액을 보여줘야 합니다. 현재
+`PlanContent.estimatedCost`(`GET/PATCH /plans/{planId}`·`POST /plans/generate`·
+`PUT /plans/{planId}/contents` 네 응답 공통, [types.ts:24-48](../../src/entities/plan/model/types.ts))는
+**총액**(유형별 단가 × 참가인원, 숙박은 객실 수)만 내려와 1인 금액을 보여줄 수 없습니다.
+
+- **총액 → 1인 단가 역산 불가**: 숙박은 참가인원이 아니라 객실 수(2인 1실 기준)로 곱한
+  총액이라, 참가인원으로 나누면 숙박류는 틀린 값이 나옵니다
+  (`PlanCostPolicy` 추정 로직 — mock 쪽 재현은
+  [tourism-catalog.ts:615-628](../../src/shared/api/mock/tourism-catalog.ts) `estimateMockContentCost` 참고).
+- **편집 중 콘텐츠 추가 시에도 못 받음**: "장소 추가" 모달은 `GET /api/v1/tourism/contents`
+  (1인 단가 있음, `TourismContentSummary.estimatedCost`)를 쓰지만, 담는 순간의 이 값을
+  저장할 자리가 없습니다 — "편집 완료" 시 보내는 `PUT .../contents` 요청 바디는
+  `{days: [{dayNumber, contentIds}]}`뿐이고 `PlanContent` 타입에도 1인 단가 필드가 없어
+  저장 후 재조회하면 사라집니다([use-plan-edit.ts](../../src/widgets/plan-detail/model/use-plan-edit.ts)
+  의 `toPlaceholderContent`가 지금은 `estimatedCost`를 그냥 `null`로 버림).
+
+**요청할 것**:
+
+1. `PlanContent`에 1인 단가 필드 추가 — 기존 `estimatedCost`(총액)는 그대로 두고 병기하는
+   방향 제안(`EstimatedBudget.totalAmount`/`perPersonAmount`와 같은 패턴,
+   [types.ts:12-22](../../src/entities/plan/model/types.ts)에 이미 선례 있음). 숙박은
+   참가인원이 아니라 객실 수 기준이라 별도 계산 필요.
+2. 이 필드가 **AI 재계산을 기다리지 않고 `PUT /plans/{planId}/contents` 응답에서 즉시
+   채워지는지 확인** — 비용 계산은 `contentId`+`participantCount`만 있으면 되는 결정적
+   (deterministic) 로직이라, 동선을 다시 짜야 알 수 있는 시간·이동정보(AI 의존)와는
+   성격이 다를 가능성이 높습니다. (참고: 기존 총액 `estimatedCost`도 편집 직후 `null`로
+   오는데, 이게 정말 AI 의존이라 그런 건지 재확인 필요 — 지금 mock
+   [plan-mock.ts](../../src/entities/plan/api/plan-mock.ts)의 `putMockPlanContents`는
+   시간 정보와 비용을 구분 없이 통째로 `null` 처리하고 있어 실제 백엔드 동작과 다를 수
+   있습니다.)
+
+- **막힌 것**: 백엔드 응답 확인 전까지 콘텐츠 카드는 총액(또는 값 모름 "-")만 표시 가능.
+  편집 중 새로 담은 콘텐츠는 여전히 비용을 전혀 보여줄 수 없음.
+- **관련 코드**: [types.ts](../../src/entities/plan/model/types.ts) (`PlanContent`,
+  `EstimatedBudget`), [format-content-cost.ts](../../src/shared/lib/format-content-cost.ts),
+  [use-plan-edit.ts](../../src/widgets/plan-detail/model/use-plan-edit.ts) (`toPlaceholderContent`),
+  [plan-mock.ts](../../src/entities/plan/api/plan-mock.ts) (`putMockPlanContents`)
+
+### ☐ A-13. 내 일정 목록(`GET /api/v1/plans`) 응답에 총 개수(`totalCount`)를 추가해 줄 수 있는가?
+
+`PlanListResponse`([types.ts:107-112](../../src/entities/plan/model/types.ts))에는
+`items`/`page`/`size`/`hasNext`만 있고 총 개수 필드가 없습니다(A-6과 같은 상황이었던
+관광 콘텐츠 목록은 이미 `totalCount`/`totalPages`를 받도록 해결됨).
+
+- **막힌 것**: 기획 지시로 헤더 "내 일정" 버튼에 로그인 시 보유 일정 개수를
+  `내 일정 (3)`처럼 괄호로 표시해야 하는데, `items.length`는 현재 페이지 분량(기본
+  20~최대 50)일 뿐 총 개수가 아니라 부정확합니다. `totalCount`가 올 때까지 개수 표시
+  자체를 보류합니다(2026-09-15, 사용자 확인) — `main-header.tsx`의 "내 일정" 버튼은
+  로그인 여부에 따른 `disabled`만 우선 반영했습니다.
+- **배포되면**: `entities/plan/model/types.ts`의 `PlanListResponse`에
+  `totalCount: number` 추가, `widgets/main-header/ui/main-header.tsx`에서
+  `usePlanList()`(또는 개수 전용 경량 조회)로 얻은 값을 "내 일정" 라벨에
+  `` `내 일정 (${totalCount})` `` 형태로 병기.
+
 ---
 
 ## B. 배포를 기다리는 것 — 배포되면 아래 "할 일"만 하면 됩니다
