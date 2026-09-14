@@ -91,4 +91,12 @@ jobs:
             FRONTEND_IMAGE_TAG=$GITHUB_SHA docker compose up -d --no-deps frontend
             docker compose up -d --no-deps caddy
             echo '[3/3] 헬스체크...'
-            curl --fail --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:3000/
+            for attempt in $(seq 1 30); do
+              if curl --fail --silent http://127.0.0.1:3000/ >/dev/null; then
+                echo '프론트엔드 배포 성공'
+                exit 0
+              fi
+              sleep 2
+            done
+            docker compose logs --tail=200 frontend
+            exit 1
