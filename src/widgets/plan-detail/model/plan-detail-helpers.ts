@@ -29,3 +29,22 @@ export function formatCurrencyAmount(amount: number | null): string | null {
   if (amount === null) return null;
   return `${amount.toLocaleString("ko-KR")}원`;
 }
+
+/** `"09:00"`·`"09:00:00"`(백엔드 `LocalTime`, 초 포함) 모두 `"09시 00분"`로 변환. */
+function formatClockLabel(time: string): string {
+  const [hours, minutes] = time.split(":");
+  return `${hours}시 ${minutes}분`;
+}
+
+/**
+ * 콘텐츠 카드의 시간대 표시. `startTime`이 없으면 `null`(시간 배지 자체를
+ * 생략). `endTime`까지 있으면 "09시 00분 ~ 10시 00분", 없으면 시작 시각만.
+ */
+export function formatContentTimeRange(
+  startTime: string | null,
+  endTime: string | null,
+): string | null {
+  if (!startTime) return null;
+  const start = formatClockLabel(startTime);
+  return endTime ? `${start} ~ ${formatClockLabel(endTime)}` : start;
+}

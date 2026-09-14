@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import {
   closestCenter,
   DndContext,
@@ -34,6 +34,7 @@ import {
 
 import { PlanDetailEditCard } from "./plan-detail-edit-card";
 import { PlanDetailEditSortableCard } from "./plan-detail-edit-sortable-card";
+import { PlanDetailRailBadge } from "./plan-detail-rail-badge";
 
 interface Props {
   days: EditableDay[];
@@ -233,30 +234,40 @@ export function PlanDetailEditDays({
               items={itemIds}
               strategy={verticalListSortingStrategy}
             >
-              <div className="flex min-h-3 flex-col gap-3">
+              <div className="grid min-h-3 grid-cols-[28px_1fr] gap-x-3">
                 {day.contents.length === 0 ? (
-                  <EmptyDayDropZone dayNumber={day.dayNumber} />
+                  <div className="col-span-2">
+                    <EmptyDayDropZone dayNumber={day.dayNumber} />
+                  </div>
                 ) : (
-                  day.contents.map((content) => {
+                  day.contents.map((content, index) => {
                     const key = toSelectionKey(
                       day.dayNumber,
                       content.contentId,
                     );
                     const isAccommodation =
                       content.contentTypeId === ACCOMMODATION_CONTENT_TYPE_ID;
+                    const isLast = index === day.contents.length - 1;
                     return (
-                      <PlanDetailEditSortableCard
-                        key={content.contentId}
-                        id={key}
-                        content={content}
-                        checked={selectedKeys.has(key)}
-                        onCheckedChange={() => onToggleSelect(key)}
-                        onChangeAccommodation={
-                          isAccommodation && onChangeAccommodation
-                            ? () => onChangeAccommodation(content.contentId)
-                            : undefined
-                        }
-                      />
+                      <Fragment key={content.contentId}>
+                        <PlanDetailRailBadge
+                          index={index}
+                          isLast={isLast}
+                          tone="muted"
+                        />
+                        <PlanDetailEditSortableCard
+                          id={key}
+                          content={content}
+                          checked={selectedKeys.has(key)}
+                          onCheckedChange={() => onToggleSelect(key)}
+                          onChangeAccommodation={
+                            isAccommodation && onChangeAccommodation
+                              ? () => onChangeAccommodation(content.contentId)
+                              : undefined
+                          }
+                          className={cn(!isLast && "mb-3")}
+                        />
+                      </Fragment>
                     );
                   })
                 )}
