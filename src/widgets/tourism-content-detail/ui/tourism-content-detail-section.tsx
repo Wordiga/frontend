@@ -15,8 +15,8 @@ import { useTourismContentDetail } from "@/entities/tourism-content/api/tourism-
 import { getDetailGalleryImages } from "@/entities/tourism-content/lib/detail-gallery-images";
 import { buildDetailRows } from "@/entities/tourism-content/lib/intro-display";
 import { TourismContentDetailInfo } from "@/entities/tourism-content/ui/tourism-content-detail-info";
+import { TourismContentGalleryGrid } from "@/entities/tourism-content/ui/tourism-content-gallery-grid";
 
-import { TourismContentDetailGallery } from "./tourism-content-detail-gallery";
 import { TourismContentDetailHeader } from "./tourism-content-detail-header";
 
 /** 전역 `MainHeader`(`sticky top-0 h-16`) 높이. */
@@ -175,9 +175,10 @@ export function TourismContentDetailSection({
           !relatedContentSlot && "pb-24",
         )}
       >
-        <TourismContentDetailGallery
+        <TourismContentGalleryGrid
           images={getDetailGalleryImages(common, images, common.title)}
           title={common.title}
+          size="lg"
         />
 
         <div className="flex w-full items-start gap-10">
