@@ -3,12 +3,11 @@
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
-import { Button } from "@/shared/ui/button";
-
 import { useAuthStore } from "@/entities/auth/model/auth-store";
 import { useTourismContentDetail } from "@/entities/tourism-content/api/tourism-content-queries";
 import { usePlanCartStore } from "@/entities/tourism-content/model/plan-cart-store";
 import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
+import { TourismContentSatisfactionNotice } from "@/entities/tourism-content/ui/tourism-content-satisfaction-notice";
 
 import { LoginModal } from "@/widgets/auth-modal";
 import { TourismContentCarouselSection } from "@/widgets/tourism-content-carousel";
@@ -18,89 +17,6 @@ import {
   useWorkshopSearchStore,
   WorkshopSearchCard,
 } from "@/widgets/workshop-search-bar";
-
-/**
- * `WorkshopSearchCard` 상단 안내 영역에 들어갈 만족도 콘텐츠.
- *
- * 날짜(`month`)·인원 둘 다 store에서, 만족도는 tourism-content 엔티티에서 —
- * 서로 다른 위젯의 데이터를 결합해야 해서 app 레이어(이 라우트)에서 조립합니다.
- *
- * `satisfaction`은 비로그인 회원에게 `null`로 내려옵니다
- * (docs/tourism-content-display-fields.md). 로그인 상태에서도 `null`일 수
- * 있어(목 모드는 이 경로 확인을 위해 일부러 4건 중 1건을 `null`로 채워둠 —
- * docs/problem/backend-full-mock-mode.md), "조회 중"과 "값이 없음"을
- * `totalScore === undefined` 하나로 합쳐 판단하면 로그인 여부·데이터 유무와
- * 무관하게 로딩 스켈레톤이 영원히 표시됩니다. 세 상태를 분리합니다.
- */
-function SatisfactionNotice({
-  isPending,
-  isAuthenticated,
-  totalScore,
-  onLoginClick,
-  reasons,
-}: {
-  isPending: boolean;
-  isAuthenticated: boolean;
-  totalScore?: number;
-  onLoginClick: () => void;
-  reasons?: string[];
-}) {
-  if (isPending) {
-    return (
-      <div className="h-11.25 w-full animate-pulse rounded-lg bg-gradient-to-r from-zinc-300 to-zinc-100" />
-    );
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <Button
-        variant="ghost"
-        onClick={onLoginClick}
-        className="h-auto w-full flex-col items-start justify-start gap-1 rounded-xl border border-zinc-200 p-3 text-left whitespace-normal"
-      >
-        <p className="text-body-small-bold text-zinc-800">
-          로그인하면 이 콘텐츠의 워크샵 예상 만족도를 볼 수 있어요.
-        </p>
-      </Button>
-    );
-  }
-
-  if (totalScore === undefined) {
-    return (
-      <div className="flex w-full flex-col gap-1 rounded-xl border border-zinc-200 p-3">
-        <p className="text-body-small-bold text-zinc-800">
-          아직 이 콘텐츠의 만족도를 계산할 데이터가 부족해요.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex w-full flex-col gap-1 rounded-xl border border-zinc-200 p-3">
-      <p className="text-body-small-bold text-zinc-800">
-        워크샵 예상 만족도 {Math.round(totalScore)}%
-      </p>
-      {/* 네 구성요소가 전부 중립값(imputed)이면 `reasons`가 빈 배열로 옵니다
-          (undefined 아님) — length로 판단해야지 배열 자체의 진리값(빈 배열도
-          truthy)으로 판단하면 이 케이스에서 안내 문구가 통째로 사라집니다. */}
-      {reasons && reasons.length > 0 ? (
-        <ul className="list-disc pl-5.25">
-          {reasons.map((reason) => (
-            <li key={reason} className="text-body-small text-zinc-500">
-              {reason}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <ul className="list-disc pl-5.25">
-          <li className="text-body-small text-zinc-500">
-            인기도·연령 적합도·체류 적합도·쾌적도를 종합해 예상한 값이에요.
-          </li>
-        </ul>
-      )}
-    </div>
-  );
-}
 
 export default function ContentDetailPage() {
   const { contentId } = useParams<{ contentId: string }>();
@@ -176,7 +92,7 @@ export default function ContentDetailPage() {
             noticeText="날짜를 입력하고 예상 만족도를 확인하세요."
             onSearch={handleSearch}
             satisfactionSlot={
-              <SatisfactionNotice
+              <TourismContentSatisfactionNotice
                 isPending={
                   !isAuthHydrated ||
                   (hasSearchInput && satisfactionQuery.isPending)

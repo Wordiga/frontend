@@ -5,6 +5,7 @@ import { Check, Plus } from "lucide-react";
 import { MAX_SELECTED_CONTENT_COUNT } from "@/shared/config/plan-limits";
 import { Button } from "@/shared/ui/button";
 
+import { useAuthStore } from "@/entities/auth/model/auth-store";
 import { usePlanCartStore } from "@/entities/tourism-content/model/plan-cart-store";
 import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
 import { TourismContentDetailPanel } from "@/entities/tourism-content/ui/tourism-content-detail-panel";
@@ -30,6 +31,9 @@ export function PlanDesignDetailModal({
   onClose,
   onUnauthenticatedWish,
 }: Props) {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isAuthPending = useAuthStore((state) => !state.isHydrated);
+
   const cartItems = usePlanCartStore((state) => state.items);
   const addToCart = usePlanCartStore((state) => state.addItem);
   const removeFromCart = usePlanCartStore((state) => state.removeItem);
@@ -75,6 +79,9 @@ export function PlanDesignDetailModal({
       regionName={regionName}
       onClose={onClose}
       actionSlot={addToPlanButton}
+      isAuthenticated={isAuthenticated}
+      isAuthPending={isAuthPending}
+      onLoginClick={onUnauthenticatedWish}
       wishlistSlot={
         <WishlistButton
           contentId={content.contentId}

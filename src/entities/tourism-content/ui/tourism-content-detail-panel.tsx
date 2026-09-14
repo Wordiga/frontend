@@ -18,7 +18,7 @@ import {
 
 import { TourismContentDetailGallery } from "./tourism-content-detail-gallery";
 import { TourismContentDetailInfo } from "./tourism-content-detail-info";
-import { TourismContentFitScore } from "./tourism-content-fit-score";
+import { TourismContentSatisfactionNotice } from "./tourism-content-satisfaction-notice";
 
 interface Props {
   content: TourismContentSummary;
@@ -36,6 +36,16 @@ interface Props {
   /** 기본 위치(`inset-y-4 left-4`)를 덮어씁니다 — 호출부 화면에 이미 다른
    * 오버레이(예: 편집 모드 sticky 헤더)가 있어 겹치지 않게 다시 잡아야 할 때. */
   positionClassName?: string;
+  /** 만족도 카드의 로그인 상태. 인증 스토어(`entities/auth`)는 형제
+   * 엔티티라 이 패널(entities)이 직접 import할 수 없어 호출부(widgets)가
+   * 전달합니다. */
+  isAuthenticated: boolean;
+  /** 인증 상태 확인 전(auth store hydration 전)이면 true — 만족도 카드가
+   * "비로그인"으로 잘못 단정하지 않도록 스켈레톤을 보여줍니다. 이미 인증이
+   * 확정된 화면(로그인 전용 라우트)이라면 생략해도 됩니다. */
+  isAuthPending?: boolean;
+  /** 비로그인 상태에서 만족도 카드를 눌렀을 때 (예: 로그인 모달 열기). */
+  onLoginClick?: () => void;
 }
 
 /**
@@ -69,6 +79,9 @@ export function TourismContentDetailPanel({
   actionSlot,
   wishlistSlot,
   positionClassName,
+  isAuthenticated,
+  isAuthPending,
+  onLoginClick,
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
@@ -192,9 +205,13 @@ export function TourismContentDetailPanel({
             <div className="flex flex-col gap-4 px-4 pt-4 pb-6">
               <div ref={ctaRef}>{actionSlot}</div>
 
-              {content.satisfaction && (
-                <TourismContentFitScore satisfaction={content.satisfaction} />
-              )}
+              <TourismContentSatisfactionNotice
+                isPending={isAuthPending}
+                isAuthenticated={isAuthenticated}
+                totalScore={data.satisfaction?.totalScore}
+                reasons={data.satisfaction?.reasons}
+                onLoginClick={onLoginClick}
+              />
 
               <TourismContentDetailInfo rows={detailRows} />
 
