@@ -25,6 +25,7 @@ interface Props {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   style?: CSSProperties;
+  className?: string;
   /** 드래그 중인 카드는 104% 확대(일정생성 페이지 작업.txt 명시). */
   isDragging?: boolean;
   dragHandle?: DragHandleProps;
@@ -52,6 +53,7 @@ export const PlanDetailEditCard = forwardRef<HTMLDivElement, Props>(
       checked,
       onCheckedChange,
       style,
+      className,
       isDragging,
       dragHandle,
       onChangeAccommodation,
@@ -71,6 +73,7 @@ export const PlanDetailEditCard = forwardRef<HTMLDivElement, Props>(
         className={cn(
           "flex w-full items-center gap-3 rounded-2xl border border-black-6 bg-white p-3",
           isDragging && "scale-[1.04] shadow-lg",
+          className,
         )}
       >
         <Checkbox

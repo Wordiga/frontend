@@ -1,8 +1,14 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
+
+import { cn } from "@/shared/lib/utils";
 
 import type { PlanDay } from "@/entities/plan/model/types";
 
 import { PlanDetailCard } from "./plan-detail-card";
+import {
+  PlanDetailRailBadge,
+  PlanDetailRailLine,
+} from "./plan-detail-rail-badge";
 import { PlanDetailTimeCard } from "./plan-detail-time-card";
 
 interface Props {
@@ -17,11 +23,14 @@ interface Props {
 /**
  * 일자 하나 (Figma node-id=1649-11921 "Day List"). 카드 사이사이에 이동시간을 넣습니다.
  *
- * 번호 배지는 카드 테두리 **밖** 왼쪽에 별도로 그립니다 — Figma를 실측해보니
- * 배지가 카드와 같은 테두리 상자 안에 있지 않고, 카드 왼쪽에 간격을 두고
- * 떨어져 있어 아래로 쭉 이어지는 "타임라인" 느낌을 줍니다. 카드 사이 이동시간
- * 배지(`PlanDetailTimeCard`)도 이 번호 배지와 같은 왼쪽 위치에서 시작해
- * 세로 줄이 자연스럽게 이어지는 것처럼 보입니다.
+ * 번호 배지 칸(28px)과 카드 칸(1fr)을 `grid`로 나눠 각 행의 높이를 카드 쪽에
+ * 맞춰 자동으로 맞춥니다 — 배지 칸은 grid 기본 `align-items: stretch`로 같은
+ * 행의 카드와 항상 같은 높이가 되므로, 그 안에서 배지 아래 `flex-1` 줄을
+ * 그리면 카드 높이가 제각각이어도(썸네일 유무, 제목 줄바꿈 등) JS 측정 없이
+ * 다음 배지까지 정확히 이어집니다. 이동시간 배지(`PlanDetailTimeCard`)가 있는
+ * 행도 같은 grid 행이라 배지 칸이 비어 있어도 줄이 그 구간을 통과합니다.
+ * 카드에 준 `mb-3`(마지막 카드 제외)가 grid 행 높이에도 포함되므로 간격
+ * 구간까지 선이 자연스럽게 늘어납니다.
  */
 export function PlanDetailDayList({ day, headingRef, headingAction }: Props) {
   return (
@@ -37,23 +46,30 @@ export function PlanDetailDayList({ day, headingRef, headingAction }: Props) {
         {headingAction}
       </div>
 
-      <div className="flex flex-col gap-3">
-        {day.contents.map((content, index) => (
-          <div key={content.contentId} className="flex flex-col">
-            {index > 0 && content.travelTimeMinutes !== null && (
-              <PlanDetailTimeCard
-                travelTimeMinutes={content.travelTimeMinutes}
-                travelDistanceMeters={content.travelDistanceMeters}
+      <div className="grid grid-cols-[28px_1fr] gap-x-3">
+        {day.contents.map((content, index) => {
+          const isLast = index === day.contents.length - 1;
+
+          return (
+            <Fragment key={content.contentId}>
+              {index > 0 && content.travelTimeMinutes !== null && (
+                <>
+                  <PlanDetailRailLine />
+                  <PlanDetailTimeCard
+                    travelTimeMinutes={content.travelTimeMinutes}
+                    travelDistanceMeters={content.travelDistanceMeters}
+                  />
+                </>
+              )}
+
+              <PlanDetailRailBadge index={index} isLast={isLast} />
+              <PlanDetailCard
+                content={content}
+                className={cn(!isLast && "mb-3")}
               />
-            )}
-            <div className="flex w-full items-start gap-3">
-              <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white">
-                <span className="text-body-small-bold">{index + 1}</span>
-              </div>
-              <PlanDetailCard content={content} className="flex-1" />
-            </div>
-          </div>
-        ))}
+            </Fragment>
+          );
+        })}
       </div>
     </section>
   );

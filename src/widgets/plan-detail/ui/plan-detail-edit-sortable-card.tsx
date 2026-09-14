@@ -13,6 +13,7 @@ interface Props {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   onChangeAccommodation?: () => void;
+  className?: string;
 }
 
 /**
@@ -28,6 +29,7 @@ export function PlanDetailEditSortableCard({
   checked,
   onCheckedChange,
   onChangeAccommodation,
+  className,
 }: Props) {
   const isAccommodation =
     content.contentTypeId === ACCOMMODATION_CONTENT_TYPE_ID;
@@ -48,6 +50,7 @@ export function PlanDetailEditSortableCard({
       onCheckedChange={onCheckedChange}
       dragHandle={{ attributes, listeners }}
       onChangeAccommodation={onChangeAccommodation}
+      className={className}
       style={{
         transform: CSS.Transform.toString(transform),
         transition: transition ?? undefined,
