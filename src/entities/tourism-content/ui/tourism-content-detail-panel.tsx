@@ -10,14 +10,15 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
 import { useTourismContentDetail } from "@/entities/tourism-content/api/tourism-content-queries";
+import { getDetailGalleryImages } from "@/entities/tourism-content/lib/detail-gallery-images";
 import { buildDetailRows } from "@/entities/tourism-content/lib/intro-display";
 import {
   CONTENT_TYPE_LABEL,
   type TourismContentSummary,
 } from "@/entities/tourism-content/model/types";
 
-import { TourismContentDetailGallery } from "./tourism-content-detail-gallery";
 import { TourismContentDetailInfo } from "./tourism-content-detail-info";
+import { TourismContentGalleryGrid } from "./tourism-content-gallery-grid";
 import { TourismContentSatisfactionNotice } from "./tourism-content-satisfaction-notice";
 
 interface Props {
@@ -197,9 +198,14 @@ export function TourismContentDetailPanel({
 
         {data && (
           <>
-            <TourismContentDetailGallery
-              images={data.images}
+            <TourismContentGalleryGrid
+              images={getDetailGalleryImages(
+                data.common,
+                data.images,
+                content.title,
+              )}
               title={content.title}
+              size="sm"
             />
 
             <div className="flex flex-col gap-4 px-4 pt-4 pb-6">

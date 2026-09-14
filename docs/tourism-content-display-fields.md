@@ -10,11 +10,11 @@
 
 ## 공통 필드 (관광타입 무관)
 
-| 응답 위치      | 필드                                            | 비고                                                                                            |
-| -------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `common`       | `title`, `tel`, `homepage`, `addr1`, `overview` |                                                                                                 |
-| `images[]`     | `imageUrl`, `imageName`                         | 실응답 필드는 이 외에 `copyrightTypeCode`, `serialNumber`, `thumbnailUrl`도 있으나 화면엔 안 씀 |
-| `satisfaction` | `totalScore`                                    | 회원 미로그인 시 `null`                                                                         |
+| 응답 위치      | 필드                                                          | 비고                                                                                                              |
+| -------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `common`       | `title`, `tel`, `homepage`, `firstImage`, `addr1`, `overview` | `firstImage`는 상세 갤러리 최상단에 우선 노출하고 `images[]`를 뒤에 이어붙임 (`images[]`가 비어 있는 콘텐츠 대응) |
+| `images[]`     | `imageUrl`, `imageName`                                       | 실응답 필드는 이 외에 `copyrightTypeCode`, `serialNumber`, `thumbnailUrl`도 있으나 화면엔 안 씀                   |
+| `satisfaction` | `totalScore`                                                  | 회원 미로그인 시 `null`                                                                                           |
 
 ### ⚠️ `images[]`의 `alt` 필드는 실존하지 않음 — 코드 수정 필요
 
