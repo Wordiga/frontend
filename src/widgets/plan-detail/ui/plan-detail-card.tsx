@@ -64,12 +64,12 @@ export function PlanDetailCard({ content, className }: Props) {
           </p>
 
           <div className="text-body-medium flex flex-col gap-1 text-zinc-600">
-            {timeRangeLabel && (
+            {/* {timeRangeLabel && (
               <span className="flex items-center gap-1">
                 <TimeIcon className="size-4" />
                 {timeRangeLabel}
               </span>
-            )}
+            )} */}
             <span className="flex items-center gap-1">
               <Banknote className="size-4" />
               {formatTotalContentCost(content.estimatedCost)}
