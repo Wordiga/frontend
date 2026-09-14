@@ -10,12 +10,27 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 
-import { useTourismContentList } from "@/entities/tourism-content/api/tourism-content-queries";
-import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
+import {
+  useSigunguList,
+  useTourismCategories,
+  useTourismContentList,
+} from "@/entities/tourism-content/api/tourism-content-queries";
+import type {
+  TourismContentSummary,
+  TourismThemeCode,
+} from "@/entities/tourism-content/model/types";
 
 import { ACCOMMODATION_CONTENT_TYPE_ID } from "../model/plan-detail-helpers";
 
+import { PlanDetailAddContentFilters } from "./plan-detail-add-content-filters";
+import { PlanDetailAddContentPagination } from "./plan-detail-add-content-pagination";
 import { PlanDetailAddContentRow } from "./plan-detail-add-content-row";
+
+/** "장소 추가" 모드의 기본 테마 탭. */
+const DEFAULT_ADD_THEME: TourismThemeCode = "ATTRACTION_EXPERIENCE";
+
+/** 목록 조회 페이지 크기. */
+const PAGE_SIZE = 20;
 
 interface Props {
   mode: "add" | "accommodation";
@@ -25,11 +40,11 @@ interface Props {
   visitMonth: string;
   participantCount: number;
   /**
-   * 이 일정이 속한 시군구 코드. 검색 결과를 일정 지역 주변으로 좁히는 데
-   * 씁니다(백엔드 PR #47 프론트 가이드 —
-   * docs/issue/2026-09-12-backend-pr47-review.md 4번). 호출부가 일정
-   * 콘텐츠의 `addr1`로 역추출한 값이라 못 찾으면 `null`이고, 그때는
-   * 필터 없이 검색합니다(지역 없이도 검색 자체는 되어야 하므로).
+   * 이 일정이 속한 시군구 코드. 시군구 필터의 **초기값**으로만 씁니다(백엔드
+   * PR #47 프론트 가이드 — docs/issue/2026-09-12-backend-pr47-review.md 4번).
+   * 호출부가 일정 콘텐츠의 `addr1`로 역추출한 값이라 못 찾으면 `null`이고,
+   * 그때는 필터 없이 검색합니다. 사용자가 모달 안에서 다른 시군구로 자유롭게
+   * 바꿀 수 있습니다(잠금 아님, 2026-09-15 필터 추가 작업 결정).
    */
   lDongSignguCd: string | null;
   isAddContentFull: boolean;
@@ -61,9 +76,14 @@ const REVEAL_TRANSITION = {
  * "장소 추가" / "숙소 변경" 모달 (일정생성 페이지 작업.txt "장소 추가 모달",
  * node-id=1935-22161/-23421/2008-24092/1935-23406). 편집 모드에서만 엽니다.
  *
- * 지시서에 지역·테마 필터는 없고 검색창만 있어 결과는 키워드 검색 결과(또는
- * 키워드가 없을 때는 인기순 기본 목록)만 보여줍니다 — 일정설계 화면처럼
- * 지역/테마 탭을 두지 않았습니다(모달에 그런 UI가 없음).
+ * 원래 지시서엔 지역·테마 필터가 없어 검색창만 구현했었는데, 2026-09-15에
+ * 시군구·카테고리 필터와 페이지네이션을 추가해 달라는 요청을 받았습니다(이
+ * 추가분엔 Figma 목업이 없어 `/plan`=plan-design 화면의 같은 필터 UI를 이
+ * 모달 폭에 맞게 새로 옮김 — `docs/plan-detail-handoff.md` 참고). "장소 추가"는
+ * 관광지/체험·맛집/카페 2개 테마 탭 + 카테고리 칩을 갖고(숙소는 "숙소 변경"
+ * 모달의 몫이라 탭에서 제외), "숙소 변경"은 테마 탭 없이 숙소 세부 카테고리
+ * 칩만 있습니다. 시군구 필터 초기값은 호출부가 넘긴 `lDongSignguCd`(일정
+ * 지역)이고 사용자가 자유롭게 바꿀 수 있습니다.
  *
  * **위치는 `/plan` 장바구니 상세 모달과 같은 원리**입니다 —
  * `plan-design-map.tsx`의 `detailModalSlot`처럼 이 컴포넌트를 호출부(우측
@@ -86,17 +106,41 @@ export function PlanDetailAddContentModal({
   positionClassName,
 }: Props) {
   const [keyword, setKeyword] = useState("");
+  const [sigunguCode, setSigunguCode] = useState<string | null>(lDongSignguCd);
+  const [activeTheme, setActiveTheme] =
+    useState<TourismThemeCode>(DEFAULT_ADD_THEME);
+  const [selectedCategoryCode, setSelectedCategoryCode] = useState<
+    string | null
+  >(null);
+  const [page, setPage] = useState(1);
+
+  const { data: sigunguList } = useSigunguList();
+  const { data: themeCategoryGroups } = useTourismCategories();
+
+  // add 모드는 활성 테마의 카테고리, accommodation 모드는 숙소(LODGING)
+  // 카테고리를 보여줍니다 — 숙소는 이미 contentTypeId로 고정돼 있어 테마 탭이
+  // 따로 없습니다.
+  const categoryThemeCode: TourismThemeCode =
+    mode === "accommodation" ? "LODGING" : activeTheme;
+  const categories =
+    themeCategoryGroups?.find((group) => group.theme.code === categoryThemeCode)
+      ?.categories ?? [];
 
   const { data, isPending, isError, error } = useTourismContentList({
     keyword: keyword.trim() || undefined,
     type: keyword.trim() ? undefined : "POPULAR",
+    theme: mode === "add" ? activeTheme : undefined,
+    category: selectedCategoryCode ? [selectedCategoryCode] : undefined,
     contentTypeId:
       mode === "accommodation" ? ACCOMMODATION_CONTENT_TYPE_ID : undefined,
     capacitySatisfied: mode === "accommodation" ? true : undefined,
     visitMonth,
     participantCount,
-    lDongSignguCd: lDongSignguCd ?? undefined,
-    size: 20,
+    lDongSignguCd: sigunguCode ?? undefined,
+    // 백엔드 page는 0부터입니다. 화면은 1부터 세므로 여기서만 변환합니다
+    // (plan-design-section.tsx와 동일한 패턴).
+    page: page - 1,
+    size: PAGE_SIZE,
   });
 
   // 담기/선택 클릭 즉시 목록에서 사라지도록, 서버가 돌려준 목록에서 이미
@@ -107,6 +151,32 @@ export function PlanDetailAddContentModal({
   );
 
   const title = mode === "accommodation" ? "숙소 변경" : "장소 추가";
+
+  const handleKeywordChange = (value: string) => {
+    setKeyword(value);
+    setPage(1);
+  };
+
+  const handleSigunguChange = (code: string | null) => {
+    setSigunguCode(code);
+    setPage(1);
+  };
+
+  const handleThemeChange = (theme: TourismThemeCode) => {
+    setActiveTheme(theme);
+    setSelectedCategoryCode(null);
+    setPage(1);
+  };
+
+  const handleCategorySelect = (code: string) => {
+    setSelectedCategoryCode(code);
+    setPage(1);
+  };
+
+  const handleClearCategories = () => {
+    setSelectedCategoryCode(null);
+    setPage(1);
+  };
 
   const handleSelect = (content: TourismContentSummary) => {
     if (mode === "accommodation") {
@@ -151,14 +221,27 @@ export function PlanDetailAddContentModal({
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
           <Input
             value={keyword}
-            onChange={(event) => setKeyword(event.target.value)}
+            onChange={(event) => handleKeywordChange(event.target.value)}
             placeholder="장소명 검색"
             className="h-10 rounded-full pl-9"
           />
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+      <PlanDetailAddContentFilters
+        sigunguList={sigunguList ?? []}
+        selectedSigunguCode={sigunguCode}
+        onSigunguChange={handleSigunguChange}
+        mode={mode}
+        activeTheme={activeTheme}
+        onThemeChange={handleThemeChange}
+        categories={categories}
+        selectedCategoryCode={selectedCategoryCode}
+        onCategorySelect={handleCategorySelect}
+        onClearCategories={handleClearCategories}
+      />
+
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-4">
         {isPending && (
           <div className="flex flex-col gap-3" aria-hidden>
             {Array.from({ length: 4 }, (_, index) => (
@@ -208,6 +291,15 @@ export function PlanDetailAddContentModal({
           <p className="text-body-small pt-3 text-center text-zinc-500">
             최대 {MAX_SELECTED_CONTENT_COUNT}개까지 담을 수 있습니다.
           </p>
+        )}
+
+        {!isPending && !isError && (data?.totalPages ?? 0) > 1 && (
+          <PlanDetailAddContentPagination
+            page={page}
+            hasNext={data?.hasNext ?? false}
+            totalPages={data?.totalPages ?? null}
+            onPageChange={setPage}
+          />
         )}
       </div>
     </motion.div>
