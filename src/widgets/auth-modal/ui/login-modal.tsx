@@ -1,7 +1,9 @@
 "use client";
 
 import { ComponentProps, ReactElement } from "react";
+import { usePathname } from "next/navigation";
 
+import { loginReturnPath } from "@/shared/lib/login-return-path";
 import {
   Dialog,
   DialogContent,
@@ -27,9 +29,26 @@ interface LoginModalProps extends Omit<
   children?: ReactElement;
 }
 
-export const LoginModal = ({ children, ...props }: LoginModalProps) => {
+export const LoginModal = ({
+  children,
+  onOpenChange,
+  ...props
+}: LoginModalProps) => {
+  const pathname = usePathname();
+
+  // 트리거(헤더의 "로그인/회원가입" 버튼) 클릭으로 열릴 때 현재 경로를 저장해둡니다.
+  // controlled 모드에서 부모가 `open`을 직접 바꿔 여는 경우(예: 비로그인 하트 클릭)는
+  // Base UI가 이 콜백을 호출하지 않으므로, 그 호출부들이 각자 직접 저장해야 합니다.
+  const handleOpenChange: NonNullable<LoginModalProps["onOpenChange"]> = (
+    open,
+    eventDetails,
+  ) => {
+    if (open) loginReturnPath.save(pathname);
+    onOpenChange?.(open, eventDetails);
+  };
+
   return (
-    <Dialog {...props}>
+    <Dialog {...props} onOpenChange={handleOpenChange}>
       {children && <DialogTrigger render={children} />}
 
       <DialogContent className="ring-none! w-[480px] gap-y-8 rounded-2xl px-6 py-16 ring-0!">

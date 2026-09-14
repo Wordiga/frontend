@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { LOGIN_REQUIRED_PATH } from "@/shared/config/routes";
+import { loginReturnPath } from "@/shared/lib/login-return-path";
 
 import { useAuthStore } from "../model/auth-store";
 
@@ -18,14 +19,16 @@ import { useAuthStore } from "../model/auth-store";
  */
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const isHydrated = useAuthStore((state) => state.isHydrated);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   useEffect(() => {
     if (isHydrated && !isAuthenticated) {
+      loginReturnPath.save(pathname);
       router.replace(LOGIN_REQUIRED_PATH);
     }
-  }, [isHydrated, isAuthenticated, router]);
+  }, [isHydrated, isAuthenticated, pathname, router]);
 
   if (!isHydrated || !isAuthenticated) {
     return null; // 필요 시 스켈레톤/스피너로 교체

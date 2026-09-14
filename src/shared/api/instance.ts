@@ -1,5 +1,6 @@
 import { env } from "@/shared/config/env";
 import { LOGIN_REQUIRED_PATH } from "@/shared/config/routes";
+import { loginReturnPath } from "@/shared/lib/login-return-path";
 import { tokenStorage } from "@/shared/lib/token-storage";
 
 import { ApiError, type ApiErrorPayload } from "./api-error";
@@ -61,6 +62,7 @@ function buildQueryString(params?: QueryParams) {
 function handleUnauthorized() {
   tokenStorage.remove();
   if (typeof window !== "undefined") {
+    loginReturnPath.save(window.location.pathname);
     window.location.href = LOGIN_REQUIRED_PATH;
   }
 }

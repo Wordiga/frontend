@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
+
+import { loginReturnPath } from "@/shared/lib/login-return-path";
 
 import type { WorkshopSearchCondition } from "@/features/generate-plan/model/types";
 
@@ -20,9 +23,16 @@ import { useWorkshopSearchStore } from "@/widgets/workshop-search-bar";
  * `PlanDesignSection`에 값으로 내려주는 조립은 그래서 app 레이어인 여기서 합니다.
  */
 export default function PlanPage() {
+  const pathname = usePathname();
   // 비로그인 사용자가 하트를 누르거나 일정 생성을 눌렀을 때 로그인을 유도합니다
   // (메인화면과 같은 패턴 — 같은 로그인 모달을 재사용합니다).
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+
+  // 로그인 완료 후 이 화면으로 돌아오도록 현재 경로를 저장해둡니다.
+  const openLoginModal = () => {
+    loginReturnPath.save(pathname);
+    setIsLoginOpen(true);
+  };
 
   // genderRatio는 최종적으로 보내지 않기로 결정했습니다(2026-09-13 확정,
   // checklist/team-review-pending.md T-4) — 검색 UI는 그대로 두고, 백엔드
@@ -39,8 +49,8 @@ export default function PlanPage() {
     <>
       <PlanDesignSection
         searchCondition={searchCondition}
-        onUnauthenticatedWish={() => setIsLoginOpen(true)}
-        onUnauthenticatedGenerate={() => setIsLoginOpen(true)}
+        onUnauthenticatedWish={openLoginModal}
+        onUnauthenticatedGenerate={openLoginModal}
       />
       <LoginModal open={isLoginOpen} onOpenChange={setIsLoginOpen} />
     </>
