@@ -163,7 +163,7 @@ export function PlanDetailHeader({
           />
         ) : (
           <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
-            <h1 className="text-heading-small truncate text-zinc-900">
+            <h1 className="text-heading-large truncate text-zinc-900">
               {plan.title}
             </h1>
             <PlanDetailTitleMenu onRename={() => setIsRenaming(true)} />
@@ -211,7 +211,7 @@ export function PlanDetailHeader({
             className="overflow-hidden"
           >
             <div className="flex flex-col gap-4">
-              <div className="text-body-small flex flex-col gap-1.5 text-zinc-600">
+              <div className="text-body-medium flex flex-col gap-1.5 text-zinc-600">
                 <div className="flex items-center gap-1">
                   <span>
                     {formatPeriodLabel(plan.visitMonth, plan.stayDays)}
@@ -225,9 +225,7 @@ export function PlanDetailHeader({
                 {totalAmount && (
                   <div className="flex items-center gap-1">
                     <span className="text-zinc-500">예상 비용</span>
-                    <span className="text-body-small-bold text-zinc-700">
-                      {totalAmount}
-                    </span>
+                    <span>{totalAmount}</span>
                     {perPersonAmount && (
                       <>
                         <span>·</span>
