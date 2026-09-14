@@ -1,7 +1,7 @@
 import type { PlanContent, PlanDay } from "@/entities/plan/model/types";
 
 export { formatPeriodLabel } from "@/entities/plan/lib/format-period-label";
-export { formatContentCost } from "@/shared/lib/format-content-cost";
+export { formatTotalContentCost } from "@/shared/lib/format-content-cost";
 
 /** 숙박(32) 콘텐츠. 헤더의 "숙소" 줄과 편집 모드의 숙소 카드 checkbox 비활성화에 씁니다. */
 export const ACCOMMODATION_CONTENT_TYPE_ID = "32";
