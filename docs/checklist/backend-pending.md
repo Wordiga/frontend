@@ -38,12 +38,13 @@
 GitHub 이슈로 기록돼 있습니다 → [problem/personalized-iswished-backend-bug.md](../problem/personalized-iswished-backend-bug.md)
 개인화 추천 화면 착수 **전에** 처리돼야 합니다.
 
-### ☐ A-5. 콘텐츠 상세 조회(`GET /api/v1/tourism/contents/{contentId}`) 응답에 `isWished`를 줄 계획이 있는가?
+### ~~A-5. 콘텐츠 상세 조회(`GET /api/v1/tourism/contents/{contentId}`) 응답에 `isWished`를 줄 계획이 있는가?~~ — 해결됨 (2026-09-14)
 
-목록 API(API 1)에는 `isWished`가 있는데 상세 API(API 2)에는 없습니다 (`api-spec.md` 응답 표 전체 확인, 실 서버 응답도 동일).
+목록 API처럼 로그인 상태로 조회하면 상세 API도 `isWished`를 내려주도록 백엔드가 수정했습니다.
+프론트도 이 호출에서 뺐던 `auth: false`를 제거해 토큰을 같이 보내도록 맞췄습니다 — 비로그인
+조회는 여전히 200이 오되 `isWished`가 `undefined`입니다.
 
-- **현재 프론트 동작**: 콘텐츠 상세 화면의 하트는 항상 빈 상태로 시작합니다. 로그인 후 실제로는 위시에 담아둔 콘텐츠여도 최초 진입 시 빈 하트로 보이고, 눌러야 다시 반영됩니다
-- **관련 코드**: [tourism-content-detail-header.tsx](../../src/widgets/tourism-content-detail/ui/tourism-content-detail-header.tsx)
+- **관련 코드**: [tourism-content-api.ts](../../src/entities/tourism-content/api/tourism-content-api.ts), [tourism-content-detail-header.tsx](../../src/widgets/tourism-content-detail/ui/tourism-content-detail-header.tsx)
 
 ### ~~A-6. 관광 콘텐츠 목록 응답에 총 개수를 추가해 줄 수 있는가?~~ — 해결됨 (2026-09-12)
 
