@@ -6,7 +6,10 @@ import { cn } from "@/shared/lib/utils";
 import type { PlanContent } from "@/entities/plan/model/types";
 import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content/model/types";
 
-import { formatTotalContentCost } from "../model/plan-detail-helpers";
+import {
+  formatContentTimeRange,
+  formatTotalContentCost,
+} from "../model/plan-detail-helpers";
 
 interface Props {
   content: PlanContent;
@@ -27,10 +30,6 @@ interface Props {
  * ⚠️ 실내여부·우천시 추천 배지(Figma의 "Sub Contents" 줄)는 백엔드가 아직 안 줘서
  * 구현하지 않았습니다(작업 지시서 명시) → `docs/checklist/backend-pending.md`에 기록.
  *
- * ⚠️ 썸네일 이미지가 없습니다 — `PlanContent` 응답(api-spec.md 7·9)에 이미지 필드
- * 자체가 없어(관광 콘텐츠 상세를 다시 조회해야 얻을 수 있음) 타입 아이콘
- * placeholder로 대체했습니다 → `docs/checklist/backend-pending.md` A-8.
- *
  * ⚠️ 비용 앞 원화 아이콘(`Banknote`)은 디자인 시스템에 원화 아이콘 asset이 없어
  * lucide-react로 임시 대체했습니다 — 디자이너 asset이 오면 교체하세요.
  */
@@ -38,6 +37,10 @@ export function PlanDetailCard({ content, className }: Props) {
   const category = content.contentTypeId
     ? CONTENT_TYPE_LABEL[content.contentTypeId]
     : null;
+  const timeRangeLabel = formatContentTimeRange(
+    content.startTime,
+    content.endTime,
+  );
 
   return (
     <div
@@ -60,14 +63,13 @@ export function PlanDetailCard({ content, className }: Props) {
             )}
           </p>
 
-          <div className="text-body-medium flex items-center gap-1 text-zinc-600">
-            {content.startTime && (
+          <div className="text-body-medium flex flex-col gap-1 text-zinc-600">
+            {timeRangeLabel && (
               <span className="flex items-center gap-1">
                 <TimeIcon className="size-4" />
-                {content.startTime}
+                {timeRangeLabel}
               </span>
             )}
-            {content.startTime && <span>·</span>}
             <span className="flex items-center gap-1">
               <Banknote className="size-4" />
               {formatTotalContentCost(content.estimatedCost)}
