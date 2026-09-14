@@ -1,14 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { renderAsync } from "docx-preview";
-import {
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  Loader2,
-} from "lucide-react";
+import { ChevronDown, Download } from "lucide-react";
 
 import { env } from "@/shared/config/env";
 import { Button } from "@/shared/ui/button";
@@ -105,148 +97,30 @@ async function buildMockPreviewPdf(proposal: Proposal): Promise<string> {
  * 흐름만 확인합니다.
  */
 export function PlanDetailProposalViewer({ proposal }: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState<Status>("loading");
-  const [pageIndex, setPageIndex] = useState(0);
-  const [pageCount, setPageCount] = useState(0);
-  const [mockPdfUrl, setMockPdfUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    // 리셋·비동기 작업을 전부 이 안에 두면(effect 몸통에 직접 두지 않고)
-    // "effect 안에서 곧바로 setState" 린트 규칙에 걸리지 않습니다 — 실제로는
-    // 여기도 매 실행마다 로딩 상태로 리셋한 뒤 비동기로 진행하는 게 맞는
-    // 동작이라(제안서가 바뀔 때마다 새로 불러와야 함) 규칙을 끄는 대신 이렇게
-    // 우회합니다.
-    async function run() {
-      setStatus("loading");
-      setPageIndex(0);
-      setPageCount(0);
-
-      if (env.useMockApi) {
-        try {
-          const url = await buildMockPreviewPdf(proposal);
-          if (cancelled) return;
-          setMockPdfUrl(url);
-          setStatus("ready");
-        } catch {
-          if (!cancelled) setStatus("error");
-        }
-        return;
-      }
-
-      const container = containerRef.current;
-      if (!container) return;
-      container.innerHTML = "";
-
-      try {
-        const response = await fetch(proposal.docxUrl);
-        if (!response.ok) throw new Error(`fetch failed: ${response.status}`);
-        const blob = await response.blob();
-        if (cancelled) return;
-
-        await renderAsync(blob, container, undefined, {
-          className: DOCX_CLASS,
-          inWrapper: true,
-          breakPages: true,
-        });
-        if (cancelled) return;
-
-        setPageCount(container.querySelectorAll(PAGE_SELECTOR).length);
-        setStatus("ready");
-      } catch {
-        if (!cancelled) setStatus("error");
-      }
-    }
-
-    void run();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [proposal]);
-
-  const goToPage = (index: number) => {
-    const pages = containerRef.current?.querySelectorAll(PAGE_SELECTOR);
-    const target = pages?.[index];
-    if (!target) return;
-    target.scrollIntoView({ behavior: "smooth", block: "start" });
-    setPageIndex(index);
-  };
+  const previewUrl = proposal.pdfUrl;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {/* Figma 실측 문구 그대로("해당 문서는 보기 전용입니다 ...") — 목 모드에서도
-          똑같이 보여주고, 목 모드 한정 안내는 그 아래 별도 줄로 덧붙입니다. */}
       <p className="text-body-small shrink-0 bg-sky-50 px-3 py-1.5 text-center text-sky-700">
         해당 문서는 보기 전용입니다. 내용 수정은 다운로드한 Docx 파일에서
         진행해주세요.
       </p>
-      {/* {env.useMockApi && (
-        <p className="text-body-small shrink-0 bg-amber-50 px-3 py-1.5 text-center text-amber-700">
-          목 모드 테스트용 PDF입니다 — 실제 제안서 내용이 아닙니다
-        </p>
-      )} */}
 
-      <div className="relative min-h-0 flex-1 overflow-y-auto bg-zinc-100">
-        {env.useMockApi ? (
-          mockPdfUrl && (
-            <iframe
-              src={mockPdfUrl}
-              title="제안서 미리보기(목 모드 테스트용 PDF)"
-              className="h-full w-full border-0"
-            />
-          )
+      <div className="relative min-h-0 flex-1 overflow-hidden bg-zinc-100">
+        {previewUrl ? (
+          <iframe
+            src={previewUrl}
+            title="제안서 미리보기"
+            className="h-full w-full border-0"
+          />
         ) : (
-          /* docx-preview가 직접 DOM을 그려 넣는 자리라 React 자식을 두지 않습니다. */
-          <div ref={containerRef} className="flex flex-col items-center" />
-        )}
-
-        {status === "loading" && (
-          <div className="absolute inset-0 flex items-center justify-center bg-zinc-100">
-            <Loader2 className="size-8 animate-spin text-zinc-400" />
-          </div>
-        )}
-
-        {status === "error" && (
           <div className="absolute inset-0 flex items-center justify-center px-6 text-center">
             <p className="text-body-medium text-zinc-500">
-              제안서를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
+              미리보기를 불러올 수 없습니다. DOCX 파일로 직접 다운로드해 주세요.
             </p>
           </div>
         )}
       </div>
-
-      {!env.useMockApi && status === "ready" && pageCount > 1 && (
-        <div className="flex shrink-0 items-center justify-center gap-4 border-t border-zinc-100 py-3">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-md"
-            aria-label="이전 페이지"
-            disabled={pageIndex <= 0}
-            onClick={() => goToPage(pageIndex - 1)}
-            className="rounded-full ring-1 ring-zinc-200"
-          >
-            <ChevronLeft className="size-4" />
-          </Button>
-          <span className="text-body-small-bold text-zinc-600">
-            {pageIndex + 1} / {pageCount}
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-md"
-            aria-label="다음 페이지"
-            disabled={pageIndex >= pageCount - 1}
-            onClick={() => goToPage(pageIndex + 1)}
-            className="rounded-full ring-1 ring-zinc-200"
-          >
-            <ChevronRight className="size-4" />
-          </Button>
-        </div>
-      )}
 
       <div className="shrink-0 border-t border-zinc-100 p-3">
         <DropdownMenu>
