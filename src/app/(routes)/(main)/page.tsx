@@ -1,9 +1,10 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { LOGIN_QUERY_PARAM } from "@/shared/config/routes";
+import { loginReturnPath } from "@/shared/lib/login-return-path";
 import { Button } from "@/shared/ui/button";
 
 import { usePlanCartStore } from "@/entities/tourism-content/model/plan-cart-store";
@@ -90,8 +91,15 @@ function CartShortcutBanner({ onNavigate }: { onNavigate: () => void }) {
 
 export default function Home() {
   const router = useRouter();
+  const pathname = usePathname();
   // 비로그인 사용자가 콘텐츠 카드의 하트를 눌렀을 때 로그인을 유도합니다.
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+
+  // 로그인 모달이 뜨는 시점의 화면(현재는 항상 홈)을 저장해둬야, 로그인 완료 후 그 화면으로 돌아갑니다. `LoginQueryWatcher`가 여는 경우는 예외 — AuthGuard·401이 이미 저장해둔 실제 목적지를 여기서 홈으로 덮어쓰면 안 되므로 저장하지 않습니다.
+  const openLoginModal = () => {
+    loginReturnPath.save(pathname);
+    setIsLoginOpen(true);
+  };
 
   const handleSearch = () => {
     // 검색 조건은 `workshop-search-store`(localStorage persist)에 남아 있어
@@ -120,7 +128,7 @@ export default function Home() {
           type="SEASONAL"
           title="지금 떠나기 좋은 곳"
           description="이번 시기에 방문 수요가 높았던 충남 지역을 모았어요."
-          onUnauthenticatedWish={() => setIsLoginOpen(true)}
+          onUnauthenticatedWish={openLoginModal}
           showCost={false}
         />
 
@@ -128,7 +136,7 @@ export default function Home() {
           type="POPULAR"
           title="요즘 인기 있는 콘텐츠"
           description="소비와 체류가 활발한 충남 시군구의 대표 콘텐츠예요."
-          onUnauthenticatedWish={() => setIsLoginOpen(true)}
+          onUnauthenticatedWish={openLoginModal}
           showCost={false}
         />
       </div>

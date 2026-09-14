@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
+
+import { loginReturnPath } from "@/shared/lib/login-return-path";
 
 import { useAuthStore } from "@/entities/auth/model/auth-store";
 import { useTourismContentDetail } from "@/entities/tourism-content/api/tourism-content-queries";
@@ -21,7 +23,14 @@ import {
 export default function ContentDetailPage() {
   const { contentId } = useParams<{ contentId: string }>();
   const router = useRouter();
+  const pathname = usePathname();
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+
+  // 로그인 완료 후 이 화면으로 돌아오도록 현재 경로를 저장해둡니다.
+  const openLoginModal = () => {
+    loginReturnPath.save(pathname);
+    setIsLoginOpen(true);
+  };
 
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isAuthHydrated = useAuthStore((state) => state.isHydrated);
@@ -85,7 +94,7 @@ export default function ContentDetailPage() {
 
       <TourismContentDetailSection
         contentId={contentId}
-        onUnauthenticatedWish={() => setIsLoginOpen(true)}
+        onUnauthenticatedWish={openLoginModal}
         searchCardSlot={
           <WorkshopSearchCard
             ctaLabel="이 장소로 일정 설계하기"
@@ -100,7 +109,7 @@ export default function ContentDetailPage() {
                 isAuthenticated={isAuthenticated}
                 totalScore={satisfactionQuery.data?.satisfaction?.totalScore}
                 reasons={satisfactionQuery.data?.satisfaction?.reasons}
-                onLoginClick={() => setIsLoginOpen(true)}
+                onLoginClick={openLoginModal}
               />
             }
           />
@@ -111,7 +120,7 @@ export default function ContentDetailPage() {
             referenceContentId={contentId}
             title="이런 관광지는 어때요?"
             description="함께 둘러보기 좋은 콘텐츠예요."
-            onUnauthenticatedWish={() => setIsLoginOpen(true)}
+            onUnauthenticatedWish={openLoginModal}
           />
         }
       />
