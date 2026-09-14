@@ -31,7 +31,6 @@
     "@tanstack/react-query-devtools": "^5.101.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "docx-preview": "^0.4.0",
     "embla-carousel-react": "^8.6.0",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.24.0",
