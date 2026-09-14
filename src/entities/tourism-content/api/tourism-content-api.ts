@@ -49,7 +49,7 @@ export function getTourismContentDetail(
 
   return api.get<TourismContentDetailResponse>(
     `/api/v1/tourism/contents/${contentId}`,
-    { params: { ...params }, auth: false },
+    { params: { ...params } },
   );
 }
 
