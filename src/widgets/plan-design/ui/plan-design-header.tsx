@@ -27,9 +27,9 @@ interface Props {
    * 넘기세요 — 칩 줄 자체를 그리지 않습니다.
    */
   categories: CodeName[];
-  /** 다중 선택된 카테고리 코드. 비어 있으면 "전체". */
-  selectedCategoryCodes: string[];
-  onCategoryToggle: (code: string) => void;
+  /** 단일 선택된 카테고리 코드. `null`이면 "전체". */
+  selectedCategoryCode: string | null;
+  onCategorySelect: (code: string) => void;
   onClearCategories: () => void;
 }
 
@@ -48,8 +48,8 @@ export function PlanDesignHeader({
   activeTab,
   onTabChange,
   categories,
-  selectedCategoryCodes,
-  onCategoryToggle,
+  selectedCategoryCode,
+  onCategorySelect,
   onClearCategories,
 }: Props) {
   // 지역을 고르면 팝오버를 닫아야 해서 열림 상태를 직접 들고 있습니다.
@@ -138,39 +138,38 @@ export function PlanDesignHeader({
         </nav>
       </div>
 
-      {/* 활성 테마의 세부 카테고리(다중 선택). 추천 탭은 테마가 없어 표시하지 않습니다. */}
+      {/* 활성 테마의 세부 카테고리(단일 선택). 추천 탭은 테마가 없어 표시하지 않습니다. */}
       {categories.length > 0 && (
         <div
           className="flex items-center gap-2 overflow-x-auto px-10 py-3"
+          role="radiogroup"
           aria-label="카테고리"
         >
           <Button
             type="button"
             variant="ghost"
             onClick={onClearCategories}
-            aria-current={
-              selectedCategoryCodes.length === 0 ? "true" : undefined
-            }
+            role="radio"
+            aria-checked={selectedCategoryCode === null}
             className={cn(
               CHIP_BASE,
-              selectedCategoryCodes.length === 0
-                ? CHIP_SELECTED
-                : CHIP_UNSELECTED,
+              selectedCategoryCode === null ? CHIP_SELECTED : CHIP_UNSELECTED,
             )}
           >
             전체
           </Button>
 
           {categories.map((category) => {
-            const isSelected = selectedCategoryCodes.includes(category.code);
+            const isSelected = selectedCategoryCode === category.code;
 
             return (
               <Button
                 key={category.code}
                 type="button"
                 variant="ghost"
-                onClick={() => onCategoryToggle(category.code)}
-                aria-pressed={isSelected}
+                onClick={() => onCategorySelect(category.code)}
+                role="radio"
+                aria-checked={isSelected}
                 className={cn(
                   CHIP_BASE,
                   isSelected ? CHIP_SELECTED : CHIP_UNSELECTED,

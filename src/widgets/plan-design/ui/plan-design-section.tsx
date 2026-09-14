@@ -90,9 +90,9 @@ export function PlanDesignSection({
 }: Props) {
   const [activeTab, setActiveTab] = useState<PlanTabId>(DEFAULT_PLAN_TAB);
   const [sigunguCode, setSigunguCode] = useState<string | null>(null);
-  const [selectedCategoryCodes, setSelectedCategoryCodes] = useState<string[]>(
-    [],
-  );
+  const [selectedCategoryCode, setSelectedCategoryCode] = useState<
+    string | null
+  >(null);
   const [page, setPage] = useState(1);
   const [hoveredContentId, setHoveredContentId] = useState<string | null>(null);
   const [selectedContentId, setSelectedContentId] = useState<string | null>(
@@ -140,8 +140,7 @@ export function PlanDesignSection({
     {
       type: "POPULAR",
       theme: activeThemeCode,
-      category:
-        selectedCategoryCodes.length > 0 ? selectedCategoryCodes : undefined,
+      category: selectedCategoryCode ? [selectedCategoryCode] : undefined,
       lDongSignguCd: sigunguCode ?? undefined,
       // 백엔드 `page`는 0부터입니다. 화면은 1부터 세므로 여기서 한 번만 변환합니다.
       page: page - 1,
@@ -185,7 +184,7 @@ export function PlanDesignSection({
 
   const handleTabChange = (tab: PlanTabId) => {
     setActiveTab(tab);
-    setSelectedCategoryCodes([]);
+    setSelectedCategoryCode(null);
     setPage(1);
     setSelectedContentId(null);
   };
@@ -196,18 +195,14 @@ export function PlanDesignSection({
     setSelectedContentId(null);
   };
 
-  const handleCategoryToggle = (code: string) => {
-    setSelectedCategoryCodes((current) =>
-      current.includes(code)
-        ? current.filter((selected) => selected !== code)
-        : [...current, code],
-    );
+  const handleCategorySelect = (code: string) => {
+    setSelectedCategoryCode(code);
     setPage(1);
     setSelectedContentId(null);
   };
 
   const handleClearCategories = () => {
-    setSelectedCategoryCodes([]);
+    setSelectedCategoryCode(null);
     setPage(1);
     setSelectedContentId(null);
   };
@@ -222,8 +217,8 @@ export function PlanDesignSection({
           activeTab={activeTab}
           onTabChange={handleTabChange}
           categories={activeCategories}
-          selectedCategoryCodes={selectedCategoryCodes}
-          onCategoryToggle={handleCategoryToggle}
+          selectedCategoryCode={selectedCategoryCode}
+          onCategorySelect={handleCategorySelect}
           onClearCategories={handleClearCategories}
         />
 
