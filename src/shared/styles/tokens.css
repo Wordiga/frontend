@@ -16,6 +16,9 @@
   --color-black-6: #0000000f;
   --color-red-500: #FB2C36;
   --color-red-600: #E7000B;
+  --color-brand-lv3: #5f42ff;
+  --color-brand-lv1: #00e340;
+  --color-brand-lv2: #00aeff;
   --font-family-type: Pretendard Variable;
   --radius-none: 0rem;
   --radius-sm: 0.25rem;
@@ -63,6 +66,8 @@
   --opacity-100: 1;
   --font-weights-400: 400;
   --font-weights-550: 550;
+  --brand-lv3: linear-gradient(90deg, #00e340 0%, #00aeff 50%, #5f42ff 100%);
+  --brand-lv2: linear-gradient(90deg, #00aeff 0%, #5f42ff 100%);
   --heading-large-font-family: Pretendard Variable;
   --heading-large-font-weight: 550;
   --heading-large-line-height: 140%;
