@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 
 import { Button } from "@/shared/ui/button";
 
+import { useAuthStore } from "@/entities/auth/model/auth-store";
 import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
 import { TourismContentDetailPanel } from "@/entities/tourism-content/ui/tourism-content-detail-panel";
 
@@ -37,6 +38,11 @@ export function PlanDetailContentDetailModal({
   onAdd,
   positionClassName,
 }: Props) {
+  // 이 화면(/plans/[planId])은 AuthGuard로 감싸여 있어 로그인 상태 확정
+  // 전에는 렌더되지 않습니다 — isAuthPending/onLoginClick을 따로 넘길
+  // 필요가 없습니다.
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
   const addButton = (
     <Button
       size="lg"
@@ -57,6 +63,7 @@ export function PlanDetailContentDetailModal({
       onClose={onClose}
       actionSlot={addButton}
       positionClassName={positionClassName}
+      isAuthenticated={isAuthenticated}
       wishlistSlot={
         <WishlistButton
           contentId={content.contentId}
