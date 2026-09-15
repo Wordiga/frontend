@@ -1,16 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronDown, Download, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 import { env } from "@/shared/config/env";
-import { Button } from "@/shared/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/shared/ui/dropdown-menu";
 
 import type { Proposal } from "@/entities/plan/model/types";
 
@@ -50,8 +43,7 @@ async function buildMockPreviewPdf(proposal: Proposal): Promise<string> {
 }
 
 /**
- * AI 제안서 PDF 뷰어 (Figma node-id=1652-16891 "AI 제안서 생성 완료",
- * 다운로드 드롭다운은 node-id=1761-17146 "AI 제안서 다운로드 버튼 클릭 시").
+ * AI 제안서 PDF 뷰어 (Figma node-id=1652-16891 "AI 제안서 생성 완료").
  *
  * KT Cloud로 이전한 뒤로 `docxUrl`을 브라우저에서 직접 `fetch`하면 CORS
  * 에러가 나서(이전엔 `docx-preview`로 렌더링), 대신 presigned `pdfUrl`을
@@ -61,13 +53,9 @@ async function buildMockPreviewPdf(proposal: Proposal): Promise<string> {
  * 목 모드는 `pdfUrl`이 `"about:blank"` 자리표시자라 그대로 보여줄 수 없어
  * 위 `buildMockPreviewPdf`가 만든 테스트용 PDF를 대신 띄웁니다.
  *
- * **다운로드 버튼은 Figma에서 "PDF 형식으로 저장하기"/"DOCX 형식으로 저장하기"
- * 두 옵션이 있는 드롭다운입니다.** 백엔드가 `docxUrl`(항상 있음)과
- * `pdfUrl`(PDF 변환 실패 시 `null`)을 둘 다 내려주므로, 실 API 모드에서는 두
- * 옵션 다 활성화하되 `pdfUrl`이 `null`이면 "PDF 형식으로 저장하기"만 비활성
- * 처리합니다(`docs/checklist/team-review-pending.md` T-10 참고). 목 모드는
- * `docxUrl`/`pdfUrl`이 둘 다 `"about:blank"` 자리표시자라 실제 파일이 아니므로
- * 다운로드 메뉴 자체를 비활성화합니다.
+ * 다운로드 버튼(PDF/DOCX 드롭다운, Figma node-id=1761-17146)은 헤더의
+ * "AI 제안서 생성" 버튼 자리로 옮겨졌습니다 — `plan-detail-proposal-button.tsx`
+ * 참고.
  */
 export function PlanDetailProposalViewer({ proposal }: Props) {
   const [status, setStatus] = useState<Status>(
@@ -135,51 +123,6 @@ export function PlanDetailProposalViewer({ proposal }: Props) {
             </p>
           </div>
         )}
-      </div>
-
-      <div className="shrink-0 border-t border-zinc-100 p-3">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={<Button size="md" variant="secondary" className="w-full" />}
-          >
-            <Download className="size-4" />
-            AI 제안서 다운로드
-            <ChevronDown className="size-4" />
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent align="center" side="top" className="w-full">
-            <DropdownMenuItem
-              disabled={env.useMockApi || !proposal.pdfUrl}
-              render={
-                !env.useMockApi && proposal.pdfUrl ? (
-                  <a
-                    href={proposal.pdfUrl}
-                    download={proposal.fileName.replace(/\.docx$/, ".pdf")}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                ) : undefined
-              }
-            >
-              PDF 형식으로 저장하기
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              disabled={env.useMockApi}
-              render={
-                !env.useMockApi ? (
-                  <a
-                    href={proposal.docxUrl}
-                    download={proposal.fileName}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                ) : undefined
-              }
-            >
-              DOCX 형식으로 저장하기
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
       </div>
     </div>
   );
