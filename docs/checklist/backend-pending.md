@@ -1,6 +1,6 @@
 # 백엔드 확인·대기 항목
 
-- **최종 확인**: 2026-09-14
+- **최종 확인**: 2026-09-15
 - 각 항목은 **백엔드 담당자에게 물어보거나, 배포를 기다려야** 진행됩니다
 
 ---
@@ -230,6 +230,34 @@ code.go.kr, 웹 검색으로 개별 대조)와 백엔드 자체 테스트 데이
   `totalCount: number` 추가, `widgets/main-header/ui/main-header.tsx`에서
   `usePlanList()`(또는 개수 전용 경량 조회)로 얻은 값을 "내 일정" 라벨에
   `` `내 일정 (${totalCount})` `` 형태로 병기.
+
+### ☐ A-14. 제안서 생성 후에도 재생성(`POST /proposals`)·콘텐츠 수정(`PUT /contents`)을 API 레벨에서 허용해도 되는가?
+
+`/plans/[planId]` 화면은 제안서가 생기면 "AI 제안서 생성"·"편집" 버튼을 프론트에서
+숨기지만, 이건 UI 레벨 방어일 뿐입니다. `api-spec.md`를 확인한 결과 **백엔드 API
+자체엔 막는 로직이 없어서**, 유저가 DevTools/Postman으로 두 API를 직접 호출하면
+그대로 통과합니다.
+
+- **재생성(`POST /plans/{planId}/proposals`)**: [api-spec.md:1661](../../../backend/docs/api-spec.md)에
+  "다시 생성하면 기존 제안서를 교체합니다"라고 **명시적으로 허용**돼 있고,
+  `PROPOSAL_ALREADY_EXISTS` 같은 방어 에러 코드도 없습니다([api-spec.md:1697-1705](../../../backend/docs/api-spec.md)).
+  즉 매번 AI 서버 호출·S3 저장이 실제로 다시 일어납니다 — 의도한 정책인지,
+  아니면 리소스 낭비를 막기 위해 서버 쪽에서도 막아야 하는지 확인 필요.
+- **콘텐츠 수정(`PUT /plans/{planId}/contents`)**: §11 Error Code 표에도 "제안서
+  있으면 수정 불가" 코드가 없어 그냥 정상 처리됩니다. 더 큰 문제는 §9(상세 조회)
+  응답엔 있는 `proposal` 필드가 §11(콘텐츠 수정) 응답 스펙엔 아예 없어서, 편집 후
+  기존 제안서가 자동으로 무효화/삭제되는지 스펙만으로는 알 수 없습니다. 별도
+  삭제 로직이 없다면 **콘텐츠는 바뀌었는데 이미 발급된 DOCX/PDF는 예전 콘텐츠
+  기준 그대로 남는** 정합성 문제가 생깁니다.
+- **물어볼 것**: (1) 재생성을 리소스 낭비로 보고 막아야 하는지, 막는다면
+  `PROPOSAL_ALREADY_EXISTS`류 409 에러코드 신설 필요. (2) 제안서가 있는 일정의
+  콘텐츠 수정을 막을지, 아니면 수정 시 기존 제안서를 서버가 자동으로
+  삭제(`DELETE /proposals/{id}`와 동일 처리)할지.
+- **현재 프론트 동작**: 정상 흐름에서만 두 버튼을 숨겨 우회를 유도하지 않을
+  뿐, 직접 호출을 막는 별도 처리는 없음.
+- **관련 코드**: [plan-detail-header.tsx](../../src/widgets/plan-detail/ui/plan-detail-header.tsx),
+  [plan-detail-section.tsx](../../src/widgets/plan-detail/ui/plan-detail-section.tsx),
+  [plan-queries.ts](../../src/entities/plan/api/plan-queries.ts)
 
 ---
 

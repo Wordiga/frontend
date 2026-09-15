@@ -66,9 +66,14 @@ export function PlanDetailSection({ planId }: Props) {
   const { data: plan, isPending, isError, error } = usePlan(planId);
   // 일정 상세 응답에 제안서가 없으면(`plan.proposal === null`) "AI 제안서 보기"
   // 탭을 비활성화합니다(Figma "AI 제안서 생성 전" 상태).
-  const [view, setView] = useState<PlanDetailView>(
-    plan?.proposal ? "proposal" : "map",
-  );
+  //
+  // `usePlan` 응답은 첫 렌더 땐 아직 로딩 중이라(`plan`이 `undefined`) 이
+  // 기본값을 `useState` 초기값으로 두면 "제안서가 이미 있는 채로 페이지에
+  // 들어온 경우"를 못 잡습니다(React가 초기값을 첫 렌더에서만 씀) — 그래서
+  // 사용자가 직접 탭을 바꾼 적이 있는지만 상태로 들고, 없으면 매 렌더
+  // `plan.proposal` 유무로 기본값을 다시 계산합니다.
+  const [viewOverride, setViewOverride] = useState<PlanDetailView | null>(null);
+  const view = viewOverride ?? (plan?.proposal ? "proposal" : "map");
   const [addContentMode, setAddContentMode] = useState<AddContentMode | null>(
     null,
   );
@@ -128,7 +133,9 @@ export function PlanDetailSection({ planId }: Props) {
   );
 
   const handleCreateProposal = () => {
-    createProposal.mutate(undefined, { onSuccess: () => setView("proposal") });
+    createProposal.mutate(undefined, {
+      onSuccess: () => setViewOverride("proposal"),
+    });
   };
 
   return (
@@ -184,15 +191,16 @@ export function PlanDetailSection({ planId }: Props) {
                 headingRef={registerDay(day.dayNumber)}
                 // "편집" 버튼은 기본 상태에선 헤더가 아니라 첫 일자 제목 옆에
                 // 있습니다(Figma node-id=1761-13788 실측, `plan-detail-header.tsx`
-                // docstring 참고).
+                // docstring 참고). 제안서 생성 후엔 일정을 더 편집할 수 없어
+                // 버튼 자체를 숨깁니다(`plan-detail-header.tsx`의 접힌 헤더
+                // "편집" 버튼과 동일).
                 headingAction={
-                  index === 0 ? (
+                  index === 0 && !plan.proposal ? (
                     <Button
                       type="button"
                       variant="secondary"
                       size="sm"
                       onClick={edit.startEdit}
-                      disabled={!!plan.proposal}
                     >
                       <Pencil className="size-4" />
                       편집
@@ -209,7 +217,7 @@ export function PlanDetailSection({ planId }: Props) {
       <div className="sticky top-16 hidden h-[calc(100vh-4rem)] min-w-0 flex-1 flex-col lg:flex">
         <PlanDetailViewTabs
           active={view}
-          onChange={setView}
+          onChange={setViewOverride}
           proposalDisabled={!plan.proposal}
         />
         {/* `/plan` 장바구니 상세 모달과 같은 원리 — `plan-design-map.tsx`의
