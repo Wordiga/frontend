@@ -1,7 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none"><metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"><rdf:Description><dc:creator>RealFaviconGenerator</dc:creator><dc:source>https://realfavicongenerator.net</dc:source></rdf:Description></rdf:RDF></metadata><path d="M23.1111 26.6667L12 20.2667L18.6667 41.6L32 48L34.2222 41.6L45.3333 48L52 22.4L38.6667 16L36.4444 24.5333L25.3333 18.1333L23.1111 26.6667Z" fill="url(#paint0_linear_2324_13087)"></path><defs>
-<linearGradient id="paint0_linear_2324_13087" x1="52" y1="21.7108" x2="12.2267" y2="32.812" gradientUnits="userSpaceOnUse">
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="1000"><metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"><rdf:Description><dc:creator>RealFaviconGenerator</dc:creator><dc:source>https://realfavicongenerator.net</dc:source></rdf:Description></rdf:RDF></metadata><style>
+    #light-icon {
+      display: inline;
+    }
+    #dark-icon {
+      display: none;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      #light-icon {
+        display: none;
+      }
+      #dark-icon {
+        display: inline;
+      }
+    }
+  </style><g id="light-icon"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="1000"><g clip-path="url(#SvgjsClipPath1210)"><rect width="1000" height="1000" fill="#ffffff"></rect><g transform="matrix(50,0,0,50,100,100)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5.77778 6.66667L3 5.06667L4.66667 10.4L8 12L8.55556 10.4L11.3333 12L13 5.6L9.66667 4L9.11111 6.13333L6.33333 4.53333L5.77778 6.66667Z" fill="url(#paint0_linear_2324_13079)"></path><defs>
+<linearGradient id="paint0_linear_2324_13079" x1="13" y1="5.42769" x2="3.05666" y2="8.20301" gradientUnits="userSpaceOnUse">
 <stop stop-color="#5F42FF"></stop>
 <stop offset="0.5" stop-color="#00AEFF"></stop>
 <stop offset="1" stop-color="#00E340"></stop>
 </linearGradient>
-</defs></svg>
+<clipPath id="SvgjsClipPath1210"><rect width="1000" height="1000" x="0" y="0" rx="400" ry="400"></rect></clipPath></defs></svg></g></g></svg></g><g id="dark-icon"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="1000"><g clip-path="url(#SvgjsClipPath1211)"><rect width="1000" height="1000" fill="#ffffff"></rect><g transform="matrix(50,0,0,50,100,100)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5.77778 6.66667L3 5.06667L4.66667 10.4L8 12L8.55556 10.4L11.3333 12L13 5.6L9.66667 4L9.11111 6.13333L6.33333 4.53333L5.77778 6.66667Z" fill="url(#paint0_linear_2324_13079)"></path><defs>
+<linearGradient id="paint0_linear_2324_13079" x1="13" y1="5.42769" x2="3.05666" y2="8.20301" gradientUnits="userSpaceOnUse">
+<stop stop-color="#5F42FF"></stop>
+<stop offset="0.5" stop-color="#00AEFF"></stop>
+<stop offset="1" stop-color="#00E340"></stop>
+</linearGradient>
+<clipPath id="SvgjsClipPath1211"><rect width="1000" height="1000" x="0" y="0" rx="400" ry="400"></rect></clipPath></defs></svg></g></g></svg></g></svg>

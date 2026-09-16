@@ -6,6 +6,7 @@ import Link from "next/link";
 import CalendarIcon from "@/shared/assets/icons/calendar_1.svg?react";
 import HeartIcon from "@/shared/assets/icons/toggle/heart_false.svg?react";
 import UserIcon from "@/shared/assets/icons/user.svg?react";
+import LogoIcon from "@/shared/assets/logo/logo_color.svg?react";
 import { cn } from "@/shared/lib/utils";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
@@ -78,9 +79,9 @@ export function MainHeader({ loginTrigger, searchSlot }: MainHeaderProps) {
   const isAuthNavEnabled = isHydrated && isAuthenticated;
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-border bg-white px-6">
-      <Link href="/" className="text-heading-small text-zinc-950">
-        Wordiga
+    <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-border bg-white px-10">
+      <Link href="/" aria-label="Wordiga">
+        <LogoIcon className="h-7 w-30" />
       </Link>
 
       {searchSlot}
