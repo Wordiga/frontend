@@ -1,0 +1,143 @@
+name: CD-KCL
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-frontend
+  cancel-in-progress: true
+
+env:
+  IMAGE: glosona/wordiga-frontend
+
+jobs:
+  test-build-push-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run checks
+        run: |
+          pnpm lint
+          pnpm exec vitest run
+
+      - name: Prepare frontend environment
+        shell: bash
+        env:
+          FRONTEND_ENV: ${{ secrets.FRONTEND_ENV }}
+        run: |
+          set -euo pipefail
+          [ -n "$FRONTEND_ENV" ]
+          ENV_FILE=$(mktemp)
+          trap 'rm -f "$ENV_FILE"' EXIT
+          printf '%s' "$FRONTEND_ENV" > "$ENV_FILE"
+          load_value() {
+            local variable=$1 value
+            value=$(awk -F= -v key="$variable" '$1 == key {print substr($0, index($0, "=") + 1); exit}' "$ENV_FILE")
+            value=${value%$'\r'}
+            [ -n "$value" ]
+            echo "::add-mask::$value"
+            printf '%s=%s\n' "$variable" "$value" >> "$GITHUB_ENV"
+          }
+          load_value NEXT_PUBLIC_API_BASE_URL
+          load_value NEXT_PUBLIC_FRONTEND_URL
+          load_value NEXT_PUBLIC_KAKAO_MAP_APP_KEY
+          FRONTEND_ENV_B64=$(base64 < "$ENV_FILE" | tr -d '\n')
+          echo "::add-mask::$FRONTEND_ENV_B64"
+          echo "FRONTEND_ENV_B64=$FRONTEND_ENV_B64" >> "$GITHUB_ENV"
+
+      - name: Build smoke-test image
+        run: |
+          docker build -t wordiga-frontend:smoke \
+            --build-arg NEXT_PUBLIC_API_BASE_URL \
+            --build-arg NEXT_PUBLIC_FRONTEND_URL \
+            --build-arg NEXT_PUBLIC_KAKAO_MAP_APP_KEY .
+
+      - name: Run container smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name wordiga-frontend-smoke -p 3000:3000 wordiga-frontend:smoke
+          for _ in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3000/ >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker logs wordiga-frontend-smoke
+          exit 1
+
+      - name: Clean up smoke container
+        if: always()
+        run: docker rm -f wordiga-frontend-smoke 2>/dev/null || true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: glosona
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push AMD64 image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            NEXT_PUBLIC_API_BASE_URL=${{ env.NEXT_PUBLIC_API_BASE_URL }}
+            NEXT_PUBLIC_FRONTEND_URL=${{ env.NEXT_PUBLIC_FRONTEND_URL }}
+            NEXT_PUBLIC_KAKAO_MAP_APP_KEY=${{ env.NEXT_PUBLIC_KAKAO_MAP_APP_KEY }}
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Deploy to KT Cloud via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          FRONTEND_ENV_B64: ${{ env.FRONTEND_ENV_B64 }}
+        with:
+          host: ${{ vars.KT_HOST }}
+          username: ${{ vars.KT_USER }}
+          key: ${{ secrets.KT_SSH_KEY }}
+          envs: GITHUB_SHA,FRONTEND_ENV_B64
+          script: |
+            set -eu
+            cd /opt/wordiga
+            install -d -m 700 secrets
+            FRONTEND_ENV_TMP=$(mktemp secrets/frontend.env.XXXXXX)
+            trap 'rm -f "$FRONTEND_ENV_TMP"; rm -rf /run/wordiga' EXIT
+            printf '%s' "$FRONTEND_ENV_B64" | base64 -d > "$FRONTEND_ENV_TMP"
+            test -s "$FRONTEND_ENV_TMP"
+            chmod 600 "$FRONTEND_ENV_TMP"
+            mv "$FRONTEND_ENV_TMP" secrets/frontend.env
+            ./render-env.sh
+            FRONTEND_IMAGE_TAG=$GITHUB_SHA docker compose pull frontend
+            FRONTEND_IMAGE_TAG=$GITHUB_SHA docker compose up -d --no-deps frontend
+            docker compose up -d --no-deps caddy
+            curl --fail --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:3000/
