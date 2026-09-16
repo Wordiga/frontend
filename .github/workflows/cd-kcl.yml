@@ -75,28 +75,39 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Deploy frontend via SSH
+      - name: Deploy to KT Cloud via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ vars.KT_HOST }}
           username: ${{ vars.KT_USER }}
           key: ${{ secrets.KT_SSH_KEY }}
-          envs: GITHUB_SHA
+          envs: GITHUB_SHA,FRONTEND_ENV
+          script_stop: true
           script: |
-            set -eu
+            set -euo pipefail
             cd /opt/wordiga
-            echo '[1/3] 프론트엔드 이미지 다운로드...'
+
+            echo '[1/3] 환경변수 파일 동기화...'
+            mkdir -p secrets
+            printf '%s\n' "$FRONTEND_ENV" > secrets/frontend.env
+            chmod 600 secrets/frontend.env
+
+            echo '[2/3] 프론트엔드 이미지 갱신 및 컨테이너 재배포...'
             FRONTEND_IMAGE_TAG=$GITHUB_SHA docker compose pull frontend
-            echo '[2/3] 프론트엔드 교체 기동...'
             FRONTEND_IMAGE_TAG=$GITHUB_SHA docker compose up -d --no-deps frontend
             docker compose up -d --no-deps caddy
-            echo '[3/3] 헬스체크...'
+
+            echo '[3/3] 프론트엔드 헬스체크 검증...'
             for attempt in $(seq 1 30); do
               if curl --fail --silent http://127.0.0.1:3000/ >/dev/null; then
-                echo '프론트엔드 배포 성공'
+                echo "배포 정상 완료 (소요: $((attempt * 2))초)"
                 exit 0
               fi
               sleep 2
             done
+
+            echo "배포 실패: 헬스체크 응답 없음. 프론트엔드 로그 확인:"
             docker compose logs --tail=200 frontend
             exit 1
+        env:
+          FRONTEND_ENV: ${{ secrets.FRONTEND_ENV }}
