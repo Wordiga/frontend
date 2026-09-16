@@ -32,6 +32,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Wordiga",
   description: "충청남도 워크숍 일정을 만들어 보세요.",
+  appleWebApp: {
+    title: "Wordiga",
+  },
 };
 
 export default function RootLayout({
