@@ -37,6 +37,26 @@ export interface CodeName {
 export type TourismThemeCode =
   "ATTRACTION_EXPERIENCE" | "LODGING" | "FOOD_CAFE";
 
+/**
+ * 콘텐츠 하나의 구조화된 비용 (2026-09-16 백엔드 커밋 `b670886`). `entities/plan`의
+ * `PlanContent`에도 같은 모양이 별도로 선언돼 있습니다 — FSD상 entities끼리 서로
+ * import할 수 없어 의도적으로 중복합니다(`docs/todo/minor-cleanups.md` 5번 참고).
+ */
+export interface ContentCost {
+  /** 과금 단위 1개의 금액. */
+  unitAmount: number;
+  unit: "PERSON" | "ROOM" | "GROUP";
+  /** 참가 인원 또는 객실·그룹 수량. */
+  quantity: number;
+  /** `unitAmount * quantity`. */
+  totalAmount: number;
+  /** `totalAmount`를 참가 인원으로 나눈 1인 분담 금액 — 이 타입의 `estimatedCost`와
+   * 같은 값입니다(둘 다 1인 기준). */
+  perPersonShare: number;
+  currency: string;
+  source: "TOUR_API" | "DEFAULT" | null;
+}
+
 export interface TourismContentSummary {
   contentId: string;
   contentTypeId: string;
@@ -69,6 +89,8 @@ export interface TourismContentSummary {
   isWished: boolean;
   /** 1인 예상 비용(원). 2026-09-12 백엔드 PR #47에서 추가된 필수 필드. */
   estimatedCost: number;
+  /** 구조화된 비용. `cost.perPersonShare`가 `estimatedCost`와 같은 값입니다. */
+  cost: ContentCost | null;
 }
 
 /** `GET /api/v1/tourism/categories` 응답 — 테마별 세부 카테고리 목록. */

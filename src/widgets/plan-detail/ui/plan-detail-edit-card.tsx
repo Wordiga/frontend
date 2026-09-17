@@ -11,7 +11,7 @@ import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content/model/types";
 
 import {
   ACCOMMODATION_CONTENT_TYPE_ID,
-  formatTotalContentCost,
+  formatContentCost,
 } from "../model/plan-detail-helpers";
 
 /** `useSortable()`이 주는 값 중 드래그 손잡이에 그대로 붙일 부분만 뽑은 타입. */
@@ -94,7 +94,7 @@ export const PlanDetailEditCard = forwardRef<HTMLDivElement, Props>(
             )}
           </p>
           <p className="text-body-medium text-zinc-600">
-            {formatTotalContentCost(content.estimatedCost)}
+            {formatContentCost(content.cost?.perPersonShare ?? null)}
           </p>
         </div>
 

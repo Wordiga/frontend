@@ -21,10 +21,11 @@ export interface EditableDay {
 export const MAX_CONTENTS_PER_DAY = 8;
 
 /**
- * 새로 담는 장소는 아직 시간·비용·이동정보를 몰라(서버가 "편집 완료" 저장 시
- * 재계산) 그 값들을 전부 `null`로 둡니다 — 카드가 이미 지원하는 "값을 아직
- * 모르는" 상태(default state, `plan-detail-card.tsx` docstring 참고)로
- * 자연스럽게 보입니다.
+ * 새로 담는 장소는 시간·이동정보는 여전히 모릅니다(동선을 다시 짜야 알 수 있는
+ * AI 의존 값이라 "편집 완료" 저장 시에야 채워짐) — 그 값들만 `null`로 둡니다.
+ * 비용은 장소 추가/숙소 변경 모달이 이미 들고 있는 `TourismContentSummary.cost`로
+ * 결정적(deterministic)으로 정해지는 값이라 저장을 기다릴 필요 없이 바로 채웁니다
+ * (2026-09-16 백엔드 커밋 `b670886`).
  */
 function toPlaceholderContent(content: TourismContentSummary): PlanContent {
   return {
@@ -40,7 +41,11 @@ function toPlaceholderContent(content: TourismContentSummary): PlanContent {
     durationMinutes: null,
     travelTimeMinutes: null,
     travelDistanceMeters: null,
-    estimatedCost: null,
+    // 주의: content.estimatedCost(TourismContentSummary, 1인 기준)가 아니라
+    // content.cost.totalAmount를 씁니다 — PlanContent.estimatedCost는 총액
+    // 기준이라 단위가 다릅니다.
+    estimatedCost: content.cost?.totalAmount ?? null,
+    cost: content.cost,
     memo: null,
     thumbnailUrl: content.firstImage,
   };
