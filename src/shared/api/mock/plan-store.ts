@@ -2,6 +2,7 @@
 import { Proposal } from "@/entities/plan/model/types";
 
 import { readMockStorage, writeMockStorage } from "./mock-storage";
+import type { MockContentCost } from "./tourism-catalog";
 
 /**
  * 🔴 임시 목 데이터 — 백엔드 전체 목 모드 (docs/problem/backend-full-mock-mode.md)
@@ -29,6 +30,7 @@ export interface MockPlanContent {
   travelTimeMinutes: number | null;
   travelDistanceMeters: number | null;
   estimatedCost: number | null;
+  cost: MockContentCost | null;
   memo: string | null;
   thumbnailUrl: string | null;
 }

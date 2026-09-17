@@ -51,6 +51,17 @@ export interface MockThemeCategoryGroup {
   categories: MockCodeName[];
 }
 
+/** `entities/plan`·`entities/tourism-content`의 `ContentCost`와 같은 모양(mock 전용 이름). */
+export interface MockContentCost {
+  unitAmount: number;
+  unit: "PERSON" | "ROOM" | "GROUP";
+  quantity: number;
+  totalAmount: number;
+  perPersonShare: number;
+  currency: string;
+  source: "TOUR_API" | "DEFAULT" | null;
+}
+
 export interface MockTourismContentSummary {
   contentId: string;
   contentTypeId: string;
@@ -69,6 +80,8 @@ export interface MockTourismContentSummary {
   isWished: boolean;
   /** 1인 예상 비용(원). 2026-09-12 실 API 추가 필드. */
   estimatedCost: number;
+  /** 구조화된 비용 (2026-09-16 백엔드 커밋 `b670886`). */
+  cost: MockContentCost | null;
 }
 
 export interface MockTourismContentIntro {
@@ -140,17 +153,72 @@ const CATEGORY_NAME: Record<string, string> = {
 /** 목록·상세·장바구니가 조회하는 관광타입 8종 전부 — 지역×타입 조합 생성에 씁니다. */
 const CONTENT_TYPE_IDS = Object.keys(CATEGORY_NAME);
 
-/** 관광타입별 1인 예상 비용(원) 기준값. 관광타입마다 그럴듯한 가격대만 흉내 냅니다. */
-const CONTENT_TYPE_BASE_COST: Record<string, number> = {
-  "12": 0, // 관광지 — 대부분 무료
-  "14": 5000, // 문화시설
-  "15": 3000, // 축제/공연/행사
-  "25": 0, // 여행코스
-  "28": 25000, // 레포츠
-  "32": 80000, // 숙박
-  "38": 0, // 쇼핑
-  "39": 12000, // 음식점
+/**
+ * 관광타입별 기본 비용 정책. 실 백엔드 `PlanCostPolicy.DEFAULTS`
+ * (backend/src/main/java/com/wordiga/plan/service/PlanCostPolicy.java)를 그대로
+ * 옮긴 값입니다 — 임의로 지어낸 가격이 아니라 실제 fallback 정책과 일치시켜야
+ * `TourismContentSummary.cost`/`PlanContent.cost`(PUT 시 신규 콘텐츠 기본값)가
+ * 실 API와 같은 값을 보여줍니다.
+ */
+const PLAN_COST_DEFAULTS: Record<
+  string,
+  { amount: number; unit: MockContentCost["unit"]; category: string }
+> = {
+  "12": { amount: 10_000, unit: "PERSON", category: "관광지" },
+  "14": { amount: 10_000, unit: "PERSON", category: "문화시설" },
+  "15": { amount: 20_000, unit: "PERSON", category: "축제/행사" },
+  "25": { amount: 0, unit: "GROUP", category: "여행코스" },
+  "28": { amount: 30_000, unit: "PERSON", category: "레포츠" },
+  "32": { amount: 100_000, unit: "ROOM", category: "숙박" },
+  "38": { amount: 0, unit: "GROUP", category: "쇼핑" },
+  "39": { amount: 15_000, unit: "PERSON", category: "음식점" },
 };
+const PLAN_COST_DEFAULT_FALLBACK = {
+  amount: 0,
+  unit: "GROUP" as const,
+  category: "기타",
+};
+
+/** `PLAN_COST_DEFAULTS`가 매긴 카테고리명. `estimatedBudget.breakdown` 집계에 씁니다. */
+export function mockCostCategory(contentTypeId: string | null): string {
+  const entry = contentTypeId ? PLAN_COST_DEFAULTS[contentTypeId] : undefined;
+  return entry?.category ?? PLAN_COST_DEFAULT_FALLBACK.category;
+}
+
+/**
+ * 백엔드 `PlanCostPolicy.defaultEstimate()`를 미러링 — 관광타입 기본값만으로
+ * (콘텐츠 상세 조회 없이) 즉시 계산되는 비용입니다. `PUT /plans/{planId}/contents`가
+ * 새로 담긴 콘텐츠에 AI 재계산을 기다리지 않고 바로 채워주는 값이 이 경로입니다.
+ *
+ * `varianceSeed`는 실제 백엔드엔 없는 mock 전용 장식입니다 — 카탈로그를 만들 때
+ * 같은 관광타입 콘텐츠끼리 가격이 전부 똑같아 보이지 않도록 순번만큼 소액
+ * (0/1000/2000원)을 더합니다. `unitAmount`에 더한 뒤 수량·총액·1인 몫을 계산해서
+ * `unitAmount * quantity === totalAmount` 같은 내부 정합성은 그대로 유지됩니다.
+ * PUT 시점의 신규 콘텐츠 기본값 계산(장식이 필요 없는 실제 동작)은 인자를 생략해
+ * `varianceSeed = 0`으로 호출하세요.
+ */
+export function defaultMockContentCost(
+  contentTypeId: string | null,
+  participantCount: number,
+  varianceSeed = 0,
+): MockContentCost {
+  const entry =
+    (contentTypeId ? PLAN_COST_DEFAULTS[contentTypeId] : undefined) ??
+    PLAN_COST_DEFAULT_FALLBACK;
+  const unitAmount =
+    entry.amount + (entry.amount > 0 ? (varianceSeed % 3) * 1000 : 0);
+  const quantity = entry.unit === "PERSON" ? participantCount : 1;
+  const totalAmount = unitAmount * quantity;
+  return {
+    unitAmount,
+    unit: entry.unit,
+    quantity,
+    totalAmount,
+    perPersonShare: Math.trunc(totalAmount / Math.max(1, participantCount)),
+    currency: "KRW",
+    source: "DEFAULT",
+  };
+}
 
 /**
  * 화면 대분류 테마·세부 카테고리 (api-spec.md "관광 테마·카테고리 목록 조회").
@@ -559,10 +627,11 @@ function buildCatalog(): GeneratedContent[] {
           // `tourism-content-mock.ts`가 로그인 여부·위시 저장소를 보고
           // 요청마다 다시 계산해 덮어씁니다(비회원은 항상 false).
           isWished: false,
-          // 관광타입 기준값에 순번만큼 소액 변주를 줘 콘텐츠마다 값이 다르게 보이도록 합니다.
-          estimatedCost:
-            (CONTENT_TYPE_BASE_COST[contentTypeId] ?? 0) +
-            (CONTENT_TYPE_BASE_COST[contentTypeId] > 0 ? (n % 3) * 1000 : 0),
+          // 백엔드 DEFAULT_PARTICIPANT_COUNT(api-spec.md 76행)와 같은 10명 기준.
+          // varianceSeed로 순번만큼 소액 변주를 줘 콘텐츠마다 값이 다르게 보이도록 합니다.
+          estimatedCost: defaultMockContentCost(contentTypeId, 10, n)
+            .perPersonShare,
+          cost: defaultMockContentCost(contentTypeId, 10, n),
         };
 
         generated.push({
@@ -607,24 +676,35 @@ export function getMockContentDetailParts(contentId: string) {
 }
 
 /**
- * 일정 콘텐츠 카드 비용(`PlanContent.estimatedCost`) 목. 실 백엔드
- * `PlanCostPolicy.estimate()`처럼 이미 참가인원(숙박은 2인 1실 객실 수)을 곱한
- * **총액**을 돌려줍니다 — `entities/tourism-content`의 `estimatedCost`(1인 기준)와는
- * 성격이 다릅니다. 콘텐츠를 못 찾으면 0(무료)으로 취급합니다.
+ * 일정 콘텐츠 카드 비용(`PlanContent.cost`) 목. 실 백엔드 AI 생성 시점의
+ * `PlanCostPolicy.estimate()`에 해당합니다 — 관광타입 기본값만 쓰는
+ * {@link defaultMockContentCost}(PUT 시 신규 콘텐츠용, 백엔드 `defaultEstimate()`에
+ * 해당)와 달리, 콘텐츠 상세(SEED)의 실제 요금 정보를 흉내 냅니다. 숙박(`ROOM`)은
+ * 2인 1실 근사로 객실 수를 구합니다. 콘텐츠를 못 찾으면 0원(무료) 취급.
  */
 export function estimateMockContentCost(
   contentId: string,
   participantCount: number,
-): number {
-  const feePerUnit = CATALOG_BY_ID.get(contentId)?.seed.feePerUnit ?? 0;
-  if (feePerUnit === 0) return 0;
-
-  const feeUnit = CATALOG_BY_ID.get(contentId)?.seed.feeUnit ?? "PERSON";
-  if (feeUnit === "ROOM") {
-    const rooms = Math.max(1, Math.ceil(participantCount / 2));
-    return feePerUnit * rooms;
-  }
-  return feePerUnit * participantCount;
+): MockContentCost {
+  const seed = CATALOG_BY_ID.get(contentId)?.seed;
+  const feePerUnit = seed?.feePerUnit ?? 0;
+  const feeUnit: MockContentCost["unit"] = seed?.feeUnit ?? "PERSON";
+  const quantity =
+    feeUnit === "ROOM"
+      ? Math.max(1, Math.ceil(participantCount / 2))
+      : participantCount;
+  const totalAmount = feePerUnit * quantity;
+  return {
+    unitAmount: feePerUnit,
+    unit: feeUnit,
+    quantity,
+    totalAmount,
+    perPersonShare: Math.trunc(totalAmount / Math.max(1, participantCount)),
+    currency: "KRW",
+    // mock의 SEED는 항상 요금을 "찾은" 걸로 취급합니다(0원도 포함) — 실 백엔드도
+    // 무료 텍스트 매칭 성공을 actual=0으로 봐서 TOUR_API로 취급하는 것과 같은 전제.
+    source: "TOUR_API",
+  };
 }
 
 /**

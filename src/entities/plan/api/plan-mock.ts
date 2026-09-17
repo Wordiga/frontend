@@ -1,11 +1,20 @@
 import { mockDelay } from "@/shared/api/mock/mock-delay";
+import type {
+  MockEstimatedBudget,
+  MockPlanContent,
+  MockPlanDay,
+} from "@/shared/api/mock/plan-store";
 import {
   deleteMockPlan,
   findMockPlan,
   readMockPlans,
   updateMockPlan,
 } from "@/shared/api/mock/plan-store";
-import { findMockContent } from "@/shared/api/mock/tourism-catalog";
+import {
+  defaultMockContentCost,
+  findMockContent,
+  mockCostCategory,
+} from "@/shared/api/mock/tourism-catalog";
 
 import type {
   PlanContentsUpdateRequest,
@@ -95,38 +104,117 @@ export function patchMockPlan(
   return mockDelay(updated ?? null);
 }
 
+/**
+ * 최종 콘텐츠 목록으로 `estimatedBudget`을 재계산합니다 — 백엔드
+ * `PlanService.recalculateBudget()` 미러링. 총액은 `estimatedCost` 합, 1인
+ * 예산·카테고리별 breakdown은 `cost.perPersonShare` 합입니다.
+ */
+function recalculateMockBudget(days: MockPlanDay[]): MockEstimatedBudget {
+  let totalAmount = 0;
+  let perPersonAmount = 0;
+  const breakdown: Record<string, number> = {};
+
+  for (const day of days) {
+    for (const content of day.contents) {
+      if (content.estimatedCost != null) totalAmount += content.estimatedCost;
+      if (content.cost?.perPersonShare != null) {
+        perPersonAmount += content.cost.perPersonShare;
+        const category = mockCostCategory(content.contentTypeId);
+        breakdown[category] =
+          (breakdown[category] ?? 0) + content.cost.perPersonShare;
+      }
+    }
+  }
+
+  return { totalAmount, perPersonAmount, currency: "KRW", breakdown };
+}
+
+/**
+ * "편집 완료" 저장. 백엔드 `PlanService.updateContents()`(2026-09-16 커밋
+ * `b670886`)를 미러링합니다 — 예전엔 저장할 때마다 모든 콘텐츠의 시간·이동·비용을
+ * 무조건 `null`로 초기화했지만, 이제는 **콘텐츠ID가 이전 플랜에도 있었으면 그
+ * 값을 그대로 보존**하고 **새로 담긴 콘텐츠만** AI 재계산 없이 즉시 기본 비용을
+ * 계산해 채웁니다. 같은 콘텐츠(예: 숙소)가 여러 날에 중복 배치될 수 있어 콘텐츠ID별
+ * 큐(배열)로 관리합니다 — 등장할 때마다 하나씩 꺼내 쓰고, 늘 같은 하나를 재사용하지
+ * 않습니다.
+ */
 export function putMockPlanContents(
   planId: number,
   body: PlanContentsUpdateRequest,
 ): Promise<PlanDetailResponse | null> {
-  const updated = updateMockPlan(planId, (plan) => ({
-    ...plan,
-    days: body.days.map(({ dayNumber, contentIds }) => ({
+  const updated = updateMockPlan(planId, (plan) => {
+    const existingByContentId = new Map<string, MockPlanContent[]>();
+    for (const day of plan.days) {
+      for (const existingContent of day.contents) {
+        const queue = existingByContentId.get(existingContent.contentId) ?? [];
+        queue.push(existingContent);
+        existingByContentId.set(existingContent.contentId, queue);
+      }
+    }
+
+    const days: MockPlanDay[] = body.days.map(({ dayNumber, contentIds }) => ({
       dayNumber,
       contents: contentIds.map((contentId, index) => {
-        const content = findMockContent(contentId);
+        const catalogContent = findMockContent(contentId);
+        const existing = existingByContentId.get(contentId)?.shift();
+
+        if (existing) {
+          return {
+            sequence: index + 1,
+            contentId,
+            title: catalogContent?.title ?? existing.title,
+            contentTypeId:
+              catalogContent?.contentTypeId ?? existing.contentTypeId,
+            addr1: catalogContent?.addr1 ?? existing.addr1,
+            mapx: catalogContent?.mapx ?? existing.mapx,
+            mapy: catalogContent?.mapy ?? existing.mapy,
+            // 기존 콘텐츠(같은 contentId)는 시간·이동·비용을 그대로 보존합니다.
+            startTime: existing.startTime,
+            endTime: existing.endTime,
+            durationMinutes: existing.durationMinutes,
+            travelTimeMinutes: existing.travelTimeMinutes,
+            travelDistanceMeters: existing.travelDistanceMeters,
+            estimatedCost: existing.estimatedCost,
+            cost: existing.cost,
+            memo: existing.memo,
+            thumbnailUrl: catalogContent?.firstImage ?? existing.thumbnailUrl,
+          };
+        }
+
+        // 새로 담긴 콘텐츠 — 시간·이동정보는 여전히 AI 의존이라 null, 비용은
+        // 관광타입 기본값으로 즉시 계산합니다(AI 재계산을 기다리지 않음).
+        const cost = defaultMockContentCost(
+          catalogContent?.contentTypeId ?? null,
+          plan.participantCount,
+        );
         return {
           sequence: index + 1,
           contentId,
-          title: content?.title ?? `콘텐츠 ${contentId}`,
-          contentTypeId: content?.contentTypeId ?? null,
-          addr1: content?.addr1 ?? null,
-          mapx: content?.mapx ?? null,
-          mapy: content?.mapy ?? null,
-          // 콘텐츠·순서가 바뀐 구간은 AI 재계산 전까지 시간 정보를 null로 둡니다 (api-spec.md 11).
+          title: catalogContent?.title ?? `콘텐츠 ${contentId}`,
+          contentTypeId: catalogContent?.contentTypeId ?? null,
+          addr1: catalogContent?.addr1 ?? null,
+          mapx: catalogContent?.mapx ?? null,
+          mapy: catalogContent?.mapy ?? null,
           startTime: null,
           endTime: null,
           durationMinutes: null,
           travelTimeMinutes: null,
           travelDistanceMeters: null,
-          estimatedCost: null,
+          estimatedCost: cost.totalAmount,
+          cost,
           memo: null,
-          thumbnailUrl: content?.firstImage ?? null,
+          thumbnailUrl: catalogContent?.firstImage ?? null,
         };
       }),
-    })),
-    updatedAt: new Date().toISOString().slice(0, 19),
-  }));
+    }));
+
+    return {
+      ...plan,
+      days,
+      estimatedBudget: recalculateMockBudget(days),
+      updatedAt: new Date().toISOString().slice(0, 19),
+    };
+  });
 
   return mockDelay(updated ?? null);
 }
