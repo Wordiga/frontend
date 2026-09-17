@@ -63,6 +63,8 @@ interface PreviewCardProps {
    */
   onMouseEnter: () => void;
   onMouseLeave: () => void;
+  /** 마커 클릭과 동일하게 상세 페이지로 이동시킵니다. */
+  onClick: () => void;
 }
 
 /** hover 시 뜨는 미리보기 카드 (Figma node 1587:10650). */
@@ -71,6 +73,7 @@ export function WishFolderDetailMapPreviewCard({
   folderName,
   onMouseEnter,
   onMouseLeave,
+  onClick,
 }: PreviewCardProps) {
   const category = wish.contentTypeId
     ? (CONTENT_TYPE_LABEL[wish.contentTypeId] ?? wish.contentTypeId)
@@ -83,7 +86,8 @@ export function WishFolderDetailMapPreviewCard({
     <div
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      className="flex w-[274px] flex-col gap-3 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-lg"
+      onClick={onClick}
+      className="flex w-[274px] cursor-pointer flex-col gap-3 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-lg"
     >
       <div className="relative aspect-[100/67] w-full shrink-0">
         <ImageWithFallback

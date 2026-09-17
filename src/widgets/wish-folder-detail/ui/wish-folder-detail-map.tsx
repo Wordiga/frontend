@@ -129,6 +129,10 @@ export function WishFolderDetailMap({ wishes, folderName }: Props) {
             folderName={folderName}
             onMouseEnter={cancelHide}
             onMouseLeave={scheduleHide}
+            onClick={() => {
+              setSelectedId(hovered.id);
+              openTourismContentDetail(hovered.id);
+            }}
           />
         </div>
       )}
