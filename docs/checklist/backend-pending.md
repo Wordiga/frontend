@@ -279,6 +279,32 @@ code.go.kr, 웹 검색으로 개별 대조)와 백엔드 자체 테스트 데이
   [plan-detail-section.tsx](../../src/widgets/plan-detail/ui/plan-detail-section.tsx),
   [plan-queries.ts](../../src/entities/plan/api/plan-queries.ts)
 
+### ☐ A-15. `PUT /plans/{planId}/contents`가 이전 콘텐츠(predecessor)가 바뀐 경우에도 `travelTimeMinutes`/`travelDistanceMeters`를 그대로 보존해서 내려줌
+
+`PlanService.updateContents()`(2026-09-16 커밋 `b670886`)가 콘텐츠ID로 기존 값을
+보존하는 로직(`copyDetailsFrom`)을 도입해 시간·비용이 편집 후에도 안 사라지게 된 건
+맞는데, **`travelTimeMinutes`/`travelDistanceMeters`("이전 콘텐츠로부터의 이동시간·
+거리")만큼은 다른 필드와 성격이 달라 문제가 됩니다** — 이 값은 "그 콘텐츠 자체의
+속성"이 아니라 "바로 앞 콘텐츠와의 관계"에서 나오는 값이라, 순서변경·삭제로 이전
+콘텐츠가 바뀌면 콘텐츠ID가 같아도 값 자체가 틀려집니다.
+
+- **재현**: A(관광지) → B(음식점) → C(카페) 순서에서 B가 "A로부터 10분"이었다고
+  할 때, A → C → B로 순서를 바꾸면 B는 이제 C 바로 뒤에 오는데 응답엔 여전히
+  "A로부터 10분"(예전 값)이 그대로 내려옵니다. 실제로는 C→B 거리가 다른데도요.
+- **요청할 것**: `copyDetailsFrom`에서 콘텐츠ID가 같아도, 그 콘텐츠의 새 이전
+  콘텐츠(제출된 `contentIds` 배열 기준 바로 앞 요소)가 예전 이전 콘텐츠와 다르면
+  `travelTimeMinutes`/`travelDistanceMeters`만 `null`로 초기화해주세요(다른
+  필드는 그대로 보존 유지). 이후 AI 재계산 없이도 프론트가 "값을 아직 모름" 상태로
+  자연스럽게 보여줄 수 있습니다.
+- **막힌 것**: 뷰 모드의 콘텐츠 카드 사이 이동시간 pill(`PlanDetailTimeCard`)이
+  순서변경·삭제 후에도 계속 (틀린 값으로) 표시됨.
+- **현재 프론트 동작**: mock은 이 규칙을 직접 재현해서 정확하게 동작합니다
+  ([plan-mock.ts](../../src/entities/plan/api/plan-mock.ts)의
+  `putMockPlanContents`, `buildPredecessorQueues`) — 실 API로 전환하면 백엔드가
+  이 항목을 고치기 전까지는 mock과 다르게 틀린 이동시간이 보일 수 있습니다.
+- **관련 코드**: [plan-detail-day-list.tsx](../../src/widgets/plan-detail/ui/plan-detail-day-list.tsx)
+  (이동시간 pill 렌더링), [plan-mock.ts](../../src/entities/plan/api/plan-mock.ts)
+
 ---
 
 ## B. 배포를 기다리는 것 — 배포되면 아래 "할 일"만 하면 됩니다

@@ -130,6 +130,31 @@ function recalculateMockBudget(days: MockPlanDay[]): MockEstimatedBudget {
 }
 
 /**
+ * 콘텐츠ID별로, 등장할 때마다의 "바로 이전 콘텐츠ID(또는 일자 첫 콘텐츠면 null)"를
+ * 순서대로 쌓은 큐. 같은 콘텐츠(숙소 등)가 여러 일자에 반복 배치될 수 있어 등장
+ * 순서로 구분합니다 — 아래 `putMockPlanContents`의 `existingByContentId`와 같은
+ * 원리의 큐입니다(widgets 레이어를 import할 수 없어 로직을 공유하지 못하고
+ * 이 파일에 자체적으로 둡니다).
+ */
+function buildPredecessorQueues(
+  days: { contents: { contentId: string }[] }[],
+): Map<string, (string | null)[]> {
+  const queues = new Map<string, (string | null)[]>();
+
+  for (const day of days) {
+    let previousId: string | null = null;
+    for (const content of day.contents) {
+      const queue = queues.get(content.contentId) ?? [];
+      queue.push(previousId);
+      queues.set(content.contentId, queue);
+      previousId = content.contentId;
+    }
+  }
+
+  return queues;
+}
+
+/**
  * "편집 완료" 저장. 백엔드 `PlanService.updateContents()`(2026-09-16 커밋
  * `b670886`)를 미러링합니다 — 예전엔 저장할 때마다 모든 콘텐츠의 시간·이동·비용을
  * 무조건 `null`로 초기화했지만, 이제는 **콘텐츠ID가 이전 플랜에도 있었으면 그
@@ -137,6 +162,13 @@ function recalculateMockBudget(days: MockPlanDay[]): MockEstimatedBudget {
  * 계산해 채웁니다. 같은 콘텐츠(예: 숙소)가 여러 날에 중복 배치될 수 있어 콘텐츠ID별
  * 큐(배열)로 관리합니다 — 등장할 때마다 하나씩 꺼내 쓰고, 늘 같은 하나를 재사용하지
  * 않습니다.
+ *
+ * ⚠️ **실 백엔드와 의도적으로 다른 부분**: `travelTimeMinutes`/`travelDistanceMeters`
+ * ("이전 콘텐츠로부터의 이동시간·거리")는 이전 콘텐츠가 바뀌면 값 자체가 무효해지는데,
+ * 실 백엔드는 콘텐츠ID만 같으면 이 값도 무조건 그대로 보존해서 내려주는 버그가 있습니다
+ * (`docs/checklist/backend-pending.md` 참고 — 별도로 수정 요청 필요). mock은 우리가
+ * 직접 고칠 수 있으므로, 이전 콘텐츠가 실제로 바뀐 경우엔 이 두 필드만 `null`로 초기화해
+ * "정상 동작이라면 이래야 한다"를 재현합니다.
  */
 export function putMockPlanContents(
   planId: number,
@@ -151,14 +183,21 @@ export function putMockPlanContents(
         existingByContentId.set(existingContent.contentId, queue);
       }
     }
+    const existingPredecessors = buildPredecessorQueues(plan.days);
 
     const days: MockPlanDay[] = body.days.map(({ dayNumber, contentIds }) => ({
       dayNumber,
       contents: contentIds.map((contentId, index) => {
         const catalogContent = findMockContent(contentId);
         const existing = existingByContentId.get(contentId)?.shift();
+        const previousPredecessor = existingPredecessors
+          .get(contentId)
+          ?.shift();
+        const currentPredecessorId = index === 0 ? null : contentIds[index - 1];
 
         if (existing) {
+          const predecessorChanged =
+            previousPredecessor !== currentPredecessorId;
           return {
             sequence: index + 1,
             contentId,
@@ -168,12 +207,17 @@ export function putMockPlanContents(
             addr1: catalogContent?.addr1 ?? existing.addr1,
             mapx: catalogContent?.mapx ?? existing.mapx,
             mapy: catalogContent?.mapy ?? existing.mapy,
-            // 기존 콘텐츠(같은 contentId)는 시간·이동·비용을 그대로 보존합니다.
+            // 기존 콘텐츠(같은 contentId)는 시간·비용을 그대로 보존합니다.
             startTime: existing.startTime,
             endTime: existing.endTime,
             durationMinutes: existing.durationMinutes,
-            travelTimeMinutes: existing.travelTimeMinutes,
-            travelDistanceMeters: existing.travelDistanceMeters,
+            // 이동시간·거리만 예외 — 이전 콘텐츠가 바뀌면 무효하므로 null로 초기화.
+            travelTimeMinutes: predecessorChanged
+              ? null
+              : existing.travelTimeMinutes,
+            travelDistanceMeters: predecessorChanged
+              ? null
+              : existing.travelDistanceMeters,
             estimatedCost: existing.estimatedCost,
             cost: existing.cost,
             memo: existing.memo,
