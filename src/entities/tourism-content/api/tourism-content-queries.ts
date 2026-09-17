@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
 import type {
   TourismContentDetailParams,
@@ -24,6 +24,16 @@ export const tourismContentKeys = {
   lists: () => [...tourismContentKeys.all, "list"] as const,
   list: (params: TourismContentListParams) =>
     [...tourismContentKeys.lists(), params] as const,
+  /**
+   * 추천 구획(`useTourismContentSection`, 무한 스크롤)도 `lists()` 하위에 둡니다.
+   * `useToggleWishlist`의 낙관적 업데이트가 `tourismContentKeys.lists()` 전체를
+   * 대상으로 캐시를 patch하는데(→ 그 파일 참고), 여기서 갈라놓으면 그 patch가
+   * 이 캐시엔 안 닿아 추천 탭 카드·모달의 하트가 안 바뀝니다(실제로 겪었던
+   * 회귀 — 반드시 `lists()` 하위 유지).
+   */
+  sections: () => [...tourismContentKeys.lists(), "section"] as const,
+  section: (params: TourismContentListParams) =>
+    [...tourismContentKeys.sections(), params] as const,
   details: () => [...tourismContentKeys.all, "detail"] as const,
   detail: (contentId: string, params: TourismContentDetailParams = {}) =>
     [...tourismContentKeys.details(), contentId, params] as const,
@@ -43,6 +53,48 @@ export function useTourismContentList(
   return useQuery({
     queryKey: tourismContentKeys.list(params),
     queryFn: () => getTourismContentList(params),
+    enabled,
+  });
+}
+
+/** `/plan` 추천 탭 한 구획에 고정으로 쓸 페이지 크기. */
+const RECOMMEND_SECTION_SIZE = 6;
+
+/**
+ * 추천 탭 한 구획의 최대 페이지 수(초기 1페이지 + "더보기" 4번 = 최대 30개).
+ * 지도 마커가 무한정 늘어나는 걸 막기 위한 상한 — 백엔드에 더 있어도 여기서 끊습니다.
+ */
+const RECOMMEND_SECTION_MAX_PAGES = 5;
+
+interface UseTourismContentSectionOptions {
+  /** 예: 로그인해야만 켜지는 개인화 구획. */
+  enabled?: boolean;
+}
+
+/**
+ * 추천 탭 한 구획("더 많은 관광지 찾아보기") 전용 훅.
+ *
+ * 카테고리 탭의 `useTourismContentList`는 페이지 번호를 눌러 목록을 통째로
+ * 교체하지만, 추천 구획은 "더보기"를 누를 때마다 같은 목록에 이어붙여야 해서
+ * `useInfiniteQuery`로 각 페이지를 누적합니다. `size`는 6으로 고정합니다.
+ */
+export function useTourismContentSection(
+  params: Omit<TourismContentListParams, "page" | "size"> = {},
+  { enabled = true }: UseTourismContentSectionOptions = {},
+) {
+  return useInfiniteQuery({
+    queryKey: tourismContentKeys.section(params),
+    queryFn: ({ pageParam }) =>
+      getTourismContentList({
+        ...params,
+        page: pageParam,
+        size: RECOMMEND_SECTION_SIZE,
+      }),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.hasNext && allPages.length < RECOMMEND_SECTION_MAX_PAGES
+        ? lastPage.page + 1
+        : undefined,
     enabled,
   });
 }

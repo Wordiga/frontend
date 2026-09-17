@@ -5,12 +5,16 @@ import { AnimatePresence } from "motion/react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
 
+import { useMyProfile } from "@/entities/auth/api/auth-queries";
+import { useAuthStore } from "@/entities/auth/model/auth-store";
 import {
   useSigunguList,
   useTourismCategories,
   useTourismContentList,
+  useTourismContentSection,
 } from "@/entities/tourism-content/api/tourism-content-queries";
 import { resolveRegionName } from "@/entities/tourism-content/lib/region-name";
+import { resolveVisitMonth } from "@/entities/tourism-content/lib/visit-month";
 import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
 
 import type { WorkshopSearchCondition } from "@/features/generate-plan/model/types";
@@ -20,6 +24,7 @@ import {
   getTabThemeCode,
   type PlanTabId,
 } from "../model/plan-tabs";
+import { useActiveRecommendSection } from "../model/use-active-recommend-section";
 
 import { PlanCartDrawer } from "./plan-cart-drawer";
 import { PlanDesignContentList } from "./plan-design-content-list";
@@ -28,32 +33,14 @@ import { PlanDesignHeader } from "./plan-design-header";
 import { PlanDesignMap } from "./plan-design-map";
 import { PlanDesignRecommendSection } from "./plan-design-recommend-section";
 
-/** 목업의 카드 그리드는 2열 × 3행입니다. */
+/** 목업의 카드 그리드는 2열 × 3행. */
 const PAGE_SIZE = 6;
 
-/**
- * 추천 탭의 구획 구성.
- *
- * ⚠️ 제목 문구와 어떤 목록을 붙일지는 기획에서 확정되지 않았습니다.
- * 목업에 적힌 문구와, 지금 백엔드가 실제로 주는 목록 타입(`SEASONAL`/`POPULAR`)을
- * 임시로 짝지어 뒀습니다 → docs/checklist/planning-design-pending.md B-12
- */
-const RECOMMEND_SECTIONS = [
-  {
-    id: "seasonal",
-    title: "겨울에 가장 인기 있는 관광지",
-    moreLabel: "더 많은 관광지 찾아보기",
-    listType: "SEASONAL",
-    moreTab: "ATTRACTION",
-  },
-  {
-    id: "popular",
-    title: "여럿이서 가기 좋은 맛집/카페",
-    moreLabel: "더 많은 맛집/카페 찾아보기",
-    listType: "POPULAR",
-    moreTab: "FOOD",
-  },
-] as const;
+/** 지역 필터가 없을 때 추천 구획 제목에 쓰는 상위 지역명. */
+const DEFAULT_REGION_LABEL = "충남";
+
+/** "더 많은 ~ 찾아보기" 버튼 문구 — 세 구획 공통 (docs/checklist/planning-design-pending.md B-12 해결). */
+const RECOMMEND_MORE_LABEL = "더 많은 관광지 찾아보기";
 
 interface Props {
   /** 메인화면 검색바 조건. 장바구니의 "이대로 일정 생성하기"에 씁니다 (app 레이어 조립). */
@@ -103,6 +90,8 @@ export function PlanDesignSection({
   const activeThemeCode = getTabThemeCode(activeTab);
   const { data: sigunguList } = useSigunguList();
   const { data: themeCategoryGroups } = useTourismCategories();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const { data: myProfile, isPending: isProfilePending } = useMyProfile();
 
   // 활성 테마의 세부 카테고리만 헤더 칩으로 보여줍니다 (추천 탭은 테마가 없어 빈 배열).
   const activeCategories = useMemo(
@@ -118,23 +107,35 @@ export function PlanDesignSection({
     [sigunguList],
   );
 
-  // 추천 탭의 두 구획과 카테고리 탭의 목록을 모두 선언해 두고 `enabled`로 켭니다
+  // 지역 필터가 없으면 "충남", 있으면 선택된 시군구명을 추천 구획 제목에 씁니다.
+  const regionLabel =
+    sigunguList?.find((area) => area.code === sigunguCode)?.name ??
+    DEFAULT_REGION_LABEL;
+  // 검색바에서 고른 방문 월 기준. `/plan`에 직접 진입해 아직 없으면 오늘 날짜의 월로 대신합니다.
+  const { code: visitMonth, monthNumber: visitMonthNumber } = resolveVisitMonth(
+    searchCondition.month,
+  );
+
+  // 추천 탭의 구획과 카테고리 탭의 목록을 모두 선언해 두고 `enabled`로 켭니다
   // (훅은 조건부로 호출할 수 없습니다). 꺼진 쿼리는 요청을 보내지 않습니다.
-  const seasonal = useTourismContentList(
+  // "더보기"는 페이지 이동이 아니라 같은 구획에 이어붙이는 동작이라
+  // `useTourismContentList`가 아니라 `useTourismContentSection`(useInfiniteQuery)을 씁니다.
+  const seasonal = useTourismContentSection(
     {
       type: "SEASONAL",
       lDongSignguCd: sigunguCode ?? undefined,
-      size: PAGE_SIZE,
+      visitMonth,
     },
     { enabled: isRecommended },
   );
-  const popular = useTourismContentList(
-    {
-      type: "POPULAR",
-      lDongSignguCd: sigunguCode ?? undefined,
-      size: PAGE_SIZE,
-    },
+  const popular = useTourismContentSection(
+    { type: "POPULAR", lDongSignguCd: sigunguCode ?? undefined },
     { enabled: isRecommended },
+  );
+  // 위시 기반 개인화 — 로그인 상태에서만 켭니다(백엔드가 비로그인이면 401).
+  const personalized = useTourismContentSection(
+    { type: "PERSONALIZED" },
+    { enabled: isRecommended && isAuthenticated },
   );
   const categoryList = useTourismContentList(
     {
@@ -149,33 +150,103 @@ export function PlanDesignSection({
     { enabled: !isRecommended },
   );
 
-  const sectionResults = { seasonal, popular };
-
-  // 추천 탭은 구획이 둘이라 둘 다 끝나야 스켈레톤을 거두고,
-  // 하나라도 실패하면 안내 문구를 보여줍니다.
+  // 추천 탭은 로그인이면 구획이 셋(개인화 포함), 아니면 둘입니다.
+  // 개인화 쿼리는 비로그인일 때 꺼져 있어 계속 pending 상태이므로 로그인일 때만 집계합니다.
   const isPending = isRecommended
-    ? seasonal.isPending || popular.isPending
+    ? seasonal.isPending ||
+      popular.isPending ||
+      (isAuthenticated && (personalized.isPending || isProfilePending))
     : categoryList.isPending;
   const isError = isRecommended
-    ? seasonal.isError || popular.isError
+    ? seasonal.isError ||
+      popular.isError ||
+      (isAuthenticated && personalized.isError)
     : categoryList.isError;
   const error = isRecommended
-    ? (seasonal.error ?? popular.error)
+    ? (seasonal.error ??
+      popular.error ??
+      (isAuthenticated ? personalized.error : null))
     : categoryList.error;
+
+  // 로그인 + 닉네임 로딩까지 끝나야 개인화 구획 제목을 만들 수 있어 그때 넣습니다.
+  const recommendSections = [
+    ...(isAuthenticated && myProfile
+      ? [
+          {
+            id: "personalized" as const,
+            title: `${myProfile.nickname}님이 좋아하실 것 같은 관광지`,
+            query: personalized,
+          },
+        ]
+      : []),
+    {
+      id: "seasonal" as const,
+      title: `방문하시는 ${visitMonthNumber}월의 ${regionLabel} 관광지`,
+      query: seasonal,
+    },
+    {
+      id: "popular" as const,
+      title: `${regionLabel}의 가장 인기있는 관광지`,
+      query: popular,
+    },
+  ];
+
+  // 세 구획을 한 번에 다 마커로 그리면 너무 많아져서, 스크롤로 지금 보고 있는
+  // 구획만 지도에 표시합니다 — 카드 클릭(상세 모달)은 구획과 무관하게 항상
+  // 전체(visibleContents)에서 찾아야 하므로 이 값은 지도 marker 용도로만 씁니다.
+  const { activeSectionId, registerSection } = useActiveRecommendSection(
+    recommendSections[0]?.id ?? null,
+  );
 
   // 지도는 지금 화면에 보이는 콘텐츠만 마커로 그립니다.
   const visibleContents: TourismContentSummary[] = useMemo(() => {
     if (!isRecommended) return categoryList.data?.items ?? [];
 
+    const personalizedItems = isAuthenticated
+      ? (personalized.data?.pages.flatMap((resultPage) => resultPage.items) ??
+        [])
+      : [];
+
     return [
-      ...(seasonal.data?.items ?? []),
-      ...(popular.data?.items ?? []),
+      ...personalizedItems,
+      ...(seasonal.data?.pages.flatMap((resultPage) => resultPage.items) ?? []),
+      ...(popular.data?.pages.flatMap((resultPage) => resultPage.items) ?? []),
     ].filter(
       (content, index, all) =>
         all.findIndex((other) => other.contentId === content.contentId) ===
         index,
     );
-  }, [isRecommended, categoryList.data, seasonal.data, popular.data]);
+  }, [
+    isRecommended,
+    categoryList.data,
+    isAuthenticated,
+    personalized.data,
+    seasonal.data,
+    popular.data,
+  ]);
+
+  // 지도 마커 전용: 추천 탭은 위에서 고른 "지금 보이는 구획"만, 카테고리 탭은 그대로 전체.
+  const mapContents: TourismContentSummary[] = useMemo(() => {
+    if (!isRecommended) return visibleContents;
+
+    const activeSection =
+      recommendSections.find((section) => section.id === activeSectionId) ??
+      recommendSections[0];
+
+    return (
+      activeSection?.query.data?.pages.flatMap(
+        (resultPage) => resultPage.items,
+      ) ?? []
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- recommendSections는 매 렌더 새 배열이라 안의 쿼리 데이터로 대신 비교합니다.
+  }, [
+    isRecommended,
+    visibleContents,
+    activeSectionId,
+    personalized.data,
+    seasonal.data,
+    popular.data,
+  ]);
 
   const selectedContent =
     visibleContents.find(
@@ -245,17 +316,24 @@ export function PlanDesignSection({
           visibleContents.length > 0 &&
           isRecommended && (
             <div className="flex w-full flex-col gap-6 pt-4 pb-16">
-              {RECOMMEND_SECTIONS.map((section) => (
+              {recommendSections.map((section) => (
                 <PlanDesignRecommendSection
                   key={section.id}
                   title={section.title}
-                  moreLabel={section.moreLabel}
-                  contents={sectionResults[section.id].data?.items ?? []}
+                  moreLabel={RECOMMEND_MORE_LABEL}
+                  contents={
+                    section.query.data?.pages.flatMap(
+                      (resultPage) => resultPage.items,
+                    ) ?? []
+                  }
                   getRegionName={getRegionName}
-                  onMore={() => handleTabChange(section.moreTab)}
+                  onMore={() => section.query.fetchNextPage()}
+                  hasMore={section.query.hasNextPage}
+                  isLoadingMore={section.query.isFetchingNextPage}
                   onUnauthenticatedWish={onUnauthenticatedWish}
                   onCardHover={setHoveredContentId}
                   onCardClick={setSelectedContentId}
+                  sectionRef={registerSection(section.id)}
                 />
               ))}
             </div>
@@ -294,7 +372,7 @@ export function PlanDesignSection({
 
         <div className="min-h-0 flex-1">
           <PlanDesignMap
-            contents={visibleContents}
+            contents={mapContents}
             getRegionName={getRegionName}
             hoveredContentId={hoveredContentId}
             onMarkerHover={setHoveredContentId}
