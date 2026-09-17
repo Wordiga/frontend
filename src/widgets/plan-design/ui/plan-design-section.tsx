@@ -377,6 +377,7 @@ export function PlanDesignSection({
             hoveredContentId={hoveredContentId}
             onMarkerHover={setHoveredContentId}
             onMarkerClick={setSelectedContentId}
+            isDetailOpen={selectedContentId != null}
             detailModalSlot={
               // 닫힘/열림만 애니메이션합니다. 다른 카드로 바뀌는 건 내용 교체라
               // key를 주지 않습니다 — key를 주면 바뀔 때마다 이전 모달이 exit를
