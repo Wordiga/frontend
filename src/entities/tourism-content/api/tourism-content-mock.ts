@@ -1,3 +1,4 @@
+import { ApiError } from "@/shared/api/api-error";
 import { mockDelay } from "@/shared/api/mock/mock-delay";
 import {
   getMockContentDetailParts,
@@ -69,6 +70,17 @@ export function getMockTourismContentList(
     size = 20,
   } = params;
 
+  // 실 백엔드는 `PERSONALIZED`가 로그인 필수(비로그인이면 401) — 미해결 버그
+  // 문서(docs/problem/personalized-iswished-backend-bug.md)와 맞추기 위해
+  // 목도 여기서 막습니다. `/plan` 추천 탭은 로그인일 때만 이 타입을 호출하니
+  // 정상 플로우에선 안 걸리고, 방어적으로만 맞춰둡니다.
+  if (params.type === "PERSONALIZED" && !isMockLoggedIn()) {
+    throw new ApiError(401, "Unauthorized", {
+      code: "UNAUTHORIZED",
+      message: "로그인이 필요합니다.",
+    });
+  }
+
   let items: TourismContentSummary[] = MOCK_CONTENTS;
 
   if (contentTypeId) {
@@ -107,11 +119,15 @@ export function getMockTourismContentList(
   const isLoggedIn = isMockLoggedIn();
   // RELATED는 페이지네이션 대상이 아니라 실 API처럼 totalCount/totalPages를 null로 둡니다.
   const isPaginated = params.type !== "RELATED";
+  // `PERSONALIZED`는 실 백엔드가 위시 조회 자체를 안 해서 항상 `false`로 옵니다
+  // (docs/problem/personalized-iswished-backend-bug.md, 아직 미해결) — 목도 그대로 재현합니다.
+  const isPersonalized = params.type === "PERSONALIZED";
 
   return mockDelay({
     items: sorted.slice(start, start + size).map((item) => ({
       ...item,
-      isWished: isLoggedIn && isMockContentWished(item.contentId),
+      isWished:
+        !isPersonalized && isLoggedIn && isMockContentWished(item.contentId),
     })),
     page,
     size,
