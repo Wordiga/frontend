@@ -6,11 +6,14 @@
  */
 
 /**
- * 메인 화면 구역. `POPULAR`(인기) / `SEASONAL`(시기별) / `RELATED`(연관 콘텐츠, 콘텐츠 상세 화면).
- * `PERSONALIZED`는 아직 쓰는 화면이 없어 추가하지 않습니다
- * (docs/problem/personalized-iswished-backend-bug.md 수정 전까지 보류).
+ * 메인 화면 구역. `POPULAR`(인기) / `SEASONAL`(시기별) / `RELATED`(연관 콘텐츠, 콘텐츠 상세
+ * 화면) / `PERSONALIZED`(위시 기반 개인화, `/plan` 추천 탭 로그인 구획).
+ *
+ * `PERSONALIZED`는 응답의 `isWished`가 항상 `false`로 오는 백엔드 버그가 아직 있습니다
+ * (docs/problem/personalized-iswished-backend-bug.md, 미해결 상태로 감수하고 사용 중).
  */
-export type TourismListType = "POPULAR" | "SEASONAL" | "RELATED";
+export type TourismListType =
+  "POPULAR" | "SEASONAL" | "RELATED" | "PERSONALIZED";
 
 /** 관광타입 ID → 한글 라벨. (tourism-content-api.md의 contentTypeId 표) */
 export const CONTENT_TYPE_LABEL: Record<string, string> = {

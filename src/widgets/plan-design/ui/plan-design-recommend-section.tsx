@@ -14,6 +14,9 @@ interface Props {
   /** "더 많은 ~ 찾아보기" 버튼 문구. */
   moreLabel: string;
   onMore: () => void;
+  /** 더 가져올 페이지가 없으면 버튼 자체를 숨깁니다. */
+  hasMore: boolean;
+  isLoadingMore?: boolean;
   onUnauthenticatedWish?: () => void;
   onCardHover?: (contentId: string | null) => void;
   /** 카드를 누르면 지도 위에 상세 모달을 엽니다. */
@@ -27,6 +30,8 @@ export function PlanDesignRecommendSection({
   getRegionName,
   moreLabel,
   onMore,
+  hasMore,
+  isLoadingMore,
   onUnauthenticatedWish,
   onCardHover,
   onCardClick,
@@ -61,11 +66,18 @@ export function PlanDesignRecommendSection({
         ))}
       </div>
 
-      <div className="flex justify-center">
-        <Button variant="outline" size="md" onClick={onMore}>
-          {moreLabel}
-        </Button>
-      </div>
+      {hasMore && (
+        <div className="flex justify-center">
+          <Button
+            variant="outline"
+            size="md"
+            onClick={onMore}
+            disabled={isLoadingMore}
+          >
+            {moreLabel}
+          </Button>
+        </div>
+      )}
     </section>
   );
 }
