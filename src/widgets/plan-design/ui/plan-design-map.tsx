@@ -1,15 +1,15 @@
 "use client";
 
 import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
-import { Search } from "lucide-react";
 
+// import { Search } from "lucide-react";
 import { useKakaoMap } from "@/shared/lib/use-kakao-map";
 import {
   type MapMarkerItem,
   useKakaoMapMarkers,
 } from "@/shared/lib/use-kakao-map-markers";
 import { useMapAnchorPosition } from "@/shared/lib/use-map-anchor-position";
-import { Button } from "@/shared/ui/button";
+// import { Button } from "@/shared/ui/button";
 import { MapZoomControls } from "@/shared/ui/map-zoom-controls";
 
 import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
@@ -118,7 +118,12 @@ export function PlanDesignMap({
     [activeHoveredId, selectedId, showHover, scheduleHide, onMarkerClick],
   );
 
-  useKakaoMapMarkers({ mapRef, isReady, items: markers, renderMarker });
+  const { resetBounds } = useKakaoMapMarkers({
+    mapRef,
+    isReady,
+    items: markers,
+    renderMarker,
+  });
 
   const hovered =
     markers.find((marker) => marker.id === activeHoveredId) ?? null;
@@ -156,7 +161,9 @@ export function PlanDesignMap({
       )}
 
       {/* 지도 시야 기반 검색은 목록 API에 좌표·반경 파라미터가 없어 아직 못 붙입니다.
-          목업의 자리만 잡아두고 비활성으로 둡니다 → docs/checklist/team-review-pending.md T-6 */}
+          목업의 자리만 잡아두고 비활성으로 둡니다 → docs/checklist/team-review-pending.md T-6
+          지도 버튼을 위시리스트 스타일로 통일하면서 일단 주석 처리(위 Search/Button
+          import도 같이 주석). 백엔드 지원되면 되살리기.
       <Button
         type="button"
         variant="ghost"
@@ -166,6 +173,7 @@ export function PlanDesignMap({
       >
         <Search className="size-4" />이 지역에서 검색
       </Button>
+      */}
 
       {detailModalSlot}
 
@@ -173,6 +181,7 @@ export function PlanDesignMap({
         className="absolute right-5 bottom-5 z-30"
         onZoomIn={() => zoomBy(-1)}
         onZoomOut={() => zoomBy(1)}
+        onReset={resetBounds}
       />
     </div>
   );

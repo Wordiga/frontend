@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { RotateCcw } from "lucide-react";
 
 import { useKakaoMap } from "@/shared/lib/use-kakao-map";
 import {
@@ -9,7 +8,6 @@ import {
   useKakaoMapMarkers,
 } from "@/shared/lib/use-kakao-map-markers";
 import { useMapAnchorPosition } from "@/shared/lib/use-map-anchor-position";
-import { Button } from "@/shared/ui/button";
 import { MapZoomControls } from "@/shared/ui/map-zoom-controls";
 
 import type { PlanDay } from "@/entities/plan/model/types";
@@ -81,7 +79,9 @@ interface Props {
 /**
  * 지도 영역. 포커싱된 일자의 장소만 진하게 강조하고 점선 경로로 잇고,
  * 나머지 일자 마커는 흐리게 표시합니다(Figma node-id=2008-17197/-17658/-18114).
- * 사용자가 드래그로 지도를 움직이면 "지도 되돌리기" 버튼을 보여줍니다(node-id=2008-18575).
+ * "지도 되돌리기"(node-id=2008-18575)는 위시리스트(`wish-folder-detail-map.tsx`)와
+ * 같은 스타일로 통일해 `MapZoomControls`의 원위치 아이콘 버튼으로 둡니다 —
+ * 드래그 시에만 뜨는 별도 pill 버튼 대신 항상 떠 있습니다.
  *
  * ⚠️ **Figma와 다른 점**: 목업은 일자가 바뀔 때마다 그 일자 범위로 지도가 좁게
  * 줌인합니다. 카카오맵 `CustomOverlay`로 직접 구현해보니, 좁게 줌인하면 **현재
@@ -95,8 +95,6 @@ export function PlanDetailMap({ days, activeDayNumber }: Props) {
   const { containerRef, mapRef, isReady, loadFailed, zoomBy } = useKakaoMap();
   const markers = useMemo(() => toMarkers(days), [days]);
   const polylineRef = useRef<kakao.maps.Polyline | null>(null);
-  const isProgrammaticMoveRef = useRef(false);
-  const [showReturnButton, setShowReturnButton] = useState(false);
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
@@ -159,7 +157,8 @@ export function PlanDetailMap({ days, activeDayNumber }: Props) {
     markerSize: MARKER_SIZE,
   });
 
-  /** 전체 마커가 들어오는 범위로 지도를 맞춥니다. "지도 되돌리기" 버튼도 이 함수로 되돌립니다. */
+  /** 전체 마커가 들어오는 범위로 지도를 맞춥니다. `MapZoomControls`의 원위치
+   * 버튼(`onReset`)도 이 함수로 되돌립니다. */
   const fitToAllMarkers = useCallback(() => {
     const map = mapRef.current;
     if (!map || !isReady || markers.length === 0) return;
@@ -170,14 +169,7 @@ export function PlanDetailMap({ days, activeDayNumber }: Props) {
       bounds.extend(new kakaoMaps.LatLng(marker.lat, marker.lng)),
     );
 
-    isProgrammaticMoveRef.current = true;
     map.setBounds(bounds, 64);
-    setShowReturnButton(false);
-    // kakao의 'idle' 이벤트로도 플래그를 되돌리지만(아래 이펙트), 범위가 이미
-    // 같은 위치라 이동이 없어 'idle'이 안 터지는 경우를 대비한 안전망입니다.
-    setTimeout(() => {
-      isProgrammaticMoveRef.current = false;
-    }, 300);
   }, [markers, isReady, mapRef]);
 
   useEffect(fitToAllMarkers, [fitToAllMarkers]);
@@ -213,28 +205,6 @@ export function PlanDetailMap({ days, activeDayNumber }: Props) {
     return () => polylineRef.current?.setMap(null);
   }, [days, activeDayNumber, isReady, mapRef]);
 
-  // 사용자가 드래그로 지도를 움직이면(우리가 만든 이동이 아니면) 되돌리기 버튼을 띄웁니다.
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !isReady) return;
-
-    const kakaoMaps = window.kakao.maps;
-    const handleDragStart = () => {
-      if (!isProgrammaticMoveRef.current) setShowReturnButton(true);
-    };
-    const handleIdle = () => {
-      isProgrammaticMoveRef.current = false;
-    };
-
-    kakaoMaps.event.addListener(map, "dragstart", handleDragStart);
-    kakaoMaps.event.addListener(map, "idle", handleIdle);
-
-    return () => {
-      kakaoMaps.event.removeListener(map, "dragstart", handleDragStart);
-      kakaoMaps.event.removeListener(map, "idle", handleIdle);
-    };
-  }, [isReady, mapRef]);
-
   return (
     <div className="relative h-full w-full bg-zinc-100">
       <div ref={containerRef} className="h-full w-full" />
@@ -261,22 +231,11 @@ export function PlanDetailMap({ days, activeDayNumber }: Props) {
         </div>
       )}
 
-      {showReturnButton && (
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={fitToAllMarkers}
-          className="text-body-small-bold absolute bottom-5 left-5 z-30 gap-1.5 rounded-full border border-zinc-200 bg-white px-4 py-2 shadow-lg hover:bg-white"
-        >
-          <RotateCcw className="size-4" />
-          지도 되돌리기
-        </Button>
-      )}
-
       <MapZoomControls
         className="absolute right-5 bottom-5 z-30"
         onZoomIn={() => zoomBy(-1)}
         onZoomOut={() => zoomBy(1)}
+        onReset={fitToAllMarkers}
       />
     </div>
   );
