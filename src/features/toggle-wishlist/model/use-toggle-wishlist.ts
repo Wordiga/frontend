@@ -1,5 +1,6 @@
 "use client";
 
+import type { InfiniteData } from "@tanstack/react-query";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { useAuthStore } from "@/entities/auth/model/auth-store";
@@ -21,21 +22,51 @@ interface UseToggleWishlistOptions {
   folderName?: string;
 }
 
-type ListSnapshot = [
-  readonly unknown[],
-  TourismContentListResponse | undefined,
-];
+/**
+ * `tourismContentKeys.lists()` 하위엔 카테고리 탭의 평범한 목록
+ * (`TourismContentListResponse`)과 추천 구획의 무한 스크롤 캐시
+ * (`InfiniteData<TourismContentListResponse>`, `{pages, pageParams}` 모양)가
+ * 함께 있어 둘 다 다룰 수 있어야 합니다.
+ */
+type CachedList =
+  TourismContentListResponse | InfiniteData<TourismContentListResponse>;
+type ListSnapshot = [readonly unknown[], CachedList | undefined];
 type FolderSnapshot = [readonly unknown[], Wish[] | undefined];
+
+function patchIsWished(
+  old: CachedList | undefined,
+  contentId: string,
+  next: boolean,
+): CachedList | undefined {
+  if (!old) return old;
+
+  const applyToItems = (items: TourismContentListResponse["items"]) =>
+    items.map((item) =>
+      item.contentId === contentId ? { ...item, isWished: next } : item,
+    );
+
+  if ("pages" in old) {
+    return {
+      ...old,
+      pages: old.pages.map((page) => ({
+        ...page,
+        items: applyToItems(page.items),
+      })),
+    };
+  }
+
+  return { ...old, items: applyToItems(old.items) };
+}
 
 /**
  * 콘텐츠 하나의 위시 등록/삭제 토글.
  *
  * 낙관적 상태를 컴포넌트 로컬 state가 아니라 `tourismContentKeys` 목록 캐시에
- * 직접 반영합니다. 이 캐시를 구독하는 `useTourismContentList` 호출부(예:
- * `TourismContentCarouselSection`)가 전부 자동으로 리렌더링되므로, 같은
- * contentId가 화면 여러 곳에 동시에 떠 있어도 한 번에 동기화됩니다. 호출부는
- * `isWished`를 이 훅이 아니라 목록 데이터(`content.isWished`)에서 그대로
- * 받아 렌더링해야 합니다.
+ * 직접 반영합니다. 이 캐시를 구독하는 `useTourismContentList`/`useTourismContentSection`
+ * 호출부(예: `TourismContentCarouselSection`, `/plan` 추천 구획)가 전부 자동으로
+ * 리렌더링되므로, 같은 contentId가 화면 여러 곳에 동시에 떠 있어도 한 번에
+ * 동기화됩니다. 호출부는 `isWished`를 이 훅이 아니라 목록 데이터
+ * (`content.isWished`)에서 그대로 받아 렌더링해야 합니다.
  *
  * `onSettled`에서 `tourismContentKeys`는 일부러 invalidate하지 않습니다 — 위시
  * 등록/삭제는 서버의 개인화 추천 캐시도 지우므로(`evictUserPreferenceCache`),
@@ -68,19 +99,13 @@ export function useToggleWishlist(
         queryKey: tourismContentKeys.lists(),
       });
 
-      const snapshots = queryClient.getQueriesData<TourismContentListResponse>({
+      const snapshots = queryClient.getQueriesData<CachedList>({
         queryKey: tourismContentKeys.lists(),
       });
 
-      queryClient.setQueriesData<TourismContentListResponse>(
+      queryClient.setQueriesData<CachedList>(
         { queryKey: tourismContentKeys.lists() },
-        (old) =>
-          old && {
-            ...old,
-            items: old.items.map((item) =>
-              item.contentId === contentId ? { ...item, isWished: next } : item,
-            ),
-          },
+        (old) => patchIsWished(old, contentId, next),
       );
 
       let folderSnapshot: FolderSnapshot | undefined;
