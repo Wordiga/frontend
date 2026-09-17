@@ -27,15 +27,12 @@ export const MAX_CONTENTS_PER_DAY = 8;
  * 결정적(deterministic)으로 정해지는 값이라 저장을 기다릴 필요 없이 바로 채웁니다
  * (2026-09-16 백엔드 커밋 `b670886`).
  *
- * `sequence`는 호출부가 넘겨야 합니다 — 지도 마커 번호가 이 값을 그대로 쓰므로
- * (`plan-detail-map.tsx`) 하드코딩하면 저장 전까지 마커가 "0"으로 잘못 뜹니다.
+ * `sequence`는 임시값입니다 — 호출부가 `editDays`를 갱신한 뒤 `renumberSequences`로
+ * 바로 다시 매겨지므로 여기서 정확할 필요가 없습니다.
  */
-function toPlaceholderContent(
-  content: TourismContentSummary,
-  sequence: number,
-): PlanContent {
+function toPlaceholderContent(content: TourismContentSummary): PlanContent {
   return {
-    sequence,
+    sequence: 0,
     contentId: content.contentId,
     title: content.title,
     contentTypeId: content.contentTypeId,
@@ -76,6 +73,27 @@ function toUpdateRequest(days: EditableDay[]): PlanContentsUpdateRequest {
       contentIds: day.contents.map((content) => content.contentId),
     })),
   };
+}
+
+/**
+ * 각 일자의 `sequence`를 배열 순서(1부터)로 다시 매깁니다. 지도 마커 번호가
+ * `sequence`를 그대로 쓰는데(`plan-detail-map.tsx`), 좌측 카드 목록 배지는
+ * 배열 인덱스를 써서 삭제·순서변경 즉시 맞게 보이는 것과 달리 지도만 서버가
+ * 마지막으로 내려준 값에 머물러 있었습니다 — `editDays`를 바꾸는 모든 곳에서
+ * 이 함수로 정규화해 둘을 일치시킵니다.
+ *
+ * `sequence`는 화면 표시 전용이라 안전합니다 — `PUT` 요청은 `contentIds` 순서만
+ * 보내고, 서버(mock 포함)도 저장 시 제출된 순서의 인덱스+1로 다시 매기므로
+ * 여기서 미리 계산한 값이 나중에 저장되는 값과 달라질 일이 없습니다.
+ */
+function renumberSequences(days: EditableDay[]): EditableDay[] {
+  return days.map((day) => ({
+    ...day,
+    contents: day.contents.map((content, index) => ({
+      ...content,
+      sequence: index + 1,
+    })),
+  }));
 }
 
 /**
@@ -122,13 +140,17 @@ export function usePlanEdit(planId: number, days: PlanDay[]) {
     if (selectedKeys.size === 0) return;
 
     setEditDays((prev) =>
-      prev.map((day) => ({
-        ...day,
-        contents: day.contents.filter(
-          (content) =>
-            !selectedKeys.has(toSelectionKey(day.dayNumber, content.contentId)),
-        ),
-      })),
+      renumberSequences(
+        prev.map((day) => ({
+          ...day,
+          contents: day.contents.filter(
+            (content) =>
+              !selectedKeys.has(
+                toSelectionKey(day.dayNumber, content.contentId),
+              ),
+          ),
+        })),
+      ),
     );
     setSelectedKeys(new Set());
     setIsDirty(true);
@@ -148,7 +170,7 @@ export function usePlanEdit(planId: number, days: PlanDay[]) {
    * 제한 등으로 이동이 막히면 호출하지 않음).
    */
   const reorderDays = (updater: (days: EditableDay[]) => EditableDay[]) => {
-    setEditDays(updater);
+    setEditDays((prev) => renumberSequences(updater(prev)));
     setIsDirty(true);
   };
 
@@ -176,11 +198,8 @@ export function usePlanEdit(planId: number, days: PlanDay[]) {
       if (targetIndex === -1) return prev;
 
       const next = prev.map((day) => ({ ...day, contents: [...day.contents] }));
-      const nextSequence = next[targetIndex].contents.length + 1;
-      next[targetIndex].contents.push(
-        toPlaceholderContent(content, nextSequence),
-      );
-      return next;
+      next[targetIndex].contents.push(toPlaceholderContent(content));
+      return renumberSequences(next);
     });
     setIsDirty(true);
   };
@@ -195,14 +214,16 @@ export function usePlanEdit(planId: number, days: PlanDay[]) {
     content: TourismContentSummary,
   ) => {
     setEditDays((prev) =>
-      prev.map((day) => ({
-        ...day,
-        contents: day.contents.map((existing) =>
-          existing.contentId === previousContentId
-            ? toPlaceholderContent(content, existing.sequence)
-            : existing,
-        ),
-      })),
+      renumberSequences(
+        prev.map((day) => ({
+          ...day,
+          contents: day.contents.map((existing) =>
+            existing.contentId === previousContentId
+              ? toPlaceholderContent(content)
+              : existing,
+          ),
+        })),
+      ),
     );
     setIsDirty(true);
   };
