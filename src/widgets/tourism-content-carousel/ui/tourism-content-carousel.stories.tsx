@@ -33,6 +33,7 @@ const mockContents: TourismContentSummary[] = Array.from(
     satisfaction: null,
     isWished: false,
     estimatedCost: 0,
+    cost: null,
   }),
 );
 

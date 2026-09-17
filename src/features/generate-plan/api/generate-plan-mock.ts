@@ -91,6 +91,10 @@ export function generateMockPlan(
       const startTime = minutesToClock(cursorMinutes);
       cursorMinutes += durationMinutes;
       const endTime = minutesToClock(cursorMinutes);
+      const cost = estimateMockContentCost(
+        content.contentId,
+        body.participantCount,
+      );
 
       return {
         sequence: index + 1,
@@ -107,11 +111,9 @@ export function generateMockPlan(
         travelDistanceMeters,
         // 실 백엔드(`PlanCostPolicy`)처럼 콘텐츠별 요금 × 참가인원(숙박은 2인 1실)의
         // 총액입니다 — 이전엔 항상 0(무료)이라 유료 콘텐츠 카드를 mock에서 볼 수
-        // 없었습니다(2026-09-14 추가).
-        estimatedCost: estimateMockContentCost(
-          content.contentId,
-          body.participantCount,
-        ),
+        // 없었습니다(2026-09-14 추가). 2026-09-16부터 구조화된 cost도 같이 채웁니다.
+        estimatedCost: cost.totalAmount,
+        cost,
         memo: null,
         thumbnailUrl: content.thumbnailUrl,
       };

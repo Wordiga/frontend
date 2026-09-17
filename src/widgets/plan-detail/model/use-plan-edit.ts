@@ -21,10 +21,14 @@ export interface EditableDay {
 export const MAX_CONTENTS_PER_DAY = 8;
 
 /**
- * 새로 담는 장소는 아직 시간·비용·이동정보를 몰라(서버가 "편집 완료" 저장 시
- * 재계산) 그 값들을 전부 `null`로 둡니다 — 카드가 이미 지원하는 "값을 아직
- * 모르는" 상태(default state, `plan-detail-card.tsx` docstring 참고)로
- * 자연스럽게 보입니다.
+ * 새로 담는 장소는 시간·이동정보는 여전히 모릅니다(동선을 다시 짜야 알 수 있는
+ * AI 의존 값이라 "편집 완료" 저장 시에야 채워짐) — 그 값들만 `null`로 둡니다.
+ * 비용은 장소 추가/숙소 변경 모달이 이미 들고 있는 `TourismContentSummary.cost`로
+ * 결정적(deterministic)으로 정해지는 값이라 저장을 기다릴 필요 없이 바로 채웁니다
+ * (2026-09-16 백엔드 커밋 `b670886`).
+ *
+ * `sequence`는 임시값입니다 — 호출부가 `editDays`를 갱신한 뒤 `renumberSequences`로
+ * 바로 다시 매겨지므로 여기서 정확할 필요가 없습니다.
  */
 function toPlaceholderContent(content: TourismContentSummary): PlanContent {
   return {
@@ -40,7 +44,11 @@ function toPlaceholderContent(content: TourismContentSummary): PlanContent {
     durationMinutes: null,
     travelTimeMinutes: null,
     travelDistanceMeters: null,
-    estimatedCost: null,
+    // 주의: content.estimatedCost(TourismContentSummary, 1인 기준)가 아니라
+    // content.cost.totalAmount를 씁니다 — PlanContent.estimatedCost는 총액
+    // 기준이라 단위가 다릅니다.
+    estimatedCost: content.cost?.totalAmount ?? null,
+    cost: content.cost,
     memo: null,
     thumbnailUrl: content.firstImage,
   };
@@ -65,6 +73,27 @@ function toUpdateRequest(days: EditableDay[]): PlanContentsUpdateRequest {
       contentIds: day.contents.map((content) => content.contentId),
     })),
   };
+}
+
+/**
+ * 각 일자의 `sequence`를 배열 순서(1부터)로 다시 매깁니다. 지도 마커 번호가
+ * `sequence`를 그대로 쓰는데(`plan-detail-map.tsx`), 좌측 카드 목록 배지는
+ * 배열 인덱스를 써서 삭제·순서변경 즉시 맞게 보이는 것과 달리 지도만 서버가
+ * 마지막으로 내려준 값에 머물러 있었습니다 — `editDays`를 바꾸는 모든 곳에서
+ * 이 함수로 정규화해 둘을 일치시킵니다.
+ *
+ * `sequence`는 화면 표시 전용이라 안전합니다 — `PUT` 요청은 `contentIds` 순서만
+ * 보내고, 서버(mock 포함)도 저장 시 제출된 순서의 인덱스+1로 다시 매기므로
+ * 여기서 미리 계산한 값이 나중에 저장되는 값과 달라질 일이 없습니다.
+ */
+function renumberSequences(days: EditableDay[]): EditableDay[] {
+  return days.map((day) => ({
+    ...day,
+    contents: day.contents.map((content, index) => ({
+      ...content,
+      sequence: index + 1,
+    })),
+  }));
 }
 
 /**
@@ -111,13 +140,17 @@ export function usePlanEdit(planId: number, days: PlanDay[]) {
     if (selectedKeys.size === 0) return;
 
     setEditDays((prev) =>
-      prev.map((day) => ({
-        ...day,
-        contents: day.contents.filter(
-          (content) =>
-            !selectedKeys.has(toSelectionKey(day.dayNumber, content.contentId)),
-        ),
-      })),
+      renumberSequences(
+        prev.map((day) => ({
+          ...day,
+          contents: day.contents.filter(
+            (content) =>
+              !selectedKeys.has(
+                toSelectionKey(day.dayNumber, content.contentId),
+              ),
+          ),
+        })),
+      ),
     );
     setSelectedKeys(new Set());
     setIsDirty(true);
@@ -137,7 +170,7 @@ export function usePlanEdit(planId: number, days: PlanDay[]) {
    * 제한 등으로 이동이 막히면 호출하지 않음).
    */
   const reorderDays = (updater: (days: EditableDay[]) => EditableDay[]) => {
-    setEditDays(updater);
+    setEditDays((prev) => renumberSequences(updater(prev)));
     setIsDirty(true);
   };
 
@@ -166,7 +199,7 @@ export function usePlanEdit(planId: number, days: PlanDay[]) {
 
       const next = prev.map((day) => ({ ...day, contents: [...day.contents] }));
       next[targetIndex].contents.push(toPlaceholderContent(content));
-      return next;
+      return renumberSequences(next);
     });
     setIsDirty(true);
   };
@@ -181,14 +214,16 @@ export function usePlanEdit(planId: number, days: PlanDay[]) {
     content: TourismContentSummary,
   ) => {
     setEditDays((prev) =>
-      prev.map((day) => ({
-        ...day,
-        contents: day.contents.map((existing) =>
-          existing.contentId === previousContentId
-            ? toPlaceholderContent(content)
-            : existing,
-        ),
-      })),
+      renumberSequences(
+        prev.map((day) => ({
+          ...day,
+          contents: day.contents.map((existing) =>
+            existing.contentId === previousContentId
+              ? toPlaceholderContent(content)
+              : existing,
+          ),
+        })),
+      ),
     );
     setIsDirty(true);
   };

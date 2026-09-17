@@ -1,6 +1,6 @@
 # 자잘한 정리 항목
 
-- **최종 확인**: 2026-08-20 (전부 코드에서 재확인)
+- **최종 확인**: 2026-09-17 (전부 코드에서 재확인)
 
 ---
 
@@ -28,3 +28,16 @@ create-next-app 보일러플레이트의 잔재입니다. **lint 경고 2건의 
 
 축소 검색바는 `useReducedMotion()`으로 개별 대응했습니다([issue/2026-08-05-search-bar-header-collapse.md](../issue/2026-08-05-search-bar-header-collapse.md)).
 애니메이션이 늘어나면 컴포넌트마다 반복하지 말고 `<MotionConfig reducedMotion="user">`로 전역 처리하세요.
+
+## 5. `ContentCost` 타입이 `entities/plan`·`entities/tourism-content`에 중복 선언돼 있음
+
+[entities/plan/model/types.ts](../../src/entities/plan/model/types.ts)와
+[entities/tourism-content/model/types.ts](../../src/entities/tourism-content/model/types.ts)에
+구조가 동일한 `ContentCost` 인터페이스가 각각 따로 선언돼 있습니다(2026-09-17 백엔드
+`cost` 객체 추가 대응 — `shared/api/mock/plan-store.ts`·`tourism-catalog.ts`가 entity
+타입을 손수 복제하는 것과 같은 이유로, `shared`가 `entities`를 import할 수 없어 지금은
+의도적으로 중복을 허용했습니다).
+
+- 필드가 하나라도 갈라지면(예: 백엔드가 `cost`에 필드를 추가) 두 파일을 따로 고쳐야 합니다.
+- 나중에 타입 전용 공유 지점이 필요해지면(예: `shared/types/` 신설) 재검토하세요 — 지금은
+  사용처가 둘뿐이라 정리 부담보다 중복 비용이 더 작습니다.

@@ -7,8 +7,8 @@ import type { PlanContent } from "@/entities/plan/model/types";
 import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content/model/types";
 
 import {
+  formatContentCost,
   formatContentTimeRange,
-  formatTotalContentCost,
 } from "../model/plan-detail-helpers";
 
 interface Props {
@@ -18,14 +18,16 @@ interface Props {
 
 /**
  * 일자별 콘텐츠 카드. Figma에 있던 4 states는 모두 데이터값만으로 자연스럽게
- * 갈립니다 — 별도 state prop 없이 `startTime`/`estimatedCost`가 `null`인지로 분기합니다.
+ * 갈립니다 — 별도 state prop 없이 `startTime`/`cost`가 `null`인지로 분기합니다.
  *
  * - default(node-id=1649-15671): `startTime`이 없으면(값 자체가 없는 경우) 시간 배지를
  *   생략하고 비용만 보여줍니다
  * - long title(node-id=1649-15711): 제목이 길면 카테고리가 다음 줄로 자연스럽게 밀립니다
- * - 입장료 무료(node-id=1761-15468): `estimatedCost === 0`
- * - error(node-id=1761-15499): `estimatedCost === null`이면 "-" — 편집으로 순서·일자가
- *   바뀐 직후처럼 아직 값을 모르는 콘텐츠 (api-spec.md 11)
+ * - 입장료 무료(node-id=1761-15468): `cost?.perPersonShare === 0`
+ * - error(node-id=1761-15499): `cost`가 `null`이면 "-" — `cost` 필드 도입(2026-09-16
+ *   백엔드 커밋 `b670886`) 이전의 레거시 일정 데이터에만 해당합니다. 편집 저장
+ *   (`PUT /plans/{planId}/contents`)은 이제 항상 즉시 비용을 채워서 돌려주므로,
+ *   편집 직후 이 상태가 나타나는 경우는 더 이상 없습니다.
  *
  * ⚠️ 실내여부·우천시 추천 배지(Figma의 "Sub Contents" 줄)는 백엔드가 아직 안 줘서
  * 구현하지 않았습니다(작업 지시서 명시) → `docs/checklist/backend-pending.md`에 기록.
@@ -72,7 +74,7 @@ export function PlanDetailCard({ content, className }: Props) {
             )} */}
             <span className="flex items-center gap-1">
               <Banknote className="size-4" />
-              {formatTotalContentCost(content.estimatedCost)}
+              {formatContentCost(content.cost?.perPersonShare ?? null)}
             </span>
           </div>
         </div>

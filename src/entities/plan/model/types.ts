@@ -21,6 +21,28 @@ export interface EstimatedBudget {
   breakdown: Record<string, number> | null;
 }
 
+/**
+ * 콘텐츠 하나의 구조화된 비용 (2026-09-16 백엔드 커밋 `b670886`). `PlanContent`와
+ * `entities/tourism-content`의 `TourismContentSummary` 양쪽에 쓰이는데, FSD상
+ * entities끼리 서로 import할 수 없어 두 파일에 동일한 모양을 각자 선언합니다(의도적
+ * 중복 — `shared/api/mock/*`가 entity 타입을 손으로 복제하는 것과 같은 이유,
+ * `docs/todo/minor-cleanups.md` 5번 참고).
+ */
+export interface ContentCost {
+  /** 과금 단위 1개의 금액. */
+  unitAmount: number;
+  unit: "PERSON" | "ROOM" | "GROUP";
+  /** 참가 인원 또는 객실·그룹 수량. */
+  quantity: number;
+  /** `unitAmount * quantity` — 기존 `estimatedCost`와 같은 값. */
+  totalAmount: number;
+  /** `totalAmount`를 참가 인원으로 나눈 1인 분담 금액. 카드에 표시할 값. */
+  perPersonShare: number;
+  currency: string;
+  /** 레거시로 보존만 된 값 등은 `null`일 수 있습니다. */
+  source: "TOUR_API" | "DEFAULT" | null;
+}
+
 export interface PlanContent {
   /** 일자 내 순서. 1부터 중복 없이 이어집니다. */
   sequence: number;
@@ -41,7 +63,12 @@ export interface PlanContent {
   travelTimeMinutes: number | null;
   /** 이전 콘텐츠부터의 이동거리(m). 그날 첫 콘텐츠는 `null`. */
   travelDistanceMeters: number | null;
+  /** 레거시 총액(참가인원 또는 객실 수를 곱한 값). 호환용으로 유지 — 카드 표시엔
+   * `cost.perPersonShare`를 씁니다. */
   estimatedCost: number | null;
+  /** 구조화된 비용. 카드에 1인 금액을 보여줄 땐 `cost?.perPersonShare`를 읽으세요.
+   * `cost` 필드 도입 이전의 레거시 데이터는 `null`일 수 있습니다. */
+  cost: ContentCost | null;
   /** 현재 백엔드가 AI 응답의 메모를 저장하지 않아 항상 `null`입니다. */
   memo: string | null;
   thumbnailUrl: string | null;

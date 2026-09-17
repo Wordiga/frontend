@@ -25,6 +25,7 @@ const mockContent: TourismContentSummary = {
   satisfaction: null,
   isWished: false,
   estimatedCost: 0,
+  cost: null,
 };
 
 function DummyWishlistButton({
