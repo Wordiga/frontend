@@ -26,10 +26,16 @@ export const MAX_CONTENTS_PER_DAY = 8;
  * 비용은 장소 추가/숙소 변경 모달이 이미 들고 있는 `TourismContentSummary.cost`로
  * 결정적(deterministic)으로 정해지는 값이라 저장을 기다릴 필요 없이 바로 채웁니다
  * (2026-09-16 백엔드 커밋 `b670886`).
+ *
+ * `sequence`는 호출부가 넘겨야 합니다 — 지도 마커 번호가 이 값을 그대로 쓰므로
+ * (`plan-detail-map.tsx`) 하드코딩하면 저장 전까지 마커가 "0"으로 잘못 뜹니다.
  */
-function toPlaceholderContent(content: TourismContentSummary): PlanContent {
+function toPlaceholderContent(
+  content: TourismContentSummary,
+  sequence: number,
+): PlanContent {
   return {
-    sequence: 0,
+    sequence,
     contentId: content.contentId,
     title: content.title,
     contentTypeId: content.contentTypeId,
@@ -170,7 +176,10 @@ export function usePlanEdit(planId: number, days: PlanDay[]) {
       if (targetIndex === -1) return prev;
 
       const next = prev.map((day) => ({ ...day, contents: [...day.contents] }));
-      next[targetIndex].contents.push(toPlaceholderContent(content));
+      const nextSequence = next[targetIndex].contents.length + 1;
+      next[targetIndex].contents.push(
+        toPlaceholderContent(content, nextSequence),
+      );
       return next;
     });
     setIsDirty(true);
@@ -190,7 +199,7 @@ export function usePlanEdit(planId: number, days: PlanDay[]) {
         ...day,
         contents: day.contents.map((existing) =>
           existing.contentId === previousContentId
-            ? toPlaceholderContent(content)
+            ? toPlaceholderContent(content, existing.sequence)
             : existing,
         ),
       })),
