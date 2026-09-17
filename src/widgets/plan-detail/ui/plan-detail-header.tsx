@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Pencil, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
-import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 
@@ -192,12 +191,7 @@ export function PlanDetailHeader({
   // 그 칸 전체 높이를 기준으로 고정됩니다.
   return (
     <>
-      <div
-        className={cn(
-          "sticky top-16 z-20 -mx-10 flex w-[calc(100%+5rem)] flex-col gap-4 bg-white px-10 pt-4 pb-4 transition-shadow",
-          isCollapsed && "shadow-[0_1px_0_0] shadow-zinc-100",
-        )}
-      >
+      <div className="sticky top-16 z-20 -mx-10 w-[calc(100%+5rem)] bg-white px-10 pt-4 pb-4">
         <div ref={titleRowRef}>
           {isRenaming ? (
             <PlanDetailTitleEditor
@@ -213,11 +207,12 @@ export function PlanDetailHeader({
             </div>
           )}
         </div>
-        {/* 제안서 생성 후엔 편집 불가라 "편집" 버튼을 숨깁니다. ⚠️ 퇴장
-            트랜지션은 등장(0.22s)보다 훨씬 짧게(0.08s) 유지하세요 — 이 줄은
-            flex 흐름 안에 있어 사라지는 동안에도 sticky 박스를 크게
-            유지하는데, 등장과 같은 길이를 주면 위로 스크롤할 때 흐려지는
-            중인 빈 줄이 메타 블록과 겹쳐 보입니다. */}
+        {/* 제안서 생성 후엔 편집 불가라 "편집" 버튼을 숨깁니다. ⚠️ `absolute`로
+            문서 흐름 밖에 둬야 합니다 — flex 흐름 안에 있으면 마운트돼 있는
+            동안(퇴장 애니메이션 몇십 ms 포함) 항상 sticky 박스 자체의 문서
+            높이를 키워서 그 아래 메타 블록을 밀어내는데, 애니메이션 길이를
+            아무리 줄여도 그 몇십 ms보다 빠르게 스크롤하면 제목-메타 사이에
+            순간적으로 빈 틈이 보입니다. */}
         <AnimatePresence>
           {isCollapsed && (
             <motion.div
@@ -233,7 +228,7 @@ export function PlanDetailHeader({
                 transform: "translateY(-6px)",
                 transition: { duration: 0.08 },
               }}
-              className="flex min-w-0 flex-1 items-center justify-between gap-2"
+              className="absolute inset-x-0 top-full flex min-w-0 items-center justify-between gap-2 bg-white px-10 py-4 shadow-[0_1px_0_0] shadow-zinc-100"
             >
               <PlanDetailProposalButton
                 proposal={plan.proposal}
