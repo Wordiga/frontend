@@ -101,15 +101,23 @@
 - **필요**: 디자이너가 적합도 그라데이션 토큰을 `token.css`에 담아 주면 값만 반영하면 됩니다
 - **관련 코드**: [plan-design-content-list.tsx](../../src/widgets/plan-design/ui/plan-design-content-list.tsx)의 `FitScore`
 
-## ☐ B-12. 일정설계 "추천" 탭의 구획 구성
+## ✅ B-12. 일정설계 "추천" 탭의 구획 구성 (해결됨)
 
-목업에는 "겨울에 가장 인기 있는 관광지", "여럿이서 가기 좋은 맛집/카페" 두 구획이 있지만,
-그 제목이 고정 문구인지 계절·조건에 따라 바뀌는지, 어떤 목록을 붙일지 정해지지 않았습니다.
-백엔드는 구획 제목을 내려주지 않습니다.
+기획이 문구·구성을 확정함:
 
-- **현재 프론트 동작**: 목업 문구를 그대로 쓰고, 각각 `SEASONAL`·`POPULAR` 목록을
-  임시로 짝지워 둔 상태입니다 (구획 구성은 파일 상단 배열 하나로 모아둔 설정값)
-- **관련 코드**: [plan-design-section.tsx](../../src/widgets/plan-design/ui/plan-design-section.tsx)의 `RECOMMEND_SECTIONS`
+- `SEASONAL` → `` `방문하시는 ${월}월의 ${지역} 관광지` ``(지역 필터 없으면 "충남").
+  `월`은 검색바에서 고른 방문 월(`searchCondition.month`) 기준 — 오늘 날짜가 아닙니다.
+  검색바를 안 거치고 `/plan`에 직접 들어와 `month`가 없으면만 오늘 날짜의 월로 대신
+  ([resolveVisitMonth](../../src/entities/tourism-content/lib/visit-month.ts))
+- `POPULAR` → `` `${지역}의 가장 인기있는 관광지` ``
+- 로그인 시 맨 앞에 `PERSONALIZED` 구획 추가 → `` `${닉네임}님이 좋아하실 것 같은 관광지` ``
+  (단, `type=PERSONALIZED`의 `isWished` 항상 `false` 버그는 아직 열려 있음 →
+  [problem/personalized-iswished-backend-bug.md](../problem/personalized-iswished-backend-bug.md))
+- "더 많은 관광지 찾아보기" 버튼은 이제 다른 탭으로 이동하지 않고, 같은 구획에 6개씩
+  이어붙입니다(`useTourismContentSection`, `useInfiniteQuery`)
+- **관련 코드**: [plan-design-section.tsx](../../src/widgets/plan-design/ui/plan-design-section.tsx)의
+  `recommendSections`, [tourism-content-queries.ts](../../src/entities/tourism-content/api/tourism-content-queries.ts)의
+  `useTourismContentSection`
 
 ## ☐ B-13. 장소 상세 모달의 "예상 혼잡도" 차트 — 데이터 없음
 

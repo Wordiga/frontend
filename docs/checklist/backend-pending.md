@@ -36,7 +36,11 @@
 ### ☐ A-4. `type=PERSONALIZED`에서 `isWished`가 항상 `false`인 버그 — 수정 일정
 
 GitHub 이슈로 기록돼 있습니다 → [problem/personalized-iswished-backend-bug.md](../problem/personalized-iswished-backend-bug.md)
-개인화 추천 화면 착수 **전에** 처리돼야 합니다.
+
+**2026-09-17부터 `/plan` 추천 탭이 로그인 시 이 타입을 실제로 호출합니다** — 기획이
+버그를 감수하고 먼저 붙이기로 결정해서, 착수 전 수정 조건 없이 진행했습니다. 지금은
+로그인 사용자가 개인화 구획에서 이미 찜한 콘텐츠도 빈 하트로 보이는 상태이니, 백엔드
+수정이 배포되면 별도 프론트 작업 없이 바로 정상화되는지 확인 필요.
 
 ### ~~A-5. 콘텐츠 상세 조회(`GET /api/v1/tourism/contents/{contentId}`) 응답에 `isWished`를 줄 계획이 있는가?~~ — 해결됨 (2026-09-14)
 
