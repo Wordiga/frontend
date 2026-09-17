@@ -15,7 +15,7 @@ interface MarkerProps {
   onClick: () => void;
 }
 
-/** 지도 위 썸네일 마커. hover/select 시 120% 확대, select 시 검은 테두리 추가. */
+// 지도 위 썸네일 마커. hover 시 120% 확대, select 시 검은 테두리 추가.
 export function WishFolderDetailMapMarker({
   wish,
   isHovered,
@@ -40,7 +40,7 @@ export function WishFolderDetailMapMarker({
       }}
       className={cn(
         "size-8 origin-bottom cursor-pointer overflow-hidden rounded-sm border border-black-6 bg-white p-[3px] shadow-md transition-transform",
-        (isHovered || isSelected) && "scale-[1.2]",
+        isHovered && "scale-[1.2]",
         isSelected && "ring-2 ring-zinc-900",
       )}
     >
