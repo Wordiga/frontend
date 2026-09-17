@@ -16,20 +16,26 @@ interface Options {
   gap?: number;
   /** 지도 컨테이너 가장자리에서 띄울 최소 여백(px). */
   edgePadding?: number;
-  /** 마커 높이(px). 카드를 마커 위로 올리는 데 씁니다. */
+  /** 마커 크기(px). 마커 중심을 기준으로 위/아래 배치를 계산하는 데 씁니다. */
   markerSize?: number;
 }
 
 /**
  * 마커 위에 띄우는 미리보기 카드의 화면 좌표를 계산합니다.
  *
- * "마커 바로 위, 가로 중앙"을 이상적인 위치로 삼되 **지도 컨테이너 경계 안쪽으로
- * 항상 clamp**합니다 — 마커가 가장자리에 있어도 카드는 지도 안에서만 뜹니다
- * (에어비앤비 패턴).
+ * "마커 바로 위, 가로 중앙"을 이상적인 위치로 삼되, 위쪽에 다 안 들어가면
+ * **마커 아래로 뒤집어** 배치합니다 — 그래야 호버한 마커 자체를 카드가 가리지
+ * 않습니다. 가로는 지도 컨테이너 경계 안쪽으로 clamp합니다(에어비앤비 패턴).
  *
  * 카카오맵 `CustomOverlay`가 아니라 일반 React 엘리먼트로 카드를 그리기 위한
  * 훅입니다. `CustomOverlay`는 LatLng 앵커 기반이라 `xAnchor`/`yAnchor` 반전만으로는
  * 화면 밖으로 나가는 경우를 다 막을 수 없었습니다.
+ *
+ * `containerPointFromCoords`가 돌려주는 `point.y`는 마커의 **중심** 좌표입니다
+ * (`use-kakao-map-markers.tsx`가 CSS `transform`으로 직접 중앙 정렬하므로,
+ * 카카오의 `xAnchor`/`yAnchor` 타이밍 문제와 무관하게 항상 정확합니다). 위/아래
+ * 배치 모두 이 중심 기준 `markerSize / 2`만큼 떨어뜨려야 마커-카드 간격이 양쪽에서
+ * 동일하게 `gap`이 됩니다.
  */
 export function useMapAnchorPosition({
   mapRef,
@@ -65,7 +71,12 @@ export function useMapAnchorPosition({
       .containerPointFromCoords(new window.kakao.maps.LatLng(lat, lng));
 
     const idealLeft = point.x - width / 2;
-    const idealTop = point.y - markerSize - gap - height;
+
+    // 마커 위쪽에 다 안 들어가면 마커 아래로 뒤집어서, 카드가 호버한 마커
+    // 자체를 가리지 않게 합니다.
+    const aboveTop = point.y - markerSize / 2 - gap - height;
+    const belowTop = point.y + markerSize / 2 + gap;
+    const idealTop = aboveTop < edgePadding ? belowTop : aboveTop;
 
     setOffset({
       left: Math.min(

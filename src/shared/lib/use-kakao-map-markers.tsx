@@ -95,15 +95,20 @@ export function useKakaoMapMarkers<T extends MapMarkerItem>({
       if (markersRef.current.has(item.id)) return;
 
       const container = document.createElement("div");
+      // 마커가 전부 원형 배지(핀 모양이 아님)라 좌표가 배지의 "중심"과 일치해야 합니다.
+      // 카카오의 xAnchor/yAnchor는 오버레이를 만드는 시점의 content 크기로 오프셋을 계산하는데,
+      // 이 시점엔 React가 아직 아무것도 렌더링하지 않아 content가 0×0이라 오프셋이 0으로 고정돼 버립니다
+      // (= 배지가 실제 좌표의 오른쪽 아래로 통째로 밀려보임 — 카카오 공식 문서의 containerPointFromCoords도 "좌상단 기준"이라고 명시).
+      // 지도를 확대/이동하면 카카오가 일부 오버레이만 다시 그리며
+      // 이 오프셋을 재계산해 몇 개만 우연히 정상으로 보이는 버그로 이어져서,
+      // 카카오의 앵커 계산에 의존하지 않고 CSS `transform`으로 직접 중앙 정렬합니다
+      // — 퍼센트 기반 transform은 페인트 시점의 실제 크기를 쓰므로 렌더 타이밍과 무관하게 항상 정확합니다.
+      container.style.transform = "translate(-50%, -50%)";
       const overlay = new kakaoMaps.CustomOverlay({
         position: new kakaoMaps.LatLng(item.lat, item.lng),
         content: container,
-        // 마커가 전부 원형 배지(핀 모양이 아님)라 좌표가 배지의 "중심"과
-        // 일치해야 합니다. yAnchor:1(바닥 기준)로 두면 배지 중심이 실제
-        // 좌표보다 반지름만큼 위로 떠 보여서, 그 좌표를 그대로 잇는 점선
-        // 경로(plan-detail-map.tsx)가 배지 중심을 비껴갑니다.
-        xAnchor: 0.5,
-        yAnchor: 0.5,
+        xAnchor: 0,
+        yAnchor: 0,
         map,
       });
 

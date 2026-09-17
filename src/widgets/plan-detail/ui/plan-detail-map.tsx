@@ -8,18 +8,36 @@ import {
   type MapMarkerItem,
   useKakaoMapMarkers,
 } from "@/shared/lib/use-kakao-map-markers";
-import { cn } from "@/shared/lib/utils";
+import { useMapAnchorPosition } from "@/shared/lib/use-map-anchor-position";
 import { Button } from "@/shared/ui/button";
 import { MapZoomControls } from "@/shared/ui/map-zoom-controls";
 
 import type { PlanDay } from "@/entities/plan/model/types";
+
+import {
+  PlanDetailMapMarker,
+  PlanDetailMapPreviewCard,
+} from "./plan-detail-map-marker";
 
 interface ContentMarker extends MapMarkerItem {
   /** 표시 번호 — 처음 등장한 일자의 순서를 그대로 씁니다. */
   label: number;
   /** 이 콘텐츠가 포함된 일자 번호들(같은 숙소가 여러 일자에 반복 배치될 수 있음). */
   dayNumbers: number[];
+  title: string;
+  addr1: string | null;
+  contentTypeId: string | null;
+  thumbnailUrl: string | null;
 }
+
+/** 마커 크기(px) — 호버 카드 위치 계산이 마커를 가리지 않게 하는 데 씁니다. */
+const MARKER_SIZE = 24;
+
+/** 미리보기 카드 크기 — 마커 위(또는 아래)에 띄우면서 지도 안쪽으로 clamp하는 데 씁니다. */
+const PREVIEW_CARD_SIZE = { width: 274, height: 260 };
+
+/** 마커 hover → 카드로 마우스가 옮겨가는 동안 카드가 사라지지 않게 주는 여유 시간(ms). */
+const HOVER_HIDE_DELAY = 150;
 
 /** 좌표별로 마커 하나만 그립니다 — 같은 장소가 여러 일자에 나와도 지도엔 한 번만 표시. */
 function toMarkers(days: PlanDay[]): ContentMarker[] {
@@ -43,6 +61,10 @@ function toMarkers(days: PlanDay[]): ContentMarker[] {
         lng: content.mapx,
         label: content.sequence,
         dayNumbers: [day.dayNumber],
+        title: content.title,
+        addr1: content.addr1,
+        contentTypeId: content.contentTypeId,
+        thumbnailUrl: content.thumbnailUrl,
       });
     }
   }
@@ -75,24 +97,48 @@ export function PlanDetailMap({ days, activeDayNumber }: Props) {
   const polylineRef = useRef<kakao.maps.Polyline | null>(null);
   const isProgrammaticMoveRef = useRef(false);
   const [showReturnButton, setShowReturnButton] = useState(false);
+  const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  const cancelHide = useCallback(() => {
+    if (hideTimeoutRef.current) {
+      clearTimeout(hideTimeoutRef.current);
+      hideTimeoutRef.current = null;
+    }
+  }, []);
+
+  const showHover = useCallback(
+    (contentId: string) => {
+      cancelHide();
+      setHoveredId(contentId);
+    },
+    [cancelHide],
+  );
+
+  const scheduleHide = useCallback(() => {
+    cancelHide();
+    hideTimeoutRef.current = setTimeout(
+      () => setHoveredId(null),
+      HOVER_HIDE_DELAY,
+    );
+  }, [cancelHide]);
 
   const renderMarker = useCallback(
-    ({ label, dayNumbers }: ContentMarker) => {
+    ({ id, label, dayNumbers }: ContentMarker) => {
       const isActive =
         activeDayNumber === undefined || dayNumbers.includes(activeDayNumber);
 
       return (
-        <div
-          className={cn(
-            "flex size-6 items-center justify-center rounded-full text-white shadow-md transition-colors",
-            isActive ? "bg-zinc-900" : "bg-zinc-300",
-          )}
-        >
-          <span className="text-body-small-bold">{label}</span>
-        </div>
+        <PlanDetailMapMarker
+          label={label}
+          isActive={isActive}
+          isHovered={hoveredId === id}
+          onEnter={() => showHover(id)}
+          onLeave={scheduleHide}
+        />
       );
     },
-    [activeDayNumber],
+    [activeDayNumber, hoveredId, showHover, scheduleHide],
   );
 
   useKakaoMapMarkers({
@@ -101,6 +147,16 @@ export function PlanDetailMap({ days, activeDayNumber }: Props) {
     items: markers,
     renderMarker,
     autoFitBounds: false,
+  });
+
+  const hovered = markers.find((marker) => marker.id === hoveredId) ?? null;
+  const previewOffset = useMapAnchorPosition({
+    mapRef,
+    containerRef,
+    isReady,
+    position: hovered ? { lat: hovered.lat, lng: hovered.lng } : null,
+    size: PREVIEW_CARD_SIZE,
+    markerSize: MARKER_SIZE,
   });
 
   /** 전체 마커가 들어오는 범위로 지도를 맞춥니다. "지도 되돌리기" 버튼도 이 함수로 되돌립니다. */
@@ -187,6 +243,22 @@ export function PlanDetailMap({ days, activeDayNumber }: Props) {
         <p className="text-body-small absolute inset-0 flex items-center justify-center px-6 text-center text-zinc-500">
           지도를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
         </p>
+      )}
+
+      {hovered && previewOffset && (
+        <div
+          className="absolute z-30"
+          style={{ left: previewOffset.left, top: previewOffset.top }}
+        >
+          <PlanDetailMapPreviewCard
+            title={hovered.title}
+            addr1={hovered.addr1}
+            contentTypeId={hovered.contentTypeId}
+            thumbnailUrl={hovered.thumbnailUrl}
+            onMouseEnter={cancelHide}
+            onMouseLeave={scheduleHide}
+          />
+        </div>
       )}
 
       {showReturnButton && (

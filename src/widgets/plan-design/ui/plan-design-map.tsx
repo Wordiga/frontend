@@ -27,6 +27,12 @@ interface Props {
   hoveredContentId?: string | null;
   onMarkerHover?: (contentId: string | null) => void;
   onMarkerClick?: (contentId: string) => void;
+  /**
+   * 상세 모달이 열려 있는지. `detailModalSlot`은 닫힘 애니메이션 때문에 항상
+   * `<AnimatePresence>`로 감싸져 있어(내용이 없어도) truthy라 이 용도로 못 씁니다
+   * — 호버 카드를 숨길지 판단하는 데는 이 플래그를 따로 씁니다.
+   */
+  isDetailOpen?: boolean;
   /** 지도 영역 안에 띄울 상세 모달. 지도가 자기 안쪽 여백에 배치합니다. */
   detailModalSlot?: ReactNode;
 }
@@ -56,6 +62,7 @@ export function PlanDesignMap({
   hoveredContentId,
   onMarkerHover,
   onMarkerClick,
+  isDetailOpen,
   detailModalSlot,
 }: Props) {
   const { containerRef, mapRef, isReady, loadFailed, zoomBy } = useKakaoMap();
@@ -133,7 +140,7 @@ export function PlanDesignMap({
         </p>
       )}
 
-      {hovered && previewOffset && !detailModalSlot && (
+      {hovered && previewOffset && !isDetailOpen && (
         <div
           className="absolute z-30"
           style={{ left: previewOffset.left, top: previewOffset.top }}
