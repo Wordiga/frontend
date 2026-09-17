@@ -60,6 +60,12 @@ export function useTourismContentList(
 /** `/plan` 추천 탭 한 구획에 고정으로 쓸 페이지 크기. */
 const RECOMMEND_SECTION_SIZE = 6;
 
+/**
+ * 추천 탭 한 구획의 최대 페이지 수(초기 1페이지 + "더보기" 4번 = 최대 30개).
+ * 지도 마커가 무한정 늘어나는 걸 막기 위한 상한 — 백엔드에 더 있어도 여기서 끊습니다.
+ */
+const RECOMMEND_SECTION_MAX_PAGES = 5;
+
 interface UseTourismContentSectionOptions {
   /** 예: 로그인해야만 켜지는 개인화 구획. */
   enabled?: boolean;
@@ -85,8 +91,10 @@ export function useTourismContentSection(
         size: RECOMMEND_SECTION_SIZE,
       }),
     initialPageParam: 0,
-    getNextPageParam: (lastPage) =>
-      lastPage.hasNext ? lastPage.page + 1 : undefined,
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.hasNext && allPages.length < RECOMMEND_SECTION_MAX_PAGES
+        ? lastPage.page + 1
+        : undefined,
     enabled,
   });
 }

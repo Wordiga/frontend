@@ -21,6 +21,8 @@ interface Props {
   onCardHover?: (contentId: string | null) => void;
   /** 카드를 누르면 지도 위에 상세 모달을 엽니다. */
   onCardClick?: (contentId: string) => void;
+  /** 스크롤 중 이 구획이 화면에 보이는지 추적하기 위한 ref(지도 마커를 "지금 보이는 구획"만 그리는 데 씀). */
+  sectionRef?: (element: HTMLElement | null) => void;
 }
 
 /** 추천 탭의 한 구획 — 제목 + 카드 그리드 + "더 많은 ~ 찾아보기". */
@@ -35,11 +37,12 @@ export function PlanDesignRecommendSection({
   onUnauthenticatedWish,
   onCardHover,
   onCardClick,
+  sectionRef,
 }: Props) {
   if (contents.length === 0) return null;
 
   return (
-    <section className="flex w-full flex-col gap-6 px-10 pt-2">
+    <section ref={sectionRef} className="flex w-full flex-col gap-6 px-10 pt-2">
       <h2 className="text-heading-small text-zinc-800">{title}</h2>
 
       <div className="grid w-full grid-cols-2 gap-x-3 gap-y-6">

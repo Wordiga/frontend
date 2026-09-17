@@ -24,6 +24,7 @@ import {
   getTabThemeCode,
   type PlanTabId,
 } from "../model/plan-tabs";
+import { useActiveRecommendSection } from "../model/use-active-recommend-section";
 
 import { PlanCartDrawer } from "./plan-cart-drawer";
 import { PlanDesignContentList } from "./plan-design-content-list";
@@ -190,6 +191,13 @@ export function PlanDesignSection({
     },
   ];
 
+  // 세 구획을 한 번에 다 마커로 그리면 너무 많아져서, 스크롤로 지금 보고 있는
+  // 구획만 지도에 표시합니다 — 카드 클릭(상세 모달)은 구획과 무관하게 항상
+  // 전체(visibleContents)에서 찾아야 하므로 이 값은 지도 marker 용도로만 씁니다.
+  const { activeSectionId, registerSection } = useActiveRecommendSection(
+    recommendSections[0]?.id ?? null,
+  );
+
   // 지도는 지금 화면에 보이는 콘텐츠만 마커로 그립니다.
   const visibleContents: TourismContentSummary[] = useMemo(() => {
     if (!isRecommended) return categoryList.data?.items ?? [];
@@ -212,6 +220,29 @@ export function PlanDesignSection({
     isRecommended,
     categoryList.data,
     isAuthenticated,
+    personalized.data,
+    seasonal.data,
+    popular.data,
+  ]);
+
+  // 지도 마커 전용: 추천 탭은 위에서 고른 "지금 보이는 구획"만, 카테고리 탭은 그대로 전체.
+  const mapContents: TourismContentSummary[] = useMemo(() => {
+    if (!isRecommended) return visibleContents;
+
+    const activeSection =
+      recommendSections.find((section) => section.id === activeSectionId) ??
+      recommendSections[0];
+
+    return (
+      activeSection?.query.data?.pages.flatMap(
+        (resultPage) => resultPage.items,
+      ) ?? []
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- recommendSections는 매 렌더 새 배열이라 안의 쿼리 데이터로 대신 비교합니다.
+  }, [
+    isRecommended,
+    visibleContents,
+    activeSectionId,
     personalized.data,
     seasonal.data,
     popular.data,
@@ -302,6 +333,7 @@ export function PlanDesignSection({
                   onUnauthenticatedWish={onUnauthenticatedWish}
                   onCardHover={setHoveredContentId}
                   onCardClick={setSelectedContentId}
+                  sectionRef={registerSection(section.id)}
                 />
               ))}
             </div>
@@ -340,7 +372,7 @@ export function PlanDesignSection({
 
         <div className="min-h-0 flex-1">
           <PlanDesignMap
-            contents={visibleContents}
+            contents={mapContents}
             getRegionName={getRegionName}
             hoveredContentId={hoveredContentId}
             onMarkerHover={setHoveredContentId}
