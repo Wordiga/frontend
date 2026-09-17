@@ -175,7 +175,25 @@ code.go.kr, 웹 검색으로 개별 대조)와 백엔드 자체 테스트 데이
   `TourismContentSnapshotServiceUnitTest`) — 위 표의 각 코드는 웹 검색 + 코드베이스
   교차 대조 완료(2026-09-14)
 
-### ☐ A-12. 일정 콘텐츠 카드의 예상 금액을 1인 단가로 보여주기로 결정 — `PlanContent`에 1인 단가 필드 필요
+### ~~A-12. 일정 콘텐츠 카드의 예상 금액을 1인 단가로 보여주기로 결정 — `PlanContent`에 1인 단가 필드 필요~~ — 해결됨 (2026-09-16, 백엔드 커밋 `b670886`/`7a7495a5`)
+
+**백엔드 구현 완료**: `PlanContent`(`GET/PATCH /plans/{planId}`·`POST /plans/generate`·
+`PUT /plans/{planId}/contents` 네 응답 공통)와 `GET /api/v1/tourism/contents`(장소추가/숙소변경
+모달 목록) 응답에 구조화된 `cost` 객체가 추가됐습니다 — `cost.perPersonShare`가 요청했던 1인
+단가. 기존 `estimatedCost`(총액)는 호환용으로 그대로 유지. 편집 완료(`PUT .../contents`)도
+같이 고쳐져서, 기존 콘텐츠는 비용을 보존하고 새로 담은 콘텐츠는 AI 재계산을 기다리지 않고
+즉시 기본값이 채워집니다(`estimatedBudget`도 같이 재계산). 프론트 반영 작업은 별도 진행.
+
+**⚠️ 문서 갱신 요청 시 빠뜨리지 말 것**: `api-spec.md`의 `PUT /plans/{planId}/contents` 응답
+표엔 아직 `cost` 필드가 안 적혀 있습니다(`POST /plans/generate`·목록 API 쪽만 갱신됨) — 코드는
+세 응답이 같은 `Content.from()`을 공유해서 실제로는 내려오는데, 문서만 누락된 상태입니다.
+백엔드 문서는 우리 권한이 아니라 직접 고치지 않고, **다음에 이 페이지 관련해서 백엔드에
+수정 요청을 보낼 때 이 문서 갭도 같이 언급**하기로 함(사용자 지시, 2026-09-17).
+
+---
+
+<details>
+<summary>기존 요청 내용(참고용, 접어둠)</summary>
 
 **결정(2026-09-14)**: Figma 목업 기준 콘텐츠 카드는 1인 예상금액을 보여줘야 합니다. 현재
 `PlanContent.estimatedCost`(`GET/PATCH /plans/{planId}`·`POST /plans/generate`·
@@ -214,6 +232,8 @@ code.go.kr, 웹 검색으로 개별 대조)와 백엔드 자체 테스트 데이
   `EstimatedBudget`), [format-content-cost.ts](../../src/shared/lib/format-content-cost.ts),
   [use-plan-edit.ts](../../src/widgets/plan-detail/model/use-plan-edit.ts) (`toPlaceholderContent`),
   [plan-mock.ts](../../src/entities/plan/api/plan-mock.ts) (`putMockPlanContents`)
+
+</details>
 
 ### ☐ A-13. 내 일정 목록(`GET /api/v1/plans`) 응답에 총 개수(`totalCount`)를 추가해 줄 수 있는가?
 
