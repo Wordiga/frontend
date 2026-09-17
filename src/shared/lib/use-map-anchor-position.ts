@@ -16,7 +16,7 @@ interface Options {
   gap?: number;
   /** 지도 컨테이너 가장자리에서 띄울 최소 여백(px). */
   edgePadding?: number;
-  /** 마커 높이(px). 마커 아래로 뒤집을 때 마커 바닥까지 내려가는 데 씁니다. */
+  /** 마커 크기(px). 마커 중심을 기준으로 위/아래 배치를 계산하는 데 씁니다. */
   markerSize?: number;
 }
 
@@ -31,14 +31,11 @@ interface Options {
  * 훅입니다. `CustomOverlay`는 LatLng 앵커 기반이라 `xAnchor`/`yAnchor` 반전만으로는
  * 화면 밖으로 나가는 경우를 다 막을 수 없었습니다.
  *
- * `containerPointFromCoords`가 돌려주는 `point.y`는 (이 앱의 `CustomOverlay`
- * 생성 방식상) 마커 콘텐츠의 **중심이 아니라 윗변**과 일치합니다 — `yAnchor:0.5`를
- * 줬어도, 오버레이 컨텐츠 DOM을 빈 채로 만든 뒤 비동기로 React가 채워 넣기
- * 때문에(`use-kakao-map-markers.tsx`) 카카오가 앵커 오프셋을 계산할 때는 아직
- * 크기가 0이라 실제로는 오프셋이 적용되지 않습니다. 그래서 위/아래 배치 모두
- * `point.y`를 마커의 윗변 기준으로 계산해야 마커-카드 간격이 양쪽에서 동일하게
- * `gap`이 됩니다(전에는 위/아래에 서로 다른 오프셋을 써서, 뒤집힐 때 카드가
- * 마커에 딱 붙어버리는 버그가 있었습니다).
+ * `containerPointFromCoords`가 돌려주는 `point.y`는 마커의 **중심** 좌표입니다
+ * (`use-kakao-map-markers.tsx`가 CSS `transform`으로 직접 중앙 정렬하므로,
+ * 카카오의 `xAnchor`/`yAnchor` 타이밍 문제와 무관하게 항상 정확합니다). 위/아래
+ * 배치 모두 이 중심 기준 `markerSize / 2`만큼 떨어뜨려야 마커-카드 간격이 양쪽에서
+ * 동일하게 `gap`이 됩니다.
  */
 export function useMapAnchorPosition({
   mapRef,
@@ -77,8 +74,8 @@ export function useMapAnchorPosition({
 
     // 마커 위쪽에 다 안 들어가면 마커 아래로 뒤집어서, 카드가 호버한 마커
     // 자체를 가리지 않게 합니다.
-    const aboveTop = point.y - gap - height;
-    const belowTop = point.y + markerSize + gap;
+    const aboveTop = point.y - markerSize / 2 - gap - height;
+    const belowTop = point.y + markerSize / 2 + gap;
     const idealTop = aboveTop < edgePadding ? belowTop : aboveTop;
 
     setOffset({
