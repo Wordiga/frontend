@@ -79,7 +79,13 @@ export function getMockPlanList({
   const start = page * size;
   const items = plans.slice(start, start + size).map(toSummary);
 
-  return mockDelay({ items, page, size, hasNext: start + size < plans.length });
+  return mockDelay({
+    items,
+    page,
+    size,
+    totalCount: plans.length,
+    hasNext: start + size < plans.length,
+  });
 }
 
 export function getMockPlanDetail(

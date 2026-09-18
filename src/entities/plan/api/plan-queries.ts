@@ -31,10 +31,14 @@ export const planKeys = {
   detail: (planId: number) => [...planKeys.details(), planId] as const,
 };
 
-export function usePlanList(params: PlanListParams = {}) {
+export function usePlanList(
+  params: PlanListParams = {},
+  options: { enabled?: boolean } = {},
+) {
   return useQuery({
     queryKey: planKeys.list(params),
     queryFn: () => getPlanList(params),
+    enabled: options.enabled,
   });
 }
 
