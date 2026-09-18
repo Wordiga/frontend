@@ -519,3 +519,36 @@ header.tsx`, 접힌/펼친 버튼 둘 다).
 `localStorage`의 `wordiga-mock-plans`에서 planId=1000의 `proposal`을 잠깐 `null`로
 바꿨다가 테스트 후 되돌려 놨습니다 — 이 화면을 다시 편집 모드로 열어야 하면 그
 로컬스토리지 상태부터 확인할 것.
+
+## 10. "장소 추가"/"숙소 변경" 모달 필터 UI를 정식 Figma로 교체 (2026-09-18)
+
+§9에서 목업 없이 임시로 붙인 시군구/테마/카테고리 필터를 기획이 준 정식 Figma
+(node-id=2490-13061 "장소 추가", -13425 "숙소 변경", -14243 "등록됨" 버튼)대로
+다시 갈아엎었습니다. `get_design_context`(장소추가 모달, 등록됨 버튼)와 Browser
+직접 열람(숙소변경 모달 — MCP 호출 한도 도달)으로 확인.
+
+- 시군구 필터를 검색 입력과 같은 줄 왼쪽으로 옮김(`PlanDetailAddContentRegionSelect`,
+  `plan-detail-add-content-filters.tsx`에서 분리).
+- 테마 탭 + 카테고리 칩을 완전히 지우고 인기(POPULAR)/추천(PERSONALIZED)/시즌
+  (SEASONAL) 정렬 탭으로 교체(`PlanDetailAddContentTypeTabs`, 장소추가·숙소변경
+  공통) — 스타일은 `plan-design-header.tsx`와 같은 `CHIP_BASE` 계열 재사용.
+  ⚠️ Figma 자체에 세 번째 탭의 한글 카피가 없어(다른 둘만 번역됨) "SEASONAL"
+  영문 그대로 구현함 — 한글 카피가 정해지면 `LIST_TYPE_TABS`의 label만 바꾸면 됨.
+- 카드에 "워크샵 적합도 N%" 그라데이션 문구 추가(`from-brand-lv2 to-brand-lv3`,
+  `tokens.css`에 이미 있던 토큰 재사용) — 장소추가·숙소변경 공통.
+- 장소추가: "담기"→"추가" + 아이콘을 lucide `Plus`에서 프로젝트 svg
+  (`shared/assets/icons/plus.svg?react`)로 교체. 이미 담긴 콘텐츠는 목록에서
+  지우지 않고 버튼을 `disabled` + "등록됨"으로 바꿈(Figma node-id=2490-14243) —
+  `shared/ui/button.tsx`의 `secondary` variant가 이미 `disabled:text-zinc-300` +
+  전역 `[&_svg:not(.color-keep)_*]:fill-current` 규칙을 갖고 있어서 아이콘까지
+  자동으로 흐려짐(별도 스타일 불필요, 아이콘 자체의 `fill="#27272A"` 하드코딩보다
+  이 클래스가 우선 적용됨). 페이지 크기도 10으로 변경.
+- 숙소변경: "선택"→"변경" + lucide `RefreshCw`(지시서가 "추후 svg 추가 예정"이라고
+  명시해 임시 대체 아이콘 사용 — 실제 svg가 오면 import만 바꾸면 됨). 지시서에
+  없는 항목이라 이미 담긴 숙소를 목록에서 지우는 기존 동작과 페이지 크기 10으로 변경
+- mock 모드로 실제 편집 모드 진입해 두 모달 모두 브라우저로 확인: 시군구 변경 시
+  목록이 좁혀지는 것, 인기/추천/SEASONAL 탭 전환 시 목록이 바뀌는 것(SEASONAL은
+  실제로 다른 정렬 결과가 나옴 — mock이 `type`별 정렬을 다르게 흉내냄),
+  "워크샵 적합도" 그라데이션(computed style로 `linear-gradient(...brand-lv2...
+brand-lv3)` 확인), 장소추가의 "등록됨" disabled 처리, 숙소변경에서 현재 숙소가
+  여전히 목록에서 빠지는 것까지 전부 확인 완료.

@@ -37,6 +37,11 @@
 > `entities/weather/api/weather-mock.ts`로 옮기고(다른 도메인과 같은 3단 구조),
 > 필드명 `basis`를 실제 스펙의 `description`으로 맞췄습니다 — 아래 표·예시도
 > 갱신했습니다.
+> ⚠️ **2026-09-18 갱신**: `GET /api/v1/weather`를 `/plans/[planId]` 지도 날씨
+> 배지에 연결했습니다. 준비만 해뒀던 `shared/api/mock/weather-mock.ts`를
+> `entities/weather/api/weather-mock.ts`로 옮기고(다른 도메인과 같은 3단 구조),
+> 필드명 `basis`를 실제 스펙의 `description`으로 맞췄습니다 — 아래 표·예시도
+> 갱신했습니다.
 
 ## 연결된 목 — 화면이 실제로 호출함
 
@@ -345,6 +350,10 @@ placeholder를 씁니다(`docx-preview` 검증용 대체 경로는
 — `entities/weather/api/weather-mock.ts`의 `getMockWeather(lDongSignguCd,
 visitMonth)`(다른 도메인과 같은 3단 구조: `model/types.ts` → `api/weather-api.ts`
 → `api/weather-queries.ts`).
+분리됨). **2026-09-18, `/plans/[planId]` 지도 좌측 하단 날씨 배지에 연결**했습니다
+— `entities/weather/api/weather-mock.ts`의 `getMockWeather(lDongSignguCd,
+visitMonth)`(다른 도메인과 같은 3단 구조: `model/types.ts` → `api/weather-api.ts`
+→ `api/weather-queries.ts`).
 
 ```json
 {
@@ -355,11 +364,17 @@ visitMonth)`(다른 도메인과 같은 3단 구조: `model/types.ts` → `api/w
   "averageRainyDays": 6,
   "monthlyPrecipitation": 55,
   "historicalYears": 1,
+  "historicalYears": 1,
   "stationName": "천안",
+  "description": "직전 연도 동일 월 관측값"
   "description": "직전 연도 동일 월 관측값"
 }
 ```
 
+매핑되는 관측소가 없으면 mock이 `null`을 돌려주고, `weather-api.ts`가 이걸 실
+API(`WeatherController`)와 동일한 503(`"지역의 날씨를 조회할 수 없습니다."`)으로
+바꿔 던집니다 — 화면(`plan-detail-map-weather-badge.tsx`)은 mock/실 API 모드
+상관없이 `isError`만 보고 조용히 숨깁니다.
 매핑되는 관측소가 없으면 mock이 `null`을 돌려주고, `weather-api.ts`가 이걸 실
 API(`WeatherController`)와 동일한 503(`"지역의 날씨를 조회할 수 없습니다."`)으로
 바꿔 던집니다 — 화면(`plan-detail-map-weather-badge.tsx`)은 mock/실 API 모드
@@ -374,6 +389,16 @@ contents/sigungu` 응답을 그대로 쓰고 코드를 하드코딩하지 않습
 `SIGUNGU_LIST`가 원래도 실제 법정동코드와 일치**했지만, **군(郡) 7곳(금산·부여·
 서천·청양·홍성·예산·태안)은 실제 코드(710/760/770/790/800/810/825)가 아니라
 "20씩 증가"하는 가짜 순번(310~430)을 쓰고 있어서 이번에 실제 코드로 고쳤습니다**
+(`tourism-catalog.ts`).
+
+⚠️ **2026-09-18 재확인 — [checklist/backend-pending.md](checklist/backend-pending.md)
+A-11("백엔드 `ASOS_STATION_BY_SIGUNGU_CODE`가 시/군 다수 지역에서 실제
+법정동코드와 안 맞음")이 이제는 해결된 것으로 보입니다.** 이 화면을 연결하며
+`backend/src/main/java/com/wordiga/tourism/service/MonthlyWeatherService.java`의
+`STATION_BY_SIGUNGU_CODE`를 다시 직접 읽어보니 시(市) 8곳·군(郡) 7곳 17개 코드가
+전부 위 `SIGUNGU_LIST`와 일치했습니다(A-11 작성 당시와 달리 군 지역도 전부 맵에
+있음). 실 API로 전환할 때 실제로 503 없이 전 지역이 되는지 한 번 더 확인하고,
+맞으면 A-11 체크리스트 항목을 해결 처리하세요.
 (`tourism-catalog.ts`).
 
 ⚠️ **2026-09-18 재확인 — [checklist/backend-pending.md](checklist/backend-pending.md)
