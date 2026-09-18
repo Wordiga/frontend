@@ -1,7 +1,8 @@
 "use client";
 
-import { ImageOff, Plus } from "lucide-react";
+import { ImageOff, RefreshCw } from "lucide-react";
 
+import PlusIcon from "@/shared/assets/icons/plus.svg?react";
 import { Button } from "@/shared/ui/button";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
@@ -12,9 +13,12 @@ import {
 
 interface Props {
   content: TourismContentSummary;
-  /** "장소 추가"는 %적합 + "담기", "숙소 변경"은 아이콘 없는 "선택"만 씁니다
-   * (일정생성 페이지 작업.txt "숙소 변경" — "선택 버튼 옆 아이콘 제거"). */
+  /** "장소 추가"는 워크샵 적합도 + "추가"/"등록됨", "숙소 변경"은 "변경"만
+   * 씁니다(일정생성 페이지 작업.txt "숙소 변경" — 문구·아이콘이 다름). */
   mode: "add" | "accommodation";
+  /** 이미 일정에 담긴 콘텐츠인지(장소 추가 모드 전용). 버튼을 "등록됨"으로
+   * 비활성화합니다(Figma node-id=2490-14243) — 목록에서 지우지 않습니다. */
+  isRegistered?: boolean;
   disabled?: boolean;
   onSelect: () => void;
   onOpenDetail: () => void;
@@ -26,6 +30,7 @@ interface Props {
 export function PlanDetailAddContentRow({
   content,
   mode,
+  isRegistered,
   disabled,
   onSelect,
   onOpenDetail,
@@ -34,14 +39,14 @@ export function PlanDetailAddContentRow({
     content.categoryName ?? CONTENT_TYPE_LABEL[content.contentTypeId];
 
   return (
-    <div className="flex w-full items-center gap-3 rounded-2xl border border-black-6 bg-white p-3">
+    <div className="flex w-full items-center gap-3 rounded-2xl bg-white">
       <Button
         type="button"
         variant="ghost"
         className="flex h-auto min-w-0 flex-1 items-center gap-3 rounded-lg p-0 text-left hover:bg-transparent"
         onClick={onOpenDetail}
       >
-        <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-zinc-50 text-zinc-300">
+        <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border-1 border-black-6 bg-zinc-50 text-zinc-300">
           {content.firstImage ? (
             <ImageWithFallback
               src={content.firstImage}
@@ -55,16 +60,16 @@ export function PlanDetailAddContentRow({
 
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <p className="truncate text-zinc-900">
-            <span className="text-body-large-bold">{content.title}</span>
+            <span className="text-body-medium-bold">{content.title}</span>
             {category && (
-              <span className="text-body-medium ml-1.5 text-zinc-500">
+              <span className="text-body-small ml-1.5 text-zinc-500">
                 {category}
               </span>
             )}
           </p>
-          {mode === "add" && content.satisfaction && (
-            <p className="text-body-medium-bold text-zinc-900">
-              {Math.round(content.satisfaction.totalScore)}% 적합
+          {content.recommendationScore > 0 && (
+            <p className="text-body-small w-fit bg-gradient-to-r from-brand-lv2 to-brand-lv3 bg-clip-text text-transparent">
+              워크샵 적합도 {Math.round(content.recommendationScore)}%
             </p>
           )}
         </div>
@@ -74,12 +79,16 @@ export function PlanDetailAddContentRow({
         type="button"
         variant="secondary"
         size="sm"
-        className="shrink-0"
-        disabled={disabled}
+        className="text-body-xsmall-bold w-20 shrink-0"
+        disabled={disabled || isRegistered}
         onClick={onSelect}
       >
-        {mode === "add" && <Plus className="size-4" />}
-        {mode === "add" ? "담기" : "선택"}
+        {mode === "add" ? (
+          <PlusIcon className="size-4" />
+        ) : (
+          <RefreshCw className="size-4" />
+        )}
+        {mode === "add" ? (isRegistered ? "등록됨" : "추가") : "변경"}
       </Button>
     </div>
   );
