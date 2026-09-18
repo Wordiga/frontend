@@ -62,6 +62,25 @@ export interface MockContentCost {
   source: "TOUR_API" | "DEFAULT" | null;
 }
 
+/** `entities/tourism-content`의 `RoomImage`와 같은 모양(mock 전용 이름). */
+export interface MockRoomImage {
+  imageUrl: string;
+  alt: string | null;
+}
+
+/** `entities/tourism-content`의 `RoomDetail`과 같은 모양(mock 전용 이름). */
+export interface MockRoomDetail {
+  roomTitle: string | null;
+  roomBaseCount: string | null;
+  roomMaxCount: string | null;
+  roomSizeSquareMeters: string | null;
+  roomOffSeasonWeekdayMinFee: string | null;
+  roomOffSeasonWeekendMinFee: string | null;
+  roomPeakSeasonWeekdayMinFee: string | null;
+  roomPeakSeasonWeekendMinFee: string | null;
+  roomImages: MockRoomImage[];
+}
+
 export interface MockTourismContentSummary {
   contentId: string;
   contentTypeId: string;
@@ -322,6 +341,8 @@ interface MockSeed {
   feePerUnit?: number;
   /** `"ROOM"`이면 참가인원을 2인 1실로 나눠 곱합니다(숙박 전용). 기본값 `"PERSON"`. */
   feeUnit?: "PERSON" | "ROOM";
+  /** 숙박 전용 객실 목록(`TourismContentDetailResponse.details`). */
+  details?: MockRoomDetail[];
 }
 
 /**
@@ -460,6 +481,70 @@ const SEEDS: MockSeed[] = [
       sports: "0",
       subFacility: "비즈니스센터, 피트니스센터, 세탁실",
     },
+    // Figma 목업(node-id=2509-18593) 수치를 그대로 씀 + 검증용 케이스 추가:
+    // 이미지 2장(라이트박스), 이미지 없음(빈 영역), 요금 없음(카드 자체 제외).
+    details: [
+      {
+        roomTitle: "[클린형] 로얄",
+        roomBaseCount: "6",
+        roomMaxCount: "6",
+        roomSizeSquareMeters: "181",
+        roomOffSeasonWeekdayMinFee: "250000",
+        roomOffSeasonWeekendMinFee: "290000",
+        roomPeakSeasonWeekdayMinFee: "300000",
+        roomPeakSeasonWeekendMinFee: "350000",
+        roomImages: [
+          {
+            imageUrl: mockImageUrl("room-royal-1", 400, 300),
+            alt: "로얄 객실 사진 1",
+          },
+          {
+            imageUrl: mockImageUrl("room-royal-2", 400, 300),
+            alt: "로얄 객실 사진 2",
+          },
+        ],
+      },
+      {
+        roomTitle: "[클린형] 스위트 프레지덴셜 스위트 패밀리트윈",
+        roomBaseCount: "5",
+        roomMaxCount: "5",
+        roomSizeSquareMeters: "148",
+        roomOffSeasonWeekdayMinFee: "250000",
+        roomOffSeasonWeekendMinFee: "290000",
+        roomPeakSeasonWeekdayMinFee: "300000",
+        roomPeakSeasonWeekendMinFee: "350000",
+        roomImages: [
+          {
+            imageUrl: mockImageUrl("room-suite-1", 400, 300),
+            alt: "스위트 객실 사진 1",
+          },
+        ],
+      },
+      {
+        // 요금 정보가 없어 카드 자체가 노출되지 않아야 합니다(노출 정책 4).
+        roomTitle: "[클린형] 비수기 미판매 특가형",
+        roomBaseCount: "2",
+        roomMaxCount: "2",
+        roomSizeSquareMeters: "50",
+        roomOffSeasonWeekdayMinFee: null,
+        roomOffSeasonWeekendMinFee: null,
+        roomPeakSeasonWeekdayMinFee: null,
+        roomPeakSeasonWeekendMinFee: null,
+        roomImages: [],
+      },
+      {
+        roomTitle: "[클린형] 패밀리 분리형",
+        roomBaseCount: "4",
+        roomMaxCount: "4",
+        roomSizeSquareMeters: "76",
+        roomOffSeasonWeekdayMinFee: "250000",
+        roomOffSeasonWeekendMinFee: "290000",
+        roomPeakSeasonWeekdayMinFee: "300000",
+        roomPeakSeasonWeekendMinFee: "350000",
+        // 이미지가 없어 썸네일 영역 자체가 비어야 합니다(노출 정책 2).
+        roomImages: [],
+      },
+    ],
   },
   {
     title: "예산 전통시장",

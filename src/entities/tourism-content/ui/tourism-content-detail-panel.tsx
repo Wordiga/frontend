@@ -12,6 +12,7 @@ import { Button } from "@/shared/ui/button";
 import { useTourismContentDetail } from "@/entities/tourism-content/api/tourism-content-queries";
 import { getDetailGalleryImages } from "@/entities/tourism-content/lib/detail-gallery-images";
 import { buildDetailRows } from "@/entities/tourism-content/lib/intro-display";
+import { buildRoomCards } from "@/entities/tourism-content/lib/room-display";
 import {
   CONTENT_TYPE_LABEL,
   type TourismContentSummary,
@@ -19,6 +20,7 @@ import {
 
 import { TourismContentDetailInfo } from "./tourism-content-detail-info";
 import { TourismContentGalleryGrid } from "./tourism-content-gallery-grid";
+import { TourismContentRoomList } from "./tourism-content-room-list";
 import { TourismContentSatisfactionNotice } from "./tourism-content-satisfaction-notice";
 
 interface Props {
@@ -113,6 +115,9 @@ export function TourismContentDetailPanel({
 
   const detailRows = data
     ? buildDetailRows(content.contentTypeId, data.intro, data.common)
+    : [];
+  const roomCards = data
+    ? buildRoomCards(content.contentTypeId, data.details)
     : [];
 
   return (
@@ -220,6 +225,8 @@ export function TourismContentDetailPanel({
               />
 
               <TourismContentDetailInfo rows={detailRows} />
+
+              <TourismContentRoomList rooms={roomCards} />
 
               {data.common.overview && (
                 <div className="flex flex-col gap-2 border-t border-zinc-100 pt-4">
