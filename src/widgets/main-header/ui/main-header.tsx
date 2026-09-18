@@ -12,6 +12,7 @@ import { Button, buttonVariants } from "@/shared/ui/button";
 
 import { useMyProfile } from "@/entities/auth/api/auth-queries";
 import { useAuthStore } from "@/entities/auth/model/auth-store";
+import { usePlanList } from "@/entities/plan/api/plan-queries";
 
 import { useLogout } from "@/features/auth-logout/model/use-logout";
 
@@ -26,11 +27,13 @@ function HeaderNavLink({
   enabled,
   icon,
   label,
+  count,
 }: {
   href: string;
   enabled: boolean;
   icon: ReactNode;
   label: string;
+  count?: number;
 }) {
   if (enabled) {
     return (
@@ -40,6 +43,7 @@ function HeaderNavLink({
       >
         {icon}
         {label}
+        {count !== undefined && <span>{count}</span>}
       </Link>
     );
   }
@@ -78,6 +82,11 @@ export function MainHeader({ loginTrigger, searchSlot }: MainHeaderProps) {
   // 활성화되는 깜빡임을 막습니다.
   const isAuthNavEnabled = isHydrated && isAuthenticated;
 
+  const { data: planList } = usePlanList(
+    { size: 1 },
+    { enabled: isAuthNavEnabled },
+  );
+
   return (
     <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-border bg-white px-10">
       <Link href="/" aria-label="Wordiga">
@@ -96,6 +105,7 @@ export function MainHeader({ loginTrigger, searchSlot }: MainHeaderProps) {
           enabled={isAuthNavEnabled}
           icon={<CalendarIcon />}
           label="내 일정"
+          count={isAuthNavEnabled ? planList?.totalCount : undefined}
         />
         <HeaderNavLink
           href="/wishlist"

@@ -135,6 +135,7 @@ export interface PlanListResponse {
   items: PlanSummary[];
   page: number;
   size: number;
+  totalCount: number;
   hasNext: boolean;
 }
 
