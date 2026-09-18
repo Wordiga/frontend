@@ -12,25 +12,28 @@ import { Input } from "@/shared/ui/input";
 
 import {
   useSigunguList,
-  useTourismCategories,
   useTourismContentList,
 } from "@/entities/tourism-content/api/tourism-content-queries";
 import type {
   TourismContentSummary,
-  TourismThemeCode,
+  TourismListType,
 } from "@/entities/tourism-content/model/types";
 
 import { ACCOMMODATION_CONTENT_TYPE_ID } from "../model/plan-detail-helpers";
 
-import { PlanDetailAddContentFilters } from "./plan-detail-add-content-filters";
+import {
+  PlanDetailAddContentRegionSelect,
+  PlanDetailAddContentTypeTabs,
+} from "./plan-detail-add-content-filters";
 import { PlanDetailAddContentPagination } from "./plan-detail-add-content-pagination";
 import { PlanDetailAddContentRow } from "./plan-detail-add-content-row";
 
-/** "장소 추가" 모드의 기본 테마 탭. */
-const DEFAULT_ADD_THEME: TourismThemeCode = "ATTRACTION_EXPERIENCE";
+/** 정렬 탭의 기본값 (Figma "인기 장소" 기본 선택). */
+const DEFAULT_LIST_TYPE: TourismListType = "POPULAR";
 
-/** 목록 조회 페이지 크기. */
-const PAGE_SIZE = 20;
+/** 목록 조회 페이지 크기. 둘다 10 */
+const ADD_PAGE_SIZE = 10;
+const ACCOMMODATION_PAGE_SIZE = 10;
 
 interface Props {
   mode: "add" | "accommodation";
@@ -48,7 +51,9 @@ interface Props {
    */
   lDongSignguCd: string | null;
   isAddContentFull: boolean;
-  /** 이미 일정에 담긴 콘텐츠 ID. 이 목록에서 제외합니다(중복 담기 방지). */
+  /** 이미 일정에 담긴 콘텐츠 ID. 숙소 변경 목록에서는 제외하고, 장소 추가
+   * 목록에서는 그대로 두되 해당 행 버튼을 "등록됨"으로 비활성화하는 데
+   * 씁니다(2026-09-18 Figma 반영, `docs/plan-detail-handoff.md` 참고). */
   existingContentIds: Set<string>;
   onClose: () => void;
   onAddContent: (content: TourismContentSummary) => void;
@@ -74,16 +79,16 @@ const REVEAL_TRANSITION = {
 
 /**
  * "장소 추가" / "숙소 변경" 모달 (일정생성 페이지 작업.txt "장소 추가 모달",
- * node-id=1935-22161/-23421/2008-24092/1935-23406). 편집 모드에서만 엽니다.
+ * node-id=1935-22161/-23421/2008-24092/1935-23406, 2026-09-18 필터 UI
+ * 재작업은 node-id=2490-13061/-13425/-14243). 편집 모드에서만 엽니다.
  *
- * 원래 지시서엔 지역·테마 필터가 없어 검색창만 구현했었는데, 2026-09-15에
- * 시군구·카테고리 필터와 페이지네이션을 추가해 달라는 요청을 받았습니다(이
- * 추가분엔 Figma 목업이 없어 `/plan`=plan-design 화면의 같은 필터 UI를 이
- * 모달 폭에 맞게 새로 옮김 — `docs/plan-detail-handoff.md` 참고). "장소 추가"는
- * 관광지/체험·맛집/카페 2개 테마 탭 + 카테고리 칩을 갖고(숙소는 "숙소 변경"
- * 모달의 몫이라 탭에서 제외), "숙소 변경"은 테마 탭 없이 숙소 세부 카테고리
- * 칩만 있습니다. 시군구 필터 초기값은 호출부가 넘긴 `lDongSignguCd`(일정
- * 지역)이고 사용자가 자유롭게 바꿀 수 있습니다.
+ * 2026-09-15엔 Figma 목업 없이 시군구·테마·카테고리 필터를 임시로 붙였는데,
+ * 2026-09-18에 정식 목업을 받아 카테고리 필터를 지우고 인기(POPULAR)/추천
+ * (PERSONALIZED)/시즌(SEASONAL) 정렬 탭으로 바꿨습니다(장소 추가·숙소 변경
+ * 공통, `plan-detail-add-content-filters.tsx`의 `PlanDetailAddContentTypeTabs`).
+ * 시군구 필터는 검색 입력과 같은 줄 왼쪽으로 옮겼고(`PlanDetailAddContentRegionSelect`),
+ * 초기값은 호출부가 넘긴 `lDongSignguCd`(일정 지역)이며 사용자가 자유롭게
+ * 바꿀 수 있습니다(잠금 아님).
  *
  * **위치는 `/plan` 장바구니 상세 모달과 같은 원리**입니다 —
  * `plan-design-map.tsx`의 `detailModalSlot`처럼 이 컴포넌트를 호출부(우측
@@ -107,30 +112,15 @@ export function PlanDetailAddContentModal({
 }: Props) {
   const [keyword, setKeyword] = useState("");
   const [sigunguCode, setSigunguCode] = useState<string | null>(lDongSignguCd);
-  const [activeTheme, setActiveTheme] =
-    useState<TourismThemeCode>(DEFAULT_ADD_THEME);
-  const [selectedCategoryCode, setSelectedCategoryCode] = useState<
-    string | null
-  >(null);
+  const [activeListType, setActiveListType] =
+    useState<TourismListType>(DEFAULT_LIST_TYPE);
   const [page, setPage] = useState(1);
 
   const { data: sigunguList } = useSigunguList();
-  const { data: themeCategoryGroups } = useTourismCategories();
-
-  // add 모드는 활성 테마의 카테고리, accommodation 모드는 숙소(LODGING)
-  // 카테고리를 보여줍니다 — 숙소는 이미 contentTypeId로 고정돼 있어 테마 탭이
-  // 따로 없습니다.
-  const categoryThemeCode: TourismThemeCode =
-    mode === "accommodation" ? "LODGING" : activeTheme;
-  const categories =
-    themeCategoryGroups?.find((group) => group.theme.code === categoryThemeCode)
-      ?.categories ?? [];
 
   const { data, isPending, isError, error } = useTourismContentList({
     keyword: keyword.trim() || undefined,
-    type: keyword.trim() ? undefined : "POPULAR",
-    theme: mode === "add" ? activeTheme : undefined,
-    category: selectedCategoryCode ? [selectedCategoryCode] : undefined,
+    type: keyword.trim() ? undefined : activeListType,
     contentTypeId:
       mode === "accommodation" ? ACCOMMODATION_CONTENT_TYPE_ID : undefined,
     capacitySatisfied: mode === "accommodation" ? true : undefined,
@@ -140,15 +130,18 @@ export function PlanDetailAddContentModal({
     // 백엔드 page는 0부터입니다. 화면은 1부터 세므로 여기서만 변환합니다
     // (plan-design-section.tsx와 동일한 패턴).
     page: page - 1,
-    size: PAGE_SIZE,
+    size: mode === "add" ? ADD_PAGE_SIZE : ACCOMMODATION_PAGE_SIZE,
   });
 
-  // 담기/선택 클릭 즉시 목록에서 사라지도록, 서버가 돌려준 목록에서 이미
-  // 일정에 담긴 콘텐츠를 걸러냅니다(일정생성 페이지 작업.txt 명시는 아니지만,
-  // 같은 걸 또 담을 수 있어 보이면 혼란스러워 자연스러운 동작으로 판단).
-  const items = (data?.items ?? []).filter(
-    (item) => !existingContentIds.has(item.contentId),
-  );
+  // 숙소 변경은 지금 이 자리의 숙소를 다시 후보로 보여줄 이유가 없어 기존처럼
+  // 이미 담긴 콘텐츠를 목록에서 제외합니다. 장소 추가는 지시대로 목록에 그대로
+  // 두고 각 행에 등록 여부만 내려줘 "등록됨" 비활성 버튼으로 표시합니다.
+  const items =
+    mode === "accommodation"
+      ? (data?.items ?? []).filter(
+          (item) => !existingContentIds.has(item.contentId),
+        )
+      : (data?.items ?? []);
 
   const title = mode === "accommodation" ? "숙소 변경" : "장소 추가";
 
@@ -162,19 +155,8 @@ export function PlanDetailAddContentModal({
     setPage(1);
   };
 
-  const handleThemeChange = (theme: TourismThemeCode) => {
-    setActiveTheme(theme);
-    setSelectedCategoryCode(null);
-    setPage(1);
-  };
-
-  const handleCategorySelect = (code: string) => {
-    setSelectedCategoryCode(code);
-    setPage(1);
-  };
-
-  const handleClearCategories = () => {
-    setSelectedCategoryCode(null);
+  const handleListTypeChange = (type: TourismListType) => {
+    setActiveListType(type);
     setPage(1);
   };
 
@@ -197,13 +179,13 @@ export function PlanDetailAddContentModal({
       exit={{ opacity: 0, transform: "translateX(-12px)" }}
       transition={REVEAL_TRANSITION}
       className={cn(
-        "absolute z-40 flex w-[486px] max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl",
+        "absolute z-40 flex w-[486px] max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-xl bg-white shadow-2xl",
         positionClassName ?? "inset-y-4 left-4",
       )}
     >
       {/* 스크롤과 무관하게 항상 고정 (일정생성 페이지 작업.txt "스크롤 시 헤더 고정"). */}
-      <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3">
-        <div className="flex items-center justify-between gap-2">
+      <div className="flex shrink-0 flex-col gap-1 border-b border-zinc-200 px-6 py-3">
+        <div className="flex h-10 items-center justify-between gap-2">
           <h2 className="text-heading-small text-zinc-900">{title}</h2>
           <Button
             type="button"
@@ -217,31 +199,30 @@ export function PlanDetailAddContentModal({
           </Button>
         </div>
 
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
-          <Input
-            value={keyword}
-            onChange={(event) => handleKeywordChange(event.target.value)}
-            placeholder="장소명 검색"
-            className="h-10 rounded-full pl-9"
+        <div className="flex items-center gap-2">
+          <PlanDetailAddContentRegionSelect
+            sigunguList={sigunguList ?? []}
+            selectedSigunguCode={sigunguCode}
+            onSigunguChange={handleSigunguChange}
           />
+
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
+            <Input
+              value={keyword}
+              onChange={(event) => handleKeywordChange(event.target.value)}
+              placeholder="장소명 검색"
+              className="h-10 rounded-lg pl-9"
+            />
+          </div>
         </div>
       </div>
 
-      <PlanDetailAddContentFilters
-        sigunguList={sigunguList ?? []}
-        selectedSigunguCode={sigunguCode}
-        onSigunguChange={handleSigunguChange}
-        mode={mode}
-        activeTheme={activeTheme}
-        onThemeChange={handleThemeChange}
-        categories={categories}
-        selectedCategoryCode={selectedCategoryCode}
-        onCategorySelect={handleCategorySelect}
-        onClearCategories={handleClearCategories}
-      />
-
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-4">
+      <div className="min-h-0 flex-1 scrollbar-none overflow-y-auto px-6 pb-4">
+        <PlanDetailAddContentTypeTabs
+          activeListType={activeListType}
+          onListTypeChange={handleListTypeChange}
+        />
         {isPending && (
           <div className="flex flex-col gap-3" aria-hidden>
             {Array.from({ length: 4 }, (_, index) => (
@@ -275,6 +256,9 @@ export function PlanDetailAddContentModal({
                 key={content.contentId}
                 content={content}
                 mode={mode}
+                isRegistered={
+                  mode === "add" && existingContentIds.has(content.contentId)
+                }
                 disabled={mode === "add" && isAddContentFull}
                 onSelect={() => handleSelect(content)}
                 onOpenDetail={
