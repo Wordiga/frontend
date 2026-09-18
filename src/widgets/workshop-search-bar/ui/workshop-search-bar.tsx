@@ -18,16 +18,23 @@ import { PeopleSelectPanel } from "./people-select-panel";
 
 interface WorkshopSearchBarProps {
   onSearch?: () => void;
+  /** 마운트되자마자 열려있어야 할 팝오버(날짜/인원). 헤더 축소형 검색바에서
+   * 날짜/인원 영역을 직접 클릭해 펼친 경우, 해당 팝오버가 바로 열린 채로
+   * 나타나야 하므로 사용합니다. */
+  autoOpenField?: "date" | "people";
 }
 
-export function WorkshopSearchBar({ onSearch }: WorkshopSearchBarProps) {
+export function WorkshopSearchBar({
+  onSearch,
+  autoOpenField,
+}: WorkshopSearchBarProps) {
   const month = useWorkshopSearchStore((state) => state.month);
   const stayType = useWorkshopSearchStore((state) => state.stayType);
   const peopleCount = useWorkshopSearchStore((state) => state.peopleCount);
 
   const [submitted, setSubmitted] = useState(false);
-  const [dateOpen, setDateOpen] = useState(false);
-  const [peopleOpen, setPeopleOpen] = useState(false);
+  const [dateOpen, setDateOpen] = useState(autoOpenField === "date");
+  const [peopleOpen, setPeopleOpen] = useState(autoOpenField === "people");
 
   const dateLabel = getDateLabel(month, stayType);
   const peopleLabel = getPeopleLabel(peopleCount);
@@ -45,7 +52,10 @@ export function WorkshopSearchBar({ onSearch }: WorkshopSearchBarProps) {
 
   return (
     <div className="flex w-fit items-center gap-1 rounded-2xl bg-white p-1 ring-1 ring-zinc-200">
-      <Popover onOpenChange={setDateOpen}>
+      <Popover
+        defaultOpen={autoOpenField === "date"}
+        onOpenChange={setDateOpen}
+      >
         <Tooltip open={dateTooltipOpen}>
           <TooltipTrigger
             render={
@@ -84,7 +94,10 @@ export function WorkshopSearchBar({ onSearch }: WorkshopSearchBarProps) {
 
       <Separator orientation="vertical" className="my-4" />
 
-      <Popover onOpenChange={setPeopleOpen}>
+      <Popover
+        defaultOpen={autoOpenField === "people"}
+        onOpenChange={setPeopleOpen}
+      >
         <Tooltip open={peopleTooltipOpen}>
           <TooltipTrigger
             render={

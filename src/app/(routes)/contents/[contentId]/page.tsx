@@ -15,7 +15,6 @@ import { LoginModal } from "@/widgets/auth-modal";
 import { TourismContentCarouselSection } from "@/widgets/tourism-content-carousel";
 import { TourismContentDetailSection } from "@/widgets/tourism-content-detail";
 import {
-  HeaderSearchBarPin,
   useWorkshopSearchStore,
   WorkshopSearchCard,
 } from "@/widgets/workshop-search-bar";
@@ -90,9 +89,6 @@ export default function ContentDetailPage() {
 
   return (
     <div className="flex flex-1 flex-col items-center bg-white">
-      {/* 이 화면에는 히어로 검색바가 없어, 헤더의 축소형 검색바를 항상 펼쳐 보여줍니다. */}
-      <HeaderSearchBarPin />
-
       <TourismContentDetailSection
         contentId={contentId}
         onUnauthenticatedWish={openLoginModal}
