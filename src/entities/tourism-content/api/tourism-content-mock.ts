@@ -159,7 +159,7 @@ export function getMockTourismContentDetail(
       overview: `${summary.title}은(는) 목 데이터로 만든 설명입니다. 관광공사 API 장애 동안 화면을 확인하기 위한 임시 문구이며, 실제 API가 복구되면 원래 개요로 대체됩니다. 문단이 충분히 길어야 모달 스크롤과 상단 헤더·하단 CTA 고정 동작을 확인할 수 있어 일부러 길게 두었습니다.`,
       lDongSignguCd: summary.lDongSignguCd,
     },
-    details: [],
+    details: seed.details ?? [],
     images: Array.from({ length: imageCount }, (_, index) => ({
       imageUrl: mockImageUrl(`${summary.contentId}-img-${index}`),
       imageName: `${summary.title} 사진 ${index + 1}`,
