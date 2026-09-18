@@ -32,6 +32,7 @@ export function getTourismContentList(params: TourismContentListParams = {}) {
 
   return api.get<TourismContentListResponse>("/api/v1/tourism/contents", {
     params: { ...params },
+    optionalAuth: true,
   });
 }
 
@@ -50,7 +51,7 @@ export function getTourismContentDetail(
 
   return api.get<TourismContentDetailResponse>(
     `/api/v1/tourism/contents/${contentId}`,
-    { params: { ...params } },
+    { params: { ...params }, optionalAuth: true },
   );
 }
 

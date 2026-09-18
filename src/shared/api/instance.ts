@@ -20,6 +20,11 @@ interface RequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   /** 인증 헤더 첨부 여부. 기본 true. 관광 콘텐츠처럼 비회원 접근 가능한 API는 false로 호출 */
   auth?: boolean;
+  /**
+   * 로그인이 필수는 아니지만(비회원도 200) 토큰이 있으면 첨부해 부가 정보를 받는 API용.
+   * 401이면 로그인 화면으로 리다이렉트하지 않고, 무효 토큰만 지운 뒤 비회원 요청으로 재시도합니다.
+   */
+  optionalAuth?: boolean;
   /** 쿼리 파라미터. null·undefined·빈 문자열 값은 자동으로 빠집니다. */
   params?: QueryParams;
 }
@@ -91,7 +96,7 @@ async function apiFetch<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
-  const { body, auth = true, params, headers, ...rest } = options;
+  const { body, auth = true, optionalAuth, params, headers, ...rest } = options;
   const token = auth ? tokenStorage.get() : null;
 
   const response = await fetch(
@@ -108,6 +113,11 @@ async function apiFetch<T>(
   );
 
   if (response.status === 401) {
+    if (optionalAuth && token) {
+      tokenStorage.remove();
+      return apiFetch<T>(path, { ...options, auth: false });
+    }
+
     handleUnauthorized();
     throw new ApiError(401, "Unauthorized");
   }
