@@ -1,47 +1,11 @@
 import { mockDelay } from "@/shared/api/mock/mock-delay";
 import { SIGUNGU_LIST } from "@/shared/api/mock/tourism-catalog";
 
+import type { MonthlyWeather } from "../model/types";
+
 /**
- * 🔴 임시 목 데이터 — 백엔드 전체 목 모드 (docs/problem/backend-full-mock-mode.md)
- *
- * `GET /api/v1/weather`(2026-09-10 신설, backend `WeatherController`/
- * `MonthlyWeatherResponse`)는 이 화면을 부르는 프론트 코드가 아직 없어(화면 없음)
- * 어떤 `*-api.ts`에도 연결돼 있지 않습니다. `docs/problem/backend-full-mock-mode.md`가
- * 안내하는 "화면 없이 미리 준비만 해두는" 패턴(예전 `future-plans-mock.ts`)을 따라
- * 함수만 여기 준비해뒀습니다 — 날씨 화면을 만들 때 적절한 `entities/`(또는
- * `features/`) 슬라이스로 옮기고 `env.useMockApi` 분기를 새 `weather-api.ts`에
- * 연결하세요.
- *
- * 응답 모양은 `PlanWeatherResponse`(`locationName`/`targetMonth`/`averageMinTemp`/
- * `averageMaxTemp`/`averageRainyDays`/`monthlyPrecipitation`/`historicalYears`/
- * `stationName`/`basis`) 그대로입니다.
- *
- * 이 목은 `SIGUNGU_LIST`(= `GET /api/v1/tourism/contents/sigungu` 목이 실제로
- * 돌려주는 코드)를 기준으로 관측소를 매핑합니다. 행정안전부 공개 법정동코드 +
- * 백엔드 자체 유닛테스트 데이터로 대조한 결과(TourAPI 할당량과 무관하게 검증
- * 가능, 2026-09-14), 시(市) 8곳(130~270)은 `SIGUNGU_LIST`가 원래도 실제 코드와
- * 일치했고, 군(郡) 7곳은 실제 코드(710/760/770/790/800/810/825)가 아니라 가짜
- * 순번(310~430)을 쓰고 있어서 `tourism-catalog.ts`와 함께 실제 코드로 고쳤습니다.
- * 반대로 백엔드 `MonthlyWeatherService.ASOS_STATION_BY_SIGUNGU_CODE`는 천안시
- * 동남구·서북구(131/133) 2곳을 뺀 나머지 코드·주석이 전부 어긋나 있어(군 7곳은
- * 맵에 없음) 화면을 연결하면 대부분 지역에서 503이 날 가능성이 높습니다 — 이건
- * mock이 아니라 백엔드 쪽 문제라 여기서 고치지 않았습니다 →
- * `docs/checklist/backend-pending.md` A-11 참고.
+ * 충남 인근 ASOS 관측소 월평균 기후 — 실제 기상청 평년값과 비슷한 수준으로만 흉내 냅니다.
  */
-
-interface MockWeatherResponse {
-  locationName: string | null;
-  targetMonth: number;
-  averageMinTemp: number;
-  averageMaxTemp: number;
-  averageRainyDays: number;
-  monthlyPrecipitation: number;
-  historicalYears: number;
-  stationName: string;
-  basis: string;
-}
-
-/** 충남 인근 ASOS 관측소 월평균 기후 — 실제 기상청 평년값과 비슷한 수준으로만 흉내 냅니다. */
 const MONTHLY_CLIMATE: Record<
   number,
   { min: number; max: number; rainyDays: number; precipitation: number }
@@ -94,14 +58,13 @@ function round1(value: number): number {
 /**
  * `GET /api/v1/weather?lDongSignguCd=&visitMonth=` 목.
  *
- * 실 API처럼 매핑되는 관측소가 없으면 `null`을 돌려줍니다 — 화면을 연결할 때
- * `WeatherController`처럼 이 경우 503(`"지역의 날씨를 조회할 수 없습니다."`)로
- * 처리하세요.
+ * 실 API처럼 매핑되는 관측소가 없으면 `null`을 돌려줍니다 — 호출부(`weather-api.ts`)가
+ * `WeatherController`처럼 이 경우 503으로 맞춰서 던집니다.
  */
 export function getMockWeather(
   lDongSignguCd: string,
   visitMonth: string,
-): Promise<MockWeatherResponse | null> {
+): Promise<MonthlyWeather | null> {
   const station = STATION_BY_SIGUNGU_CODE[lDongSignguCd];
   if (!station) return mockDelay(null);
 
@@ -119,8 +82,8 @@ export function getMockWeather(
     averageMaxTemp: round1(climate.max - station.offset),
     averageRainyDays: climate.rainyDays,
     monthlyPrecipitation: climate.precipitation,
-    historicalYears: 5,
+    historicalYears: 1,
     stationName: station.name,
-    basis: "ASOS_HISTORICAL_MONTHLY_AVERAGE",
+    description: "직전 연도 동일 월 관측값",
   });
 }

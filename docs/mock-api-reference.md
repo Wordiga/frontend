@@ -32,31 +32,35 @@
 >    `".423Z"` 꼬리가 붙어 있었습니다(`wish-mock.ts`, plan 쪽은 이미
 >    `.slice(0, 19)`로 맞춰져 있었음). 아래 예시도 갱신했습니다.
 >
-> 같은 이유로 아직 화면이 없어 mock도 없던 `GET /api/v1/weather`의 생성 함수를
-> 미리 준비해뒀습니다 — 맨 아래 "준비된 목(아직 연결 안 됨)" 참고.
+> ⚠️ **2026-09-18 갱신**: `GET /api/v1/weather`를 `/plans/[planId]` 지도 날씨
+> 배지에 연결했습니다. 준비만 해뒀던 `shared/api/mock/weather-mock.ts`를
+> `entities/weather/api/weather-mock.ts`로 옮기고(다른 도메인과 같은 3단 구조),
+> 필드명 `basis`를 실제 스펙의 `description`으로 맞췄습니다 — 아래 표·예시도
+> 갱신했습니다.
 
 ## 연결된 목 — 화면이 실제로 호출함
 
-| Method | Path                                      | 구현 위치                                              |
-| ------ | ----------------------------------------- | ------------------------------------------------------ |
-| GET    | `/api/v1/tourism/contents`                | `entities/tourism-content/api/tourism-content-mock.ts` |
-| GET    | `/api/v1/tourism/contents/{contentId}`    | 〃                                                     |
-| GET    | `/api/v1/tourism/contents/sigungu`        | 〃                                                     |
-| GET    | `/oauth2/authorization/{provider}` (대체) | `features/auth-login/model/use-oauth.ts`               |
-| GET    | `/api/v1/me`                              | `entities/auth/api/auth-mock.ts`                       |
-| POST   | `/api/v1/wishes`                          | `entities/wish/api/wish-mock.ts`                       |
-| DELETE | `/api/v1/wishes`                          | 〃                                                     |
-| GET    | `/api/v1/wishes`                          | 〃                                                     |
-| GET    | `/api/v1/wishes/{folderName}`             | 〃                                                     |
-| POST   | `/api/v1/plans/generate`                  | `features/generate-plan/api/generate-plan-mock.ts`     |
-| GET    | `/api/v1/plans`                           | `entities/plan/api/plan-mock.ts`                       |
-| GET    | `/api/v1/plans/{planId}`                  | 〃                                                     |
-| PATCH  | `/api/v1/plans/{planId}`                  | 〃                                                     |
-| PUT    | `/api/v1/plans/{planId}/contents`         | 〃                                                     |
-| DELETE | `/api/v1/plans/{planId}`                  | 〃                                                     |
-| POST   | `/api/v1/plans/{planId}/proposals`        | 〃 (`createMockProposal`)                              |
-| DELETE | `/api/v1/plans/{planId}/proposals/{id}`   | 〃                                                     |
-| DELETE | `/api/v1/me`                              | `features/delete-account/api/delete-account-mock.ts`   |
+| Method | Path                                         | 구현 위치                                              |
+| ------ | -------------------------------------------- | ------------------------------------------------------ |
+| GET    | `/api/v1/tourism/contents`                   | `entities/tourism-content/api/tourism-content-mock.ts` |
+| GET    | `/api/v1/tourism/contents/{contentId}`       | 〃                                                     |
+| GET    | `/api/v1/tourism/contents/sigungu`           | 〃                                                     |
+| GET    | `/oauth2/authorization/{provider}` (대체)    | `features/auth-login/model/use-oauth.ts`               |
+| GET    | `/api/v1/me`                                 | `entities/auth/api/auth-mock.ts`                       |
+| POST   | `/api/v1/wishes`                             | `entities/wish/api/wish-mock.ts`                       |
+| DELETE | `/api/v1/wishes`                             | 〃                                                     |
+| GET    | `/api/v1/wishes`                             | 〃                                                     |
+| GET    | `/api/v1/wishes/{folderName}`                | 〃                                                     |
+| POST   | `/api/v1/plans/generate`                     | `features/generate-plan/api/generate-plan-mock.ts`     |
+| GET    | `/api/v1/plans`                              | `entities/plan/api/plan-mock.ts`                       |
+| GET    | `/api/v1/plans/{planId}`                     | 〃                                                     |
+| GET    | `/api/v1/weather?lDongSignguCd=&visitMonth=` | `entities/weather/api/weather-mock.ts`                 |
+| PATCH  | `/api/v1/plans/{planId}`                     | 〃                                                     |
+| PUT    | `/api/v1/plans/{planId}/contents`            | 〃                                                     |
+| DELETE | `/api/v1/plans/{planId}`                     | 〃                                                     |
+| POST   | `/api/v1/plans/{planId}/proposals`           | 〃 (`createMockProposal`)                              |
+| DELETE | `/api/v1/plans/{planId}/proposals/{id}`      | 〃                                                     |
+| DELETE | `/api/v1/me`                                 | `features/delete-account/api/delete-account-mock.ts`   |
 
 > 이 표는 2026-09-07 "내 일정"/"일정 상세" 화면 작업 때 실제로 연결됐는데 표 갱신이
 > 누락돼 있었습니다(2026-09-12 보완). `GET /api/v1/plans/{planId}/proposals`(제안서
@@ -334,17 +338,13 @@ placeholder를 씁니다(`docx-preview` 검증용 대체 경로는
 
 ---
 
-## 준비된 목 (아직 연결 안 됨)
-
 ### `GET /api/v1/weather?lDongSignguCd=&visitMonth=`
 
 2026-09-10 신설된 공개 엔드포인트(관광 콘텐츠 상세의 `monthlyWeather`가 여기로
-분리됨). **이 API를 부르는 프론트 코드 자체가 아직 없어**(화면 없음) 어떤
-`*-api.ts`에도 연결돼 있지 않지만, 일일호출 한도로 실 API를 못 쓰는 동안에도 화면을
-바로 만들 수 있도록 생성 함수는 미리 준비해뒀습니다 —
-`shared/api/mock/weather-mock.ts`의 `getMockWeather(lDongSignguCd, visitMonth)`.
-화면을 만들 때 이 함수를 적절한 `entities/`(또는 `features/`) 슬라이스로 옮기고
-새 `weather-api.ts`에 `env.useMockApi` 분기를 연결하세요(다른 도메인과 같은 패턴).
+분리됨). **2026-09-18, `/plans/[planId]` 지도 좌측 하단 날씨 배지에 연결**했습니다
+— `entities/weather/api/weather-mock.ts`의 `getMockWeather(lDongSignguCd,
+visitMonth)`(다른 도메인과 같은 3단 구조: `model/types.ts` → `api/weather-api.ts`
+→ `api/weather-queries.ts`).
 
 ```json
 {
@@ -354,14 +354,16 @@ placeholder를 씁니다(`docx-preview` 검증용 대체 경로는
   "averageMaxTemp": 21.1,
   "averageRainyDays": 6,
   "monthlyPrecipitation": 55,
-  "historicalYears": 5,
+  "historicalYears": 1,
   "stationName": "천안",
-  "basis": "ASOS_HISTORICAL_MONTHLY_AVERAGE"
+  "description": "직전 연도 동일 월 관측값"
 }
 ```
 
-매핑되는 관측소가 없으면(목에는 없지만 실 API에는 있을 수 있는 경우 대비) `null`을
-돌려줍니다 — 연결할 때 `WeatherController`처럼 이 경우 503으로 처리하세요.
+매핑되는 관측소가 없으면 mock이 `null`을 돌려주고, `weather-api.ts`가 이걸 실
+API(`WeatherController`)와 동일한 503(`"지역의 날씨를 조회할 수 없습니다."`)으로
+바꿔 던집니다 — 화면(`plan-detail-map-weather-badge.tsx`)은 mock/실 API 모드
+상관없이 `isError`만 보고 조용히 숨깁니다.
 
 ✅ **시군구 코드 체계 검증 완료(2026-09-14)**: 이 `SIGUNGU_LIST`는 mock 모드에서만
 쓰이는 프론트 전용 하드코딩입니다 — 실 API 연동 시에는 `GET /api/v1/tourism/
@@ -372,13 +374,16 @@ contents/sigungu` 응답을 그대로 쓰고 코드를 하드코딩하지 않습
 `SIGUNGU_LIST`가 원래도 실제 법정동코드와 일치**했지만, **군(郡) 7곳(금산·부여·
 서천·청양·홍성·예산·태안)은 실제 코드(710/760/770/790/800/810/825)가 아니라
 "20씩 증가"하는 가짜 순번(310~430)을 쓰고 있어서 이번에 실제 코드로 고쳤습니다**
-(`tourism-catalog.ts`). 반대로 백엔드 `MonthlyWeatherService.
-ASOS_STATION_BY_SIGUNGU_CODE`의 코드·주석은 천안시 동남구·서북구(131/133) 2곳을
-제외하면 전부 어긋나 있어(군 7곳은 맵에 아예 없음), 화면을 연결하면 그 2곳을 뺀
-나머지 지역에서 실 API가 503을 낼 가능성이 높습니다 — 이건 mock이 아니라 백엔드
-쪽 문제라 고치지 않고 이슈로만 등록해뒀습니다 →
-[checklist/backend-pending.md](checklist/backend-pending.md) A-11. 이 목의 관측소
-매핑(`weather-mock.ts`)도 새 `SIGUNGU_LIST` 코드에 맞춰 함께 갱신했습니다.
+(`tourism-catalog.ts`).
+
+⚠️ **2026-09-18 재확인 — [checklist/backend-pending.md](checklist/backend-pending.md)
+A-11("백엔드 `ASOS_STATION_BY_SIGUNGU_CODE`가 시/군 다수 지역에서 실제
+법정동코드와 안 맞음")이 이제는 해결된 것으로 보입니다.** 이 화면을 연결하며
+`backend/src/main/java/com/wordiga/tourism/service/MonthlyWeatherService.java`의
+`STATION_BY_SIGUNGU_CODE`를 다시 직접 읽어보니 시(市) 8곳·군(郡) 7곳 17개 코드가
+전부 위 `SIGUNGU_LIST`와 일치했습니다(A-11 작성 당시와 달리 군 지역도 전부 맵에
+있음). 실 API로 전환할 때 실제로 503 없이 전 지역이 되는지 한 번 더 확인하고,
+맞으면 A-11 체크리스트 항목을 해결 처리하세요.
 
 > 이전에 이 절에 있던 "준비만 된 목"(옛 `shared/api/mock/future-plans-mock.ts`) 표는
 > 2026-09-07 "내 일정"/"일정 상세" 화면이 실제로 만들어지면서 전부 위 "연결된 목"
