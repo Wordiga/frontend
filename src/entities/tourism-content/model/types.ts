@@ -180,12 +180,41 @@ export interface CommonDetail {
   lDongSignguCd: string | null;
 }
 
-/** 관광타입 공통 반복정보 (숙박 객실·여행코스 항목은 이번 화면에서 다루지 않습니다). */
+/** 관광타입 공통 반복정보 (여행코스 하위 콘텐츠 항목은 이번 화면에서 다루지 않습니다). */
 export interface DetailInfo {
   serialNumber: number | null;
   infoName: string | null;
   infoText: string | null;
   fieldType: string | null;
+}
+
+/** 숙박 객실 이미지 (api-spec.md "객실 이미지 RoomImage"). */
+export interface RoomImage {
+  imageUrl: string;
+  alt: string | null;
+}
+
+/**
+ * 숙박 객실 반복정보 (api-spec.md "Response Body - DetailInfo, 숙박 객실").
+ *
+ * 응답에는 시설 여부 플래그(`roomBathFacility` 등) 같은 필드가 더 있지만, 객실 정보
+ * UI 목업(Figma node-id=2509-18593/2545-9622)에 나온 필드만 선언합니다.
+ *
+ * api-spec 표는 요금·면적을 `BigDecimal`/`Long`으로 적어놨지만, Response Example의
+ * 실제 JSON은 전부 문자열로 옵니다(`"roomCount": "10"` 등) — 이 코드베이스가 날짜·
+ * 플래그 필드에서 이미 확인한 "TourAPI는 스펙 타입과 무관하게 문자열로 내려준다"
+ * 패턴과 같아 전부 `string | null`로 선언합니다.
+ */
+export interface RoomDetail {
+  roomTitle: string | null;
+  roomBaseCount: string | null;
+  roomMaxCount: string | null;
+  roomSizeSquareMeters: string | null;
+  roomOffSeasonWeekdayMinFee: string | null;
+  roomOffSeasonWeekendMinFee: string | null;
+  roomPeakSeasonWeekdayMinFee: string | null;
+  roomPeakSeasonWeekendMinFee: string | null;
+  roomImages: RoomImage[];
 }
 
 export interface DetailImage {
@@ -292,7 +321,9 @@ export interface TourismContentIntro {
 
 export interface TourismContentDetailResponse {
   common: CommonDetail;
-  details: DetailInfo[];
+  /** 숙박(contentTypeId `"32"`)은 `RoomDetail[]`. 판별자가 없으니 읽는 쪽에서
+   * `contentTypeId`로 캐스팅해 좁힙니다(`TourismContentIntro`와 같은 이유). */
+  details: DetailInfo[] | RoomDetail[];
   images: DetailImage[];
   /** 관광타입별 소개정보. 타입에 따라 채워지는 필드가 다릅니다. */
   intro: TourismContentIntro | null;

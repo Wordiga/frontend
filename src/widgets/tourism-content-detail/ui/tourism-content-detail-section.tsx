@@ -14,8 +14,10 @@ import { cn } from "@/shared/lib/utils";
 import { useTourismContentDetail } from "@/entities/tourism-content/api/tourism-content-queries";
 import { getDetailGalleryImages } from "@/entities/tourism-content/lib/detail-gallery-images";
 import { buildDetailRows } from "@/entities/tourism-content/lib/intro-display";
+import { buildRoomCards } from "@/entities/tourism-content/lib/room-display";
 import { TourismContentDetailInfo } from "@/entities/tourism-content/ui/tourism-content-detail-info";
 import { TourismContentGalleryGrid } from "@/entities/tourism-content/ui/tourism-content-gallery-grid";
+import { TourismContentRoomList } from "@/entities/tourism-content/ui/tourism-content-room-list";
 
 import { TourismContentDetailHeader } from "./tourism-content-detail-header";
 
@@ -146,6 +148,7 @@ export function TourismContentDetailSection({
 
   const { common, images, isWished } = data;
   const detailRows = buildDetailRows(common.contentTypeId, data.intro, common);
+  const roomCards = buildRoomCards(common.contentTypeId, data.details);
 
   return (
     <div className="flex w-full flex-col items-center">
@@ -184,6 +187,8 @@ export function TourismContentDetailSection({
         <div className="flex w-full items-start gap-10">
           <div className="min-w-0 flex-1">
             <TourismContentDetailInfo rows={detailRows} />
+
+            <TourismContentRoomList rooms={roomCards} />
 
             {common.overview && (
               <div className="flex flex-col gap-2 border-t border-zinc-100 pt-4">
