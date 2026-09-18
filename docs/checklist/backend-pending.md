@@ -115,7 +115,7 @@ api-spec.md에도 없음) — 백엔드에 새 필드를 요청할 필요 없이
   섞여 나왔음)
 - **관련**: [issue/2026-09-12-backend-pr47-review.md](../issue/2026-09-12-backend-pr47-review.md) 4번
 
-### ☐ A-11. `GET /api/v1/weather`의 관측소 매핑(`ASOS_STATION_BY_SIGUNGU_CODE`)이 실제 법정동코드와 다름 — 군(郡) 지역은 매핑 자체가 없음
+### ~~A-11. `GET /api/v1/weather`의 관측소 매핑(`ASOS_STATION_BY_SIGUNGU_CODE`)이 실제 법정동코드와 다름 — 군(郡) 지역은 매핑 자체가 없음~~ — 해결된 것으로 보임 (2026-09-18)
 
 `GET /api/v1/weather`(2026-09-14, 아직 프론트에 연결 안 됨) **mock**을 준비하며
 `MonthlyWeatherService.ASOS_STATION_BY_SIGUNGU_CODE`(`backend/src/main/java/com/wordiga/
@@ -178,6 +178,14 @@ code.go.kr, 웹 검색으로 개별 대조)와 백엔드 자체 테스트 데이
   (`TourismResponseMappingUnitTest`·`WishServiceUnitTest`·
   `TourismContentSnapshotServiceUnitTest`) — 위 표의 각 코드는 웹 검색 + 코드베이스
   교차 대조 완료(2026-09-14)
+- **2026-09-18 재확인**: `/plans/[planId]` 지도에 날씨 배지를 연결하며
+  `backend/src/main/java/com/wordiga/tourism/service/MonthlyWeatherService.java`의
+  `STATION_BY_SIGUNGU_CODE`를 다시 직접 읽어보니, 위 표의 "실제 법정동코드" 17개
+  (시 8곳 130/131/133/150/180/200/210/230/250/270 + 군 7곳
+  710/760/770/790/800/810/825)가 전부 정상 매핑돼 있었습니다(작성 당시와 달리
+  군 지역도 전부 맵에 있음, 이름도 실제 관측소와 일치). 이 항목 작성 이후 백엔드가
+  이미 고친 것으로 보입니다 — 실 API로 전환할 때 실제로 503 없이 전 지역이 되는지
+  한 번 더 확인 권장 (`docs/mock-api-reference.md`의 weather 절에도 같은 메모 남김).
 
 ### ~~A-12. 일정 콘텐츠 카드의 예상 금액을 1인 단가로 보여주기로 결정 — `PlanContent`에 1인 단가 필드 필요~~ — 해결됨 (2026-09-16, 백엔드 커밋 `b670886`/`7a7495a5`)
 
