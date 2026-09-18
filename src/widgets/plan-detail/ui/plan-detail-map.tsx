@@ -16,6 +16,7 @@ import {
   PlanDetailMapMarker,
   PlanDetailMapPreviewCard,
 } from "./plan-detail-map-marker";
+import { PlanDetailMapWeatherBadge } from "./plan-detail-map-weather-badge";
 
 interface ContentMarker extends MapMarkerItem {
   /** 표시 번호 — 처음 등장한 일자의 순서를 그대로 씁니다. */
@@ -74,6 +75,10 @@ interface Props {
   days: PlanDay[];
   /** 스크롤로 포커싱된 일자(Figma "스크롤 시 N일차로 포커싱"). 없으면 강조 없이 전체를 동일하게 보여줍니다. */
   activeDayNumber?: number;
+  /** 일정 대표 시군구(1일차 첫 콘텐츠 기준, `plan-detail-section.tsx`의 `planRegionCode`). */
+  weatherRegionCode: string | null;
+  /** `YYYY-MM`. */
+  visitMonth: string;
 }
 
 /**
@@ -91,7 +96,12 @@ interface Props {
  * 줌은 **항상 전체 마커가 들어오는 범위로 고정**하고 포커싱은 마커 색(진하게/
  * 흐리게)과 점선 경로만으로 표현하는 쪽으로 절충했습니다.
  */
-export function PlanDetailMap({ days, activeDayNumber }: Props) {
+export function PlanDetailMap({
+  days,
+  activeDayNumber,
+  weatherRegionCode,
+  visitMonth,
+}: Props) {
   const { containerRef, mapRef, isReady, loadFailed, zoomBy } = useKakaoMap();
   const markers = useMemo(() => toMarkers(days), [days]);
   const polylineRef = useRef<kakao.maps.Polyline | null>(null);
@@ -230,6 +240,11 @@ export function PlanDetailMap({ days, activeDayNumber }: Props) {
           />
         </div>
       )}
+
+      <PlanDetailMapWeatherBadge
+        lDongSignguCd={weatherRegionCode}
+        visitMonth={visitMonth}
+      />
 
       <MapZoomControls
         className="absolute right-5 bottom-5 z-30"

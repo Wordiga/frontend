@@ -232,7 +232,12 @@ export function PlanDetailSection({ planId }: Props) {
               — 는 이제 필요 없어 지웠습니다). */}
         <div className="relative min-h-0 flex-1">
           {view === "map" && (
-            <PlanDetailMap days={mapDays} activeDayNumber={activeDay} />
+            <PlanDetailMap
+              days={mapDays}
+              activeDayNumber={activeDay}
+              weatherRegionCode={planRegionCode}
+              visitMonth={plan.visitMonth}
+            />
           )}
           {view === "proposal" && latestProposal && (
             <PlanDetailProposalViewer proposal={latestProposal} />
