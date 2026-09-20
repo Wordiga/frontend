@@ -24,7 +24,7 @@ export function PlanDetailTimeCard({
 
   return (
     <div className="flex w-full py-2">
-      <div className="text-body-small inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-zinc-500">
+      <div className="text-body-small z-10 inline-flex -translate-x-12 -translate-y-1.5 items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-zinc-500">
         <Car className="size-4 [&_path]:fill-zinc-500" />
         <span>
           {travelTimeMinutes}분 이동

@@ -1,7 +1,9 @@
 import { type CSSProperties, forwardRef } from "react";
 import { useSortable } from "@dnd-kit/sortable";
-import { GripVertical, ImageOff } from "lucide-react";
 
+import GripVertical from "@/shared/assets/icons/dots_drag.svg?react";
+import ImageOff from "@/shared/assets/icons/fallback_image.svg?react";
+import Money from "@/shared/assets/icons/money.svg?react";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -71,7 +73,7 @@ export const PlanDetailEditCard = forwardRef<HTMLDivElement, Props>(
         ref={ref}
         style={style}
         className={cn(
-          "flex w-full items-center gap-3 rounded-2xl border border-black-6 bg-white p-3",
+          "flex w-full items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-3",
           isDragging && "scale-[1.04] shadow-lg",
           className,
         )}
@@ -93,7 +95,8 @@ export const PlanDetailEditCard = forwardRef<HTMLDivElement, Props>(
               </span>
             )}
           </p>
-          <p className="text-body-medium text-zinc-600">
+          <p className="text-body-medium flex items-center gap-1 text-zinc-600">
+            <Money className="size-4 shrink-0 [&_path]:fill-zinc-300" />
             {formatContentCost(content.cost?.perPersonShare ?? null)}
           </p>
         </div>
@@ -110,7 +113,7 @@ export const PlanDetailEditCard = forwardRef<HTMLDivElement, Props>(
           </Button>
         )}
 
-        <div className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-zinc-50 text-zinc-300">
+        <div className="flex size-14 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-300">
           {content.thumbnailUrl ? (
             <img
               src={content.thumbnailUrl}
@@ -125,7 +128,7 @@ export const PlanDetailEditCard = forwardRef<HTMLDivElement, Props>(
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size="icon-md"
           aria-label={
             isAccommodation
               ? `${content.title}은(는) 순서를 변경할 수 없습니다`
@@ -136,7 +139,7 @@ export const PlanDetailEditCard = forwardRef<HTMLDivElement, Props>(
             "shrink-0 touch-none",
             isAccommodation
               ? "cursor-not-allowed text-zinc-200"
-              : "cursor-grab text-zinc-300 active:cursor-grabbing",
+              : "cursor-grab active:cursor-grabbing [&_svg]:text-zinc-800",
           )}
           {...dragHandle?.attributes}
           {...dragHandle?.listeners}

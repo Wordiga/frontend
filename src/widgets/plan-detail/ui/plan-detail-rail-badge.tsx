@@ -26,13 +26,13 @@ export function PlanDetailRailBadge({
     <div className="flex flex-col items-center">
       <div
         className={cn(
-          "flex size-7 shrink-0 items-center justify-center rounded-full text-white",
+          "m-2 flex size-7 shrink-0 translate-y-2 items-center justify-center rounded-full text-white",
           tone === "muted" ? "bg-zinc-300" : "bg-zinc-900",
         )}
       >
         <span className="text-body-small-bold leading-none!">{index + 1}</span>
       </div>
-      {!isLast && <div className="w-px flex-1 bg-zinc-200" />}
+      {!isLast && <div className="w-[2px] flex-1 translate-y-2 bg-zinc-200" />}
     </div>
   );
 }
@@ -41,7 +41,7 @@ export function PlanDetailRailBadge({
 export function PlanDetailRailLine() {
   return (
     <div className="flex flex-col items-center">
-      <div className="w-px flex-1 bg-zinc-200" />
+      <div className="w-[2px] flex-1 translate-y-2 bg-zinc-200" />
     </div>
   );
 }
