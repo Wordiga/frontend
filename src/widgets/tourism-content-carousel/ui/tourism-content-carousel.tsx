@@ -9,6 +9,8 @@ import {
   CarouselPrevious,
 } from "@/shared/ui/carousel";
 
+import { useSigunguList } from "@/entities/tourism-content/api/tourism-content-queries";
+import { resolveRegionName } from "@/entities/tourism-content/lib/region-name";
 import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
 import { TourismContentCard } from "@/entities/tourism-content/ui/tourism-content-card";
 
@@ -27,6 +29,8 @@ export function TourismContentCarousel({
   onUnauthenticatedWish,
   showCost,
 }: TourismContentCarouselProps) {
+  const { data: sigunguList } = useSigunguList();
+
   return (
     <Carousel opts={{ align: "start", slidesToScroll: 4 }} className="w-full">
       <CarouselContent>
@@ -36,6 +40,7 @@ export function TourismContentCarousel({
               content={content}
               onCardClick={openTourismContentDetail}
               showCost={showCost}
+              regionName={resolveRegionName(content, sigunguList ?? [])}
               wishlistSlot={
                 <WishlistButton
                   contentId={content.contentId}
