@@ -16,52 +16,6 @@ import { usePlanList } from "@/entities/plan/api/plan-queries";
 
 import { useLogout } from "@/features/auth-logout/model/use-logout";
 
-/**
- * 비로그인 시 비활성화되는 헤더 nav 링크("내 일정"·"위시리스트" 공통). 비활성일 땐
- * 내비게이션이 없는 `<span>`으로 대체합니다 — `disabled:` 유사 스타일은 실제 폼
- * 엘리먼트가 아니라 직접 재현해야 해서 `cn()`(tailwind-merge)으로 `ghost` variant의
- * 기본 텍스트색 위에 `zinc-300`을 덮어씁니다.
- */
-function HeaderNavLink({
-  href,
-  enabled,
-  icon,
-  label,
-  count,
-}: {
-  href: string;
-  enabled: boolean;
-  icon: ReactNode;
-  label: string;
-  count?: number;
-}) {
-  if (enabled) {
-    return (
-      <Link
-        href={href}
-        className={buttonVariants({ variant: "ghost", size: "md" })}
-      >
-        {icon}
-        {label}
-        {count !== undefined && <span>{count}</span>}
-      </Link>
-    );
-  }
-
-  return (
-    <span
-      aria-disabled="true"
-      className={cn(
-        buttonVariants({ variant: "ghost", size: "md" }),
-        "pointer-events-none text-zinc-300",
-      )}
-    >
-      {icon}
-      {label}
-    </span>
-  );
-}
-
 interface MainHeaderProps {
   /** 로그인/회원가입 버튼 자리에 렌더링할 트리거 엘리먼트 (widgets/auth-modal의 LoginModal).
    *  widgets 레이어는 형제 슬라이스를 import할 수 없어, 상위(app) 레이어에서 주입받는다. */
@@ -100,44 +54,72 @@ export function MainHeader({ loginTrigger, searchSlot }: MainHeaderProps) {
             경고합니다(문서: "Links have their own semantics and should not be
             rendered as buttons through the render prop") — 링크는 Button을 감싸지
             않고 buttonVariants()로 직접 스타일링합니다. */}
-        <HeaderNavLink
-          href="/plans"
-          enabled={isAuthNavEnabled}
-          icon={<CalendarIcon />}
-          label="내 일정"
-          count={isAuthNavEnabled ? planList?.totalCount : undefined}
-        />
-        <HeaderNavLink
-          href="/wishlist"
-          enabled={isAuthNavEnabled}
-          icon={<HeartIcon className="color-keep size-5" />}
-          label="위시리스트"
-        />
+        <div className="group relative">
+          <Link
+            href="/plans"
+            className={buttonVariants({ variant: "ghost", size: "md" })}
+          >
+            <CalendarIcon />내 일정
+            {isAuthNavEnabled && planList?.totalCount !== undefined && (
+              <span>{planList.totalCount}</span>
+            )}
+          </Link>
+
+          {/* 위시리스트: 헤더에서 상시 노출하지 않고 "내 일정" hover 시에만
+              드롭다운으로 노출합니다. 트리거·패널 사이 hover가 끊기지 않도록
+              패널에 pt-1(간격)만큼 위로 겹치는 투명 여백을 둡니다. */}
+          <div className="invisible absolute top-full left-0 z-50 w-max pt-1 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+            <div className="rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10">
+              <Link
+                href="/wishlist"
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "md" }),
+                  "w-full justify-start",
+                )}
+              >
+                <HeartIcon className="color-keep size-5" />
+                위시리스트
+              </Link>
+            </div>
+          </div>
+        </div>
 
         {!isHydrated && <div className="h-10 w-32" />}
 
         {isHydrated && isAuthenticated && profile && (
-          <div className="flex items-center gap-2 px-3 py-2">
-            {profile.profileImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={profile.profileImage}
-                alt=""
-                className="size-4.5 rounded-full object-cover"
-              />
-            ) : (
-              <UserIcon className="size-4.5" />
-            )}
-            <span className="text-body-small-bold text-zinc-950">
-              {profile.nickname}님
-            </span>
-          </div>
-        )}
+          <div className="group relative">
+            <Button variant="ghost" size="md">
+              {profile.profileImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={profile.profileImage}
+                  alt=""
+                  className="size-4.5 rounded-full object-cover"
+                />
+              ) : (
+                <UserIcon className="size-4.5" />
+              )}
+              <span className="text-body-small-bold text-zinc-950">
+                {profile.nickname}님
+              </span>
+            </Button>
 
-        {isHydrated && isAuthenticated && (
-          <Button variant="ghost" size="md" onClick={logout}>
-            로그아웃
-          </Button>
+            {/* 로그아웃: 상시 노출하지 않고 프로필 hover 시에만 드롭다운으로
+                노출합니다. 트리거·패널 사이 hover가 끊기지 않도록 패널에
+                pt-1(간격)만큼 위로 겹치는 투명 여백을 둡니다. */}
+            <div className="invisible absolute top-full right-0 z-50 w-max pt-1 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+              <div className="rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10">
+                <Button
+                  variant="ghost"
+                  size="md"
+                  onClick={logout}
+                  className="w-full justify-start"
+                >
+                  로그아웃
+                </Button>
+              </div>
+            </div>
+          </div>
         )}
 
         {isHydrated && !isAuthenticated && loginTrigger}
