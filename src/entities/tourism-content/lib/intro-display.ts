@@ -39,7 +39,7 @@ export interface DetailRow {
   details?: DetailRowLine[];
   /** URL 줄. 있으면 텍스트 대신 링크들을 나열합니다. */
   links?: DetailRowLink[];
-  /** 휴무일처럼 빨강(red-600)으로 그릴 줄. */
+  /** 휴무일처럼 `emphasis`를 빨강(red-600)으로 그릴지. */
   danger?: boolean;
   /** 복사 버튼을 붙일지. */
   copyable?: boolean;
@@ -56,7 +56,7 @@ const COMMON_FIELDS = new Set<string>(["addr1", "homepage", "tel"]);
  * 줄의 종류. 종류마다 값을 읽어 그리는 방식이 다릅니다.
  *
  * - `hours` 운영/영업 시간 — 첫 줄이 요약, 나머지는 펼침. 연중무휴면 옆에 붙임
- * - `restDate` 휴무일 — 빨강. 연중무휴면 줄 자체를 만들지 않음
+ * - `restDate` 휴무일 — "휴무일 {restDate}", 값만 빨강. 연중무휴면 줄 자체를 만들지 않음
  * - `fee` 예상 비용 — "1인당 요금" + 금액(굵게), 나머지 요금은 펼침
  * - `parking` 주차 — 가능/불가 + 최초 요금(굵게), 추가 요금은 펼침
  * - `links` URL — 접힘 없이 나열
@@ -489,8 +489,9 @@ function buildHoursRow(
 /**
  * 휴무일.
  *
- * 정기 휴무일이 있을 때만 나오고 빨강으로 그립니다. 연중무휴는 운영시간 줄이
- * 대신 보여주므로 여기서는 줄을 만들지 않습니다.
+ * 정기 휴무일이 있을 때만 나옵니다. "휴무일 {restDate}" 형식으로 고정하고,
+ * "휴무일" 라벨은 zinc-800, 실제 값(`restDate`)만 빨강(red-600)으로 그립니다.
+ * 연중무휴는 운영시간 줄이 대신 보여주므로 여기서는 줄을 만들지 않습니다.
  */
 function buildRestDateRow(
   spec: RowSpec,
@@ -506,8 +507,8 @@ function buildRestDateRow(
 
   return {
     id: spec.id,
-    // 원문이 "매주 월요일"처럼 요일만 오는 경우가 많아 뜻이 분명해지도록 붙입니다.
-    prefix: /휴무|휴관|휴점|휴업/.test(summary) ? summary : `${summary} 휴무`,
+    prefix: "휴무일",
+    emphasis: summary,
     danger: true,
     details: rest.map(toDetailLine),
   };

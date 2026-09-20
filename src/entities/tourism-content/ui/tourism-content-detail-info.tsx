@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 
+import CalendarIcon from "@/shared/assets/icons/calendar_2.svg?react";
 import ChevronDownIcon from "@/shared/assets/icons/chevron_down.svg?react";
 import ChevronUpIcon from "@/shared/assets/icons/chevron_up.svg?react";
 import GlobeIcon from "@/shared/assets/icons/globe.svg?react";
+import InfoFilledIcon from "@/shared/assets/icons/info_filled.svg?react";
 import LocationIcon from "@/shared/assets/icons/location.svg?react";
 import RestaurantIcon from "@/shared/assets/icons/map/restaurant.svg?react";
 import MoneyIcon from "@/shared/assets/icons/money.svg?react";
@@ -25,10 +27,10 @@ import type { DetailRow } from "@/entities/tourism-content/lib/intro-display";
  * 줄 id → 아이콘. `intro-display.ts`의 `RowSpec.id`와 맞춰야 합니다
  * (요금="fee", 주차="parking", 주소="addr", 웹사이트="homepage",
  * 연락처="contact", 기타 정보="etc", 대표메뉴="menu", 좌석 수="seat",
- * 객실 수="room", 취사/픽업 서비스 여부="service", 편의시설 정보="facility").
- * 표에 없는 id는 기본값(TimeIcon)을 씁니다.
+ * 객실 수="room", 취사/픽업 서비스 여부="service", 편의시설 정보="facility",
+ * 휴무일="restDate", 운영/영업 시간="hours"). 표에 없는 id는 기본값(InfoFilledIcon)을 씁니다.
  */
-const ROW_ICONS: Partial<Record<string, typeof TimeIcon>> = {
+const ROW_ICONS: Partial<Record<string, typeof InfoFilledIcon>> = {
   fee: MoneyIcon,
   parking: ParkingIcon,
   addr: LocationIcon,
@@ -40,6 +42,8 @@ const ROW_ICONS: Partial<Record<string, typeof TimeIcon>> = {
   room: RoomIcon,
   service: ServiceIcon,
   facility: StairIcon,
+  restDate: CalendarIcon,
+  hours: TimeIcon,
 };
 
 function CopyButton({ value }: { value: string }) {
@@ -71,7 +75,7 @@ function CopyButton({ value }: { value: string }) {
 function InfoRow({ row }: { row: DetailRow }) {
   const [expanded, setExpanded] = useState(false);
   const hasDetails = Boolean(row.details?.length);
-  const RowIcon = ROW_ICONS[row.id] ?? TimeIcon;
+  const RowIcon = ROW_ICONS[row.id] ?? InfoFilledIcon;
 
   return (
     <div className="flex w-full items-start gap-2">
@@ -107,17 +111,19 @@ function InfoRow({ row }: { row: DetailRow }) {
               ))}
             </p>
           ) : (
-            <p
-              className={cn(
-                "text-body-medium min-w-0 flex-1 text-zinc-800",
-                row.danger && "text-red-600",
-              )}
-            >
+            <p className="text-body-medium min-w-0 flex-1 text-zinc-800">
               {row.prefix}
               {row.emphasis && (
                 <>
                   {row.prefix ? " " : ""}
-                  <span className="text-body-medium-bold">{row.emphasis}</span>
+                  <span
+                    className={cn(
+                      "text-body-medium-bold",
+                      row.danger && "text-red-600",
+                    )}
+                  >
+                    {row.emphasis}
+                  </span>
                 </>
               )}
               {row.suffix}
