@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import InfoIcon from "@/shared/assets/icons/info.svg?react";
-import RoomSizeIcon from "@/shared/assets/icons/room.svg?react";
+import RoomSizeIcon from "@/shared/assets/icons/size_room.svg?react";
 import UserIcon from "@/shared/assets/icons/user.svg?react";
 
 import type { RoomCard } from "../lib/room-display";

@@ -1,5 +1,6 @@
 "use client";
 
+import ThumbUp from "@/shared/assets/icons/thumb-up1.svg?react";
 import { Button } from "@/shared/ui/button";
 
 interface Props {
@@ -40,7 +41,7 @@ export function TourismContentSatisfactionNotice({
         onClick={onLoginClick}
         className="h-auto w-full flex-col items-start justify-start gap-1 rounded-xl border border-zinc-200 p-3 text-left whitespace-normal"
       >
-        <p className="text-body-small-bold text-zinc-800">
+        <p className="text-body-medium-bold text-zinc-800">
           로그인하면 이 콘텐츠의 워크샵 예상 만족도를 볼 수 있어요.
         </p>
       </Button>
@@ -50,7 +51,7 @@ export function TourismContentSatisfactionNotice({
   if (totalScore === undefined) {
     return (
       <div className="flex w-full flex-col gap-1 rounded-xl border border-zinc-200 p-3">
-        <p className="text-body-small-bold text-zinc-800">
+        <p className="text-body-medium-bold text-zinc-800">
           아직 이 콘텐츠의 만족도를 계산할 데이터가 부족해요.
         </p>
       </div>
@@ -59,9 +60,12 @@ export function TourismContentSatisfactionNotice({
 
   return (
     <div className="flex w-full flex-col gap-1 rounded-xl border border-zinc-200 p-3">
-      <p className="text-body-small-bold text-zinc-800">
-        워크샵 예상 만족도 {Math.round(totalScore)}%
-      </p>
+      <div className="flex w-fit items-center gap-1">
+        <ThumbUp className="h-4 w-4 text-brand-lv2 [&_path]:fill-brand-lv2" />
+        <p className="text-body-medium-bold w-fit bg-gradient-to-r from-brand-lv2 to-brand-lv3 bg-clip-text text-transparent">
+          워크샵 예상 만족도 {Math.round(totalScore)}%
+        </p>
+      </div>
       {/* 네 구성요소가 전부 중립값(imputed)이면 `reasons`가 빈 배열로 옵니다
           (undefined 아님) — length로 판단해야지 배열 자체의 진리값(빈 배열도
           truthy)으로 판단하면 이 케이스에서 안내 문구가 통째로 사라집니다. */}

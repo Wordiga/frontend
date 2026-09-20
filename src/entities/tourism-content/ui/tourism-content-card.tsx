@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Banknote } from "lucide-react";
 
+import Money from "@/shared/assets/icons/money.svg?react";
 import TimeIcon from "@/shared/assets/icons/time.svg?react";
 import { formatContentCost } from "@/shared/lib/format-content-cost";
 import { cn } from "@/shared/lib/utils";
@@ -98,7 +99,7 @@ export function TourismContentCard({
             lucide-react로 임시 대체했습니다 — 디자이너 asset이 오면 교체하세요. */}
         {showCost && (
           <div className="flex h-6 w-full min-w-0 items-center gap-1 truncate">
-            <Banknote className="inline-block h-4 w-4 shrink-0 text-zinc-500" />
+            <Money className="inline-block h-4 w-4 shrink-0 text-zinc-300 [&_path]:fill-zinc-300" />
             <p className="text-body-medium w-full min-w-0 truncate text-zinc-500">
               {formatContentCost(content.estimatedCost)}
             </p>

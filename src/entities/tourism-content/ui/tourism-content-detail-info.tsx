@@ -4,11 +4,43 @@ import { useState } from "react";
 
 import ChevronDownIcon from "@/shared/assets/icons/chevron_down.svg?react";
 import ChevronUpIcon from "@/shared/assets/icons/chevron_up.svg?react";
+import GlobeIcon from "@/shared/assets/icons/globe.svg?react";
+import LocationIcon from "@/shared/assets/icons/location.svg?react";
+import RestaurantIcon from "@/shared/assets/icons/map/restaurant.svg?react";
+import MoneyIcon from "@/shared/assets/icons/money.svg?react";
+import MoreInfoIcon from "@/shared/assets/icons/moreinfo.svg?react";
+import ParkingIcon from "@/shared/assets/icons/parking.svg?react";
+import PhoneIcon from "@/shared/assets/icons/phone.svg?react";
+import RoomIcon from "@/shared/assets/icons/room.svg?react";
+import ServiceIcon from "@/shared/assets/icons/service.svg?react";
+import SofaIcon from "@/shared/assets/icons/sofa.svg?react";
+import StairIcon from "@/shared/assets/icons/stair.svg?react";
 import TimeIcon from "@/shared/assets/icons/time.svg?react";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
 import type { DetailRow } from "@/entities/tourism-content/lib/intro-display";
+
+/**
+ * 줄 id → 아이콘. `intro-display.ts`의 `RowSpec.id`와 맞춰야 합니다
+ * (요금="fee", 주차="parking", 주소="addr", 웹사이트="homepage",
+ * 연락처="contact", 기타 정보="etc", 대표메뉴="menu", 좌석 수="seat",
+ * 객실 수="room", 취사/픽업 서비스 여부="service", 편의시설 정보="facility").
+ * 표에 없는 id는 기본값(TimeIcon)을 씁니다.
+ */
+const ROW_ICONS: Partial<Record<string, typeof TimeIcon>> = {
+  fee: MoneyIcon,
+  parking: ParkingIcon,
+  addr: LocationIcon,
+  homepage: GlobeIcon,
+  contact: PhoneIcon,
+  etc: MoreInfoIcon,
+  menu: RestaurantIcon,
+  seat: SofaIcon,
+  room: RoomIcon,
+  service: ServiceIcon,
+  facility: StairIcon,
+};
 
 function CopyButton({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
@@ -39,12 +71,12 @@ function CopyButton({ value }: { value: string }) {
 function InfoRow({ row }: { row: DetailRow }) {
   const [expanded, setExpanded] = useState(false);
   const hasDetails = Boolean(row.details?.length);
+  const RowIcon = ROW_ICONS[row.id] ?? TimeIcon;
 
   return (
     <div className="flex w-full items-start gap-2">
-      {/* 아이콘은 전부 같은 모양입니다 — 디자이너가 항목별 SVG를 주면 여기서 분기하세요. */}
       <div className="flex h-6 w-4.5 shrink-0 items-center justify-center">
-        <TimeIcon className="size-4.5 [&_path]:fill-zinc-400" />
+        <RowIcon className="size-4.5 [&_path]:fill-zinc-300" />
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">

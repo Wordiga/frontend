@@ -1,10 +1,11 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef } from "react";
-import { ChevronLeft, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
+import ChevronLeft from "@/shared/assets/icons/chevron_left.svg?react";
+import X from "@/shared/assets/icons/close.svg?react";
 import { useIsOutOfView } from "@/shared/lib/use-is-out-of-view";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
