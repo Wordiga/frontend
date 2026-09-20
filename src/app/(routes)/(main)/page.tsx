@@ -43,7 +43,7 @@ function LoginQueryWatcher({
 }
 
 /**
- * 히어로 검색바 아래 "장바구니 바로가기" 배너 (Figma node-id=2071-12430).
+ * 히어로 검색바 아래 "장바구니 바로가기" 배너 (Figma node-id=2073-13961).
  *
  * 장바구니(일정에 담을 장소)에 담긴 게 있을 때만 나타나고, 없으면 아예 렌더링하지
  * 않습니다 — 기획 지시("장바구니에 담긴 요소가 있으면 해당 요소가 나타남"). 문구는
@@ -68,24 +68,24 @@ function CartShortcutBanner({ onNavigate }: { onNavigate: () => void }) {
     : `담은 장소 ${items.length}개`;
 
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      onClick={onNavigate}
-      className="h-auto w-full max-w-[476px] items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-left whitespace-normal"
-    >
-      <span className="flex min-w-0 flex-col items-start gap-0.5">
-        <span className="text-body-small text-zinc-500">
-          최근 담고 있던 일정
-        </span>
-        <span className="text-body-medium-bold truncate text-zinc-900">
+    <div className="flex w-full items-center justify-between gap-6">
+      <span className="text-body-large-bold shrink-0 p-2 text-zinc-900">
+        최근 담고 있던 일정
+      </span>
+      <Button
+        type="button"
+        variant="secondary"
+        onClick={onNavigate}
+        className="h-auto min-w-0 flex-1 justify-between gap-3 rounded-xl px-3 py-2.5 text-left whitespace-normal"
+      >
+        <span className="text-body-medium-bold truncate text-zinc-800">
           {summary}
         </span>
-      </span>
-      <span className="text-body-small shrink-0 text-zinc-500 underline">
-        바로가기
-      </span>
-    </Button>
+        <span className="text-body-xsmall shrink-0 text-zinc-400">
+          바로가기
+        </span>
+      </Button>
+    </div>
   );
 }
 
@@ -118,9 +118,10 @@ export default function Home() {
           충청남도 워크숍 일정을 만들어 보세요
         </h1>
 
-        <HeroWorkshopSearchBar onSearch={handleSearch} />
-
-        <CartShortcutBanner onNavigate={() => router.push("/plan")} />
+        <div className="grid gap-8">
+          <HeroWorkshopSearchBar onSearch={handleSearch} />
+          <CartShortcutBanner onNavigate={() => router.push("/plan")} />
+        </div>
       </section>
 
       <div className="flex w-full max-w-324 flex-col gap-16 px-12 pb-24">
