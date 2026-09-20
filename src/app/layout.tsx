@@ -10,6 +10,7 @@ import { TooltipProvider } from "@/shared/ui/tooltip";
 import { AuthHydrator } from "@/entities/auth/ui/auth-hydrator";
 
 import { LoginModal } from "@/widgets/auth-modal";
+import { MainFooter } from "@/widgets/main-footer";
 import { MainHeader } from "@/widgets/main-header";
 import { PlanCartHydrator } from "@/widgets/plan-design";
 import {
@@ -62,6 +63,7 @@ export default function RootLayout({
               searchSlot={<HeaderWorkshopSearchBar />}
             />
             {children}
+            <MainFooter />
           </TooltipProvider>
         </QueryProvider>
       </body>
