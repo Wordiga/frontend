@@ -40,7 +40,7 @@ interface Props {
  */
 function FitScore({ score }: { score: number }) {
   return (
-    <p className="text-body-medium-bold text-right whitespace-nowrap text-zinc-900">
+    <p className="text-body-medium-bold w-fit bg-gradient-to-r from-brand-lv2 to-brand-lv3 bg-clip-text text-right text-transparent">
       {Math.round(score)}% 적합
     </p>
   );
