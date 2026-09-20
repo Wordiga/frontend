@@ -1,8 +1,7 @@
 "use client";
 
-import { Umbrella } from "lucide-react";
-
 import InfoIcon from "@/shared/assets/icons/info.svg?react";
+import Umbrella from "@/shared/assets/icons/umbrella_1.svg?react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 
 import { useMonthlyWeather } from "@/entities/weather/api/weather-queries";
@@ -63,7 +62,7 @@ export function PlanDetailMapWeatherBadge({
         </div>
 
         <div className="flex items-center gap-1">
-          <Umbrella className="size-5 text-zinc-400" />
+          <Umbrella className="size-5 text-zinc-400 [&_path]:fill-zinc-400" />
           <span className="text-body-medium-bold text-zinc-800">
             {weather.averageRainyDays}일
           </span>

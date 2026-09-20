@@ -1,7 +1,10 @@
 "use client";
 
-import { Download, ImageIcon, MoreHorizontal, Pencil } from "lucide-react";
+import { ImageIcon } from "lucide-react";
 
+import Download from "@/shared/assets/icons/download.svg?react";
+import MoreHorizontal from "@/shared/assets/icons/more.svg?react";
+import Pencil from "@/shared/assets/icons/pencil.svg?react";
 import { Button } from "@/shared/ui/button";
 import {
   DropdownMenu,

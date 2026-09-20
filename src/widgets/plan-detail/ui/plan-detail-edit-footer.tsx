@@ -21,7 +21,7 @@ export function PlanDetailEditFooter({
   error,
 }: Props) {
   return (
-    <div className="sticky bottom-0 -mx-10 flex flex-col gap-2 border-t border-zinc-100 bg-white px-10 py-4">
+    <div className="sticky bottom-0 -mx-10 mt-auto flex flex-col gap-2 border-t border-zinc-100 bg-white px-10 py-4">
       {isError && (
         <p className="text-body-small text-destructive">
           {getApiErrorMessage(

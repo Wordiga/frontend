@@ -2,10 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Inbox, Info, Loader2, Plus, X } from "lucide-react";
+import { Inbox, Loader2 } from "lucide-react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
 import CalendarIcon from "@/shared/assets/icons/calendar_1.svg?react";
+import X from "@/shared/assets/icons/close.svg?react";
+import Info from "@/shared/assets/icons/info_filled.svg?react";
+import Plus from "@/shared/assets/icons/plus.svg?react";
 import { Button } from "@/shared/ui/button";
 import {
   Drawer,
@@ -126,9 +129,9 @@ export function PlanCartDrawer({
           </div>
         ) : (
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6">
-            <div className="flex shrink-0 items-start gap-1 rounded-lg bg-zinc-50 p-3">
-              <Info className="mt-0.5 size-4 shrink-0 text-zinc-500" />
-              <p className="text-body-small text-zinc-600">
+            <div className="flex shrink-0 items-start gap-1 rounded-lg bg-[#E4F5FD] p-3">
+              <Info className="mt-0.5 size-4 shrink-0 text-[#3193CD] [&_path]:fill-[#3193CD]" />
+              <p className="text-body-small text-[#3193CD]">
                 담은 장소가 많을수록 AI가 더 적합한 일정을 세우는데 도움을 줄 수
                 있습니다.
               </p>

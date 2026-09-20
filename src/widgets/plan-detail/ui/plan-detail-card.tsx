@@ -1,5 +1,6 @@
-import { Banknote, ImageOff } from "lucide-react";
+import { ImageOff } from "lucide-react";
 
+import Money from "@/shared/assets/icons/money.svg?react";
 import TimeIcon from "@/shared/assets/icons/time.svg?react";
 import { cn } from "@/shared/lib/utils";
 
@@ -73,7 +74,7 @@ export function PlanDetailCard({ content, className }: Props) {
               </span>
             )} */}
             <span className="flex items-center gap-1">
-              <Banknote className="size-4" />
+              <Money className="size-4 [&_path]:fill-zinc-300" />
               {formatContentCost(content.cost?.perPersonShare ?? null)}
             </span>
           </div>

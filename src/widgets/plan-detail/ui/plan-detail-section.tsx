@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
+import Pencil from "@/shared/assets/icons/pencil.svg?react";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 

@@ -1,7 +1,6 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
-
+import Trash2 from "@/shared/assets/icons/trash.svg?react";
 import { Button } from "@/shared/ui/button";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
@@ -45,7 +44,7 @@ export function PlanCartCard({ content, regionName, onRemove }: Props) {
         onClick={() => onRemove(content.contentId)}
         className="rounded-full hover:bg-zinc-50"
       >
-        <Trash2 className="size-4.5 text-zinc-800" />
+        <Trash2 className="size-4.5 text-zinc-700" />
       </Button>
     </div>
   );

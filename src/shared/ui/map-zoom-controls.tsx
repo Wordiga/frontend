@@ -1,7 +1,9 @@
 "use client";
 
-import { LocateFixed, Minus, Plus } from "lucide-react";
+import { LocateFixed } from "lucide-react";
 
+import Minus from "@/shared/assets/icons/minus.svg?react";
+import Plus from "@/shared/assets/icons/plus.svg?react";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
@@ -54,7 +56,7 @@ export function MapZoomControls({
           onClick={onReset}
           className="border border-zinc-200 bg-white shadow-lg hover:bg-zinc-50"
         >
-          <LocateFixed className="size-5 text-zinc-800" />
+          <LocateFixed className="size-5" />
         </Button>
       )}
     </div>

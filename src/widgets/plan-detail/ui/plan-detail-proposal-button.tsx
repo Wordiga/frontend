@@ -1,5 +1,7 @@
-import { Download, Loader2, Sparkles } from "lucide-react";
+import { Loader2, Sparkles } from "lucide-react";
 
+import Download from "@/shared/assets/icons/download.svg?react";
+import Plus from "@/shared/assets/icons/plus.svg?react";
 import { env } from "@/shared/config/env";
 import { Button } from "@/shared/ui/button";
 import {
@@ -93,7 +95,7 @@ export function PlanDetailProposalButton({
       {isCreatingProposal ? (
         <Loader2 className="size-4 animate-spin" />
       ) : (
-        <Sparkles className="size-4" />
+        <Plus className="size-4" />
       )}
       {isCreatingProposal ? "AI 제안서 생성 중" : "AI 제안서 생성"}
     </Button>

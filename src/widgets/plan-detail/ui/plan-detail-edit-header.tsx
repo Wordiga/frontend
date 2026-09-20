@@ -1,5 +1,5 @@
-import { Plus, Trash2 } from "lucide-react";
-
+import Plus from "@/shared/assets/icons/plus.svg?react";
+import Trash2 from "@/shared/assets/icons/trash.svg?react";
 import { Button } from "@/shared/ui/button";
 
 interface Props {

@@ -36,8 +36,8 @@ export function PlanDetailViewTabs({
         onClick={() => onChange("map")}
         aria-current={active === "map" ? "page" : undefined}
         className={cn(
-          "text-body-medium h-auto w-auto rounded-full px-4 py-2 text-zinc-500",
-          active === "map" && "text-body-medium-bold bg-zinc-100 text-zinc-900",
+          "text-body-small-bold h-auto w-auto rounded-lg px-4 py-2 text-zinc-300",
+          active === "map" && "text-body-medium-bold bg-zinc-100 text-zinc-800",
         )}
       >
         지도 보기
@@ -49,9 +49,9 @@ export function PlanDetailViewTabs({
         onClick={() => onChange("proposal")}
         aria-current={active === "proposal" ? "page" : undefined}
         className={cn(
-          "text-body-medium h-auto w-auto rounded-full px-4 py-2 text-zinc-500",
+          "text-body-small-bold h-auto w-auto rounded-lg px-4 py-2 text-zinc-300",
           active === "proposal" &&
-            "text-body-medium-bold bg-zinc-100 text-zinc-900",
+            "text-body-medium-bold bg-zinc-100 text-zinc-800",
           proposalDisabled && "text-zinc-300",
         )}
       >

@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 
+import Close from "@/shared/assets/icons/close.svg?react";
+import Info from "@/shared/assets/icons/info_filled.svg?react";
 import { env } from "@/shared/config/env";
+import { Button } from "@/shared/ui/button";
 
 import type { Proposal } from "@/entities/plan/model/types";
 
@@ -62,6 +65,7 @@ export function PlanDetailProposalViewer({ proposal }: Props) {
     env.useMockApi ? "loading" : "ready",
   );
   const [mockPdfUrl, setMockPdfUrl] = useState<string | null>(null);
+  const [isNoticeVisible, setIsNoticeVisible] = useState(true);
 
   useEffect(() => {
     if (!env.useMockApi) return;
@@ -96,10 +100,27 @@ export function PlanDetailProposalViewer({ proposal }: Props) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <p className="text-body-small shrink-0 bg-sky-50 px-3 py-1.5 text-center text-sky-700">
-        해당 문서는 보기 전용입니다. 내용 수정은 다운로드한 Docx 파일에서
-        진행해주세요.
-      </p>
+      {isNoticeVisible && (
+        <div className="flex items-center justify-between bg-[#E4F5FD] px-6 py-3">
+          <div className="flex items-center justify-start gap-1">
+            <Info className="size-4 [&_path]:fill-[#3193CD]" />
+            <p className="text-body-small shrink-0 text-[#3193CD]">
+              해당 문서는 보기 전용입니다. 내용 수정은 다운로드한 Docx 파일에서
+              진행해주세요.
+            </p>
+          </div>
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="닫기"
+            onClick={() => setIsNoticeVisible(false)}
+          >
+            <Close className="size-4 [&_path]:fill-[#3193CD]" />
+          </Button>
+        </div>
+      )}
 
       <div className="relative min-h-0 flex-1 overflow-hidden bg-zinc-100">
         {status === "ready" && previewUrl && (
