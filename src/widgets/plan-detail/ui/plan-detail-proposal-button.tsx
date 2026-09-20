@@ -93,7 +93,7 @@ export function PlanDetailProposalButton({
       onClick={onCreateProposal}
     >
       {isCreatingProposal ? (
-        <Loader2 className="size-4 animate-spin" />
+        <Loader2 className="color-keep size-4 animate-spin fill-none" />
       ) : (
         <Plus className="size-4" />
       )}

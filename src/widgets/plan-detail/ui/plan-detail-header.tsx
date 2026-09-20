@@ -70,7 +70,7 @@ function PlanDetailTitleEditor({
         onClick={submit}
         className="rounded-full"
       >
-        <Check className="size-5" />
+        <Check className="color-keep size-5 fill-none" />
       </Button>
       <Button
         type="button"
