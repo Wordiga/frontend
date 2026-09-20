@@ -115,6 +115,7 @@ export function PlanDetailProposalViewer({ proposal }: Props) {
             variant="ghost"
             size="icon-sm"
             aria-label="닫기"
+            className="rounded-full hover:bg-[#3193CD]/10"
             onClick={() => setIsNoticeVisible(false)}
           >
             <Close className="size-4 [&_path]:fill-[#3193CD]" />
