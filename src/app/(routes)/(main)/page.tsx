@@ -7,6 +7,7 @@ import { LOGIN_QUERY_PARAM } from "@/shared/config/routes";
 import { loginReturnPath } from "@/shared/lib/login-return-path";
 import { Button } from "@/shared/ui/button";
 
+import { useAuthStore } from "@/entities/auth/model/auth-store";
 import { usePlanCartStore } from "@/entities/tourism-content/model/plan-cart-store";
 
 import { LoginModal } from "@/widgets/auth-modal";
@@ -95,6 +96,12 @@ export default function Home() {
   // 비로그인 사용자가 콘텐츠 카드의 하트를 눌렀을 때 로그인을 유도합니다.
   const [isLoginOpen, setIsLoginOpen] = useState(false);
 
+  // PERSONALIZED 캐러셀은 로그인 회원 전용 — 비로그인이면 백엔드가 401을 반환하므로
+  // 하이드레이션 전(미확정)도 비로그인과 동일하게 취급해 아예 렌더링하지 않습니다.
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isAuthHydrated = useAuthStore((state) => state.isHydrated);
+  const showPersonalizedCarousel = isAuthHydrated && isAuthenticated;
+
   // 로그인 모달이 뜨는 시점의 화면(현재는 항상 홈)을 저장해둬야, 로그인 완료 후 그 화면으로 돌아갑니다. `LoginQueryWatcher`가 여는 경우는 예외 — AuthGuard·401이 이미 저장해둔 실제 목적지를 여기서 홈으로 덮어쓰면 안 되므로 저장하지 않습니다.
   const openLoginModal = () => {
     loginReturnPath.save(pathname);
@@ -125,6 +132,16 @@ export default function Home() {
       </section>
 
       <div className="flex w-full max-w-324 flex-col gap-16 px-12 pb-24">
+        {showPersonalizedCarousel && (
+          <TourismContentCarouselSection
+            type="PERSONALIZED"
+            title="회원님을 위한 맞춤 추천"
+            description="찜한 콘텐츠를 바탕으로 좋아하실 만한 곳을 골라봤어요."
+            onUnauthenticatedWish={openLoginModal}
+            showCost={false}
+          />
+        )}
+
         <TourismContentCarouselSection
           type="SEASONAL"
           title="지금 떠나기 좋은 곳"
@@ -136,7 +153,7 @@ export default function Home() {
         <TourismContentCarouselSection
           type="POPULAR"
           title="요즘 인기 있는 콘텐츠"
-          description="소비와 체류가 활발한 충남 시군구의 대표 콘텐츠예요."
+          description="실제 소비와 체류 데이터를 바탕으로 선정한 충남 시군구 대표 콘텐츠예요."
           onUnauthenticatedWish={openLoginModal}
           showCost={false}
         />
