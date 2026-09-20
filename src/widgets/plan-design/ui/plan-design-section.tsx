@@ -97,8 +97,10 @@ export function PlanDesignSection({
   // 활성 테마의 세부 카테고리만 헤더 칩으로 보여줍니다 (추천 탭은 테마가 없어 빈 배열).
   const activeCategories = useMemo(
     () =>
-      themeCategoryGroups?.find((group) => group.theme.code === activeThemeCode)
-        ?.categories ?? [],
+      themeCategoryGroups
+        ?.find((group) => group.theme.code === activeThemeCode)
+        ?.categories.filter((category) => category.code !== "EV") ?? [],
+    // "EV"(축제/공연/행사) 카테고리는 임시로 숨김 처리
     [themeCategoryGroups, activeThemeCode],
   );
 
