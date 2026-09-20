@@ -56,7 +56,7 @@ export function MapZoomControls({
           onClick={onReset}
           className="border border-zinc-200 bg-white shadow-lg hover:bg-zinc-50"
         >
-          <LocateFixed className="size-5" />
+          <LocateFixed className="color-keep size-5 fill-none text-zinc-700" />
         </Button>
       )}
     </div>

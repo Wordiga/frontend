@@ -58,7 +58,7 @@ export function PlanDesignDetailModal({
           isInCart ? removeFromCart(content.contentId) : addToCart(content)
         }
       >
-        {/* {isInCart && <Check className="size-4.5 [&_path]:fill-white" />} */}
+        {isInCart && <Check className="color-keep size-4.5 fill-none" />}
         {!isInCart && <Plus className="size-4.5" />}
         {isInCart ? "담기 완료" : "일정에 장소 담기"}
       </Button>
