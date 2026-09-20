@@ -15,6 +15,11 @@ interface TourismContentCarouselSectionProps {
   description: string;
   /** 계절 정렬 기준 월 (`YYYY-MM`). 없으면 백엔드가 현재 월을 사용합니다. */
   visitMonth?: string;
+  /**
+   * 만족도(`PERSONALIZED`는 연령 적합도) 산출에 쓰는 연령대 코드 (`10S`~`70S`).
+   * 프론트 연령대 옵션 → 이 코드로의 변환은 `toAgeGroupCodes()`(호출부)를 씁니다.
+   */
+  ageGroups?: string[];
   /** `type="RELATED"`일 때 기준이 되는 콘텐츠 ID. */
   referenceContentId?: string;
   size?: number;
@@ -44,6 +49,7 @@ export function TourismContentCarouselSection({
   title,
   description,
   visitMonth,
+  ageGroups,
   referenceContentId,
   size,
   onUnauthenticatedWish,
@@ -52,6 +58,7 @@ export function TourismContentCarouselSection({
   const { data, isPending, isError, error } = useTourismContentList({
     type,
     visitMonth,
+    ageGroups,
     referenceContentId,
     size,
   });

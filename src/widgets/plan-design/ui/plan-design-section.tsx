@@ -17,6 +17,7 @@ import { resolveRegionName } from "@/entities/tourism-content/lib/region-name";
 import { resolveVisitMonth } from "@/entities/tourism-content/lib/visit-month";
 import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
 
+import { toAgeGroupCodes } from "@/features/generate-plan/lib/search-condition-mapper";
 import type { WorkshopSearchCondition } from "@/features/generate-plan/model/types";
 
 import {
@@ -133,8 +134,19 @@ export function PlanDesignSection({
     { enabled: isRecommended },
   );
   // 위시 기반 개인화 — 로그인 상태에서만 켭니다(백엔드가 비로그인이면 401).
+  // 검색바에 방문 월·연령대가 있으면 함께 보냅니다 — 위시가 없을 때의 기본 후보
+  // 산정(계절·연령 적합도)에도 쓰이는 값입니다.
+  const personalizedAgeGroups = useMemo(
+    () => toAgeGroupCodes(searchCondition.ageGroups),
+    [searchCondition.ageGroups],
+  );
   const personalized = useTourismContentSection(
-    { type: "PERSONALIZED" },
+    {
+      type: "PERSONALIZED",
+      visitMonth,
+      ageGroups:
+        personalizedAgeGroups.length > 0 ? personalizedAgeGroups : undefined,
+    },
     { enabled: isRecommended && isAuthenticated },
   );
   const categoryList = useTourismContentList(

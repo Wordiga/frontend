@@ -10,6 +10,8 @@ import { Button } from "@/shared/ui/button";
 import { useAuthStore } from "@/entities/auth/model/auth-store";
 import { usePlanCartStore } from "@/entities/tourism-content/model/plan-cart-store";
 
+import { toAgeGroupCodes } from "@/features/generate-plan/lib/search-condition-mapper";
+
 import { LoginModal } from "@/widgets/auth-modal";
 import { TourismContentCarouselSection } from "@/widgets/tourism-content-carousel";
 import {
@@ -102,6 +104,13 @@ export default function Home() {
   const isAuthHydrated = useAuthStore((state) => state.isHydrated);
   const showPersonalizedCarousel = isAuthHydrated && isAuthenticated;
 
+  // 검색바에 이미 입력된 방문 월·연령대가 있으면 PERSONALIZED 조회에도 실어 보냅니다
+  // (백엔드가 받는 값인데 안 보내고 있던 것 — docs/problem/personalized-iswished-backend-bug.md
+  // 와는 별개로, 위시가 없을 때의 기본 후보 산정에도 쓰입니다).
+  const searchMonth = useWorkshopSearchStore((state) => state.month);
+  const searchAgeGroups = useWorkshopSearchStore((state) => state.ageGroups);
+  const personalizedAgeGroups = toAgeGroupCodes(searchAgeGroups);
+
   // 로그인 모달이 뜨는 시점의 화면(현재는 항상 홈)을 저장해둬야, 로그인 완료 후 그 화면으로 돌아갑니다. `LoginQueryWatcher`가 여는 경우는 예외 — AuthGuard·401이 이미 저장해둔 실제 목적지를 여기서 홈으로 덮어쓰면 안 되므로 저장하지 않습니다.
   const openLoginModal = () => {
     loginReturnPath.save(pathname);
@@ -136,7 +145,13 @@ export default function Home() {
           <TourismContentCarouselSection
             type="PERSONALIZED"
             title="회원님을 위한 맞춤 추천"
-            description="찜한 콘텐츠를 바탕으로 좋아하실 만한 곳을 골라봤어요."
+            description="위시를 담아두면 더 꼭 맞게, 아직 없다면 인기 지역 위주로 골라봤어요."
+            visitMonth={searchMonth ?? undefined}
+            ageGroups={
+              personalizedAgeGroups.length > 0
+                ? personalizedAgeGroups
+                : undefined
+            }
             onUnauthenticatedWish={openLoginModal}
             showCost={false}
           />
