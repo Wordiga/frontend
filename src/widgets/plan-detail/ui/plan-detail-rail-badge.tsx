@@ -30,7 +30,7 @@ export function PlanDetailRailBadge({
           tone === "muted" ? "bg-zinc-300" : "bg-zinc-900",
         )}
       >
-        <span className="text-body-small-bold">{index + 1}</span>
+        <span className="text-body-small-bold leading-none!">{index + 1}</span>
       </div>
       {!isLast && <div className="w-px flex-1 bg-zinc-200" />}
     </div>

@@ -31,7 +31,7 @@ export function PlanDetailMapMarker({
         isHovered && "ring-2 ring-zinc-900 ring-offset-1",
       )}
     >
-      <span className="text-body-small-bold">{label}</span>
+      <span className="text-body-small-bold leading-none!">{label}</span>
     </div>
   );
 }
