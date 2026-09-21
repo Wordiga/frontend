@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Pencil, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
+import Pencil from "@/shared/assets/icons/pencil.svg?react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 
