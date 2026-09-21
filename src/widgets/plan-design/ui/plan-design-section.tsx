@@ -43,6 +43,9 @@ const DEFAULT_REGION_LABEL = "충남";
 /** "더 많은 ~ 찾아보기" 버튼 문구 — 세 구획 공통 (docs/checklist/planning-design-pending.md B-12 해결). */
 const RECOMMEND_MORE_LABEL = "더 많은 관광지 찾아보기";
 
+/** 숙박. STAY 탭 목록을 `contentTypeId`로 한 번 더 좁히는 데 씁니다(아래 `categoryList` 참고). */
+const LODGING_CONTENT_TYPE_ID = "32";
+
 interface Props {
   /** 메인화면 검색바 조건. 장바구니의 "이대로 일정 생성하기"에 씁니다 (app 레이어 조립). */
   searchCondition: WorkshopSearchCondition;
@@ -151,11 +154,20 @@ export function PlanDesignSection({
     },
     { enabled: isRecommended && isAuthenticated },
   );
+  // 숙소(STAY) 탭은 테마만으로는 부족합니다 — `theme=LODGING`은 캠핑 등 숙박
+  // 카테고리 전체를 보여줄 뿐 실제로 묵을 수 있는 곳인지는 걸러주지 않아서,
+  // `contentTypeId=32`+`capacitySatisfied=true`(수용 가능한 곳만)를 같이 보냅니다.
+  const isStayTab = activeTab === "STAY";
   const categoryList = useTourismContentList(
     {
       type: "POPULAR",
       theme: activeThemeCode,
       category: selectedCategoryCode ? [selectedCategoryCode] : undefined,
+      contentTypeId: isStayTab ? LODGING_CONTENT_TYPE_ID : undefined,
+      capacitySatisfied: isStayTab ? true : undefined,
+      participantCount: isStayTab
+        ? (searchCondition.peopleCount ?? undefined)
+        : undefined,
       lDongSignguCd: sigunguCode ?? undefined,
       // 백엔드 `page`는 0부터입니다. 화면은 1부터 세므로 여기서 한 번만 변환합니다.
       page: page - 1,
