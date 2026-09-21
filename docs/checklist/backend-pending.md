@@ -357,11 +357,32 @@ code.go.kr, 웹 검색으로 개별 대조)와 백엔드 자체 테스트 데이
 없는 것들입니다. 반영 순서·세부는 [plan-detail-handoff.md](../plan-detail-handoff.md) §12.
 **코드 작업은 사용자 지시 후 시작**(2026-09-21 세션은 문서만 갱신).
 
-### ☐ C-1. `GET /plans/{planId}/rain-alternatives` — 우천 대체 장소 (A-9 후속)
+### ~~C-1. `GET /plans/{planId}/rain-alternatives` — 우천 대체 장소 (A-9 후속)~~ — 반영 완료 (2026-09-21)
 
-- **반영하면**: `entities/plan/api/plan-api.ts`에 조회 함수·쿼리 훅 추가, `plan-detail-card.tsx`에
-  "우천시 추천" 서브 콘텐츠 줄(Figma node-id=1649-15711). 인증 필수·본인 일정만(404)
-- **선행**: 기획 지시(어느 후보를 보여줄지·클릭 시 동작)
+`entities/plan/api/plan-api.ts`에 `getRainAlternatives`(+ mock `getMockRainAlternatives`,
+`plan-mock.ts`), `plan-queries.ts`에 `useRainAlternatives`, `plan-detail-card.tsx`에
+"우천시 추천" 서브 콘텐츠 줄(Figma node-id=2008-19390)을 추가했습니다.
+`plan-detail-section.tsx`가 `items[]`를 `sourceContentId → alternatives[0]` 맵으로
+바꿔 뷰 모드 `PlanDetailDayList`에만 내려줍니다(편집 모드는 `PlanDetailEditCard`를
+쓰므로 이 prop 자체가 없어 자연히 안 보임 — 별도 방어 불필요).
+
+**기획 확인(2026-09-21, AskUserQuestion)**:
+
+1. 백엔드가 대체 후보를 최대 3개 주지만 **최상위 후보(`alternatives[0]`) 1개만 표시**
+   — Figma 목업엔 콘텐츠명 1개만 있어 그대로 따름.
+2. **줄 전체 클릭 불가, 정보 표시만** — 상세 모달 연결 없음.
+3. 실외(또는 판정불가) 콘텐츠인데 `alternatives`가 빈 배열이면 **줄 자체를 숨김**
+   (안내 문구 없음) — `plan-detail-section.tsx`가 빈 배열을 맵에서 아예 제외.
+
+**임의로 정한 것(문구·mock, 목업엔 없음)**:
+
+- ⓘ 아이콘 hover 툴팁 문구 "비 오는 날에도 가기 좋은 실내 대체 장소예요" —
+  Figma 정적 캔버스로는 실제 문구 확인 불가(`plan-detail-map-weather-badge.tsx`와
+  같은 `InfoIcon`+`Tooltip` 패턴 재사용). 디자인팀 확정 문구가 오면 교체.
+- mock(`getMockRainAlternatives`)은 실 백엔드의 지오코딩·성격 유사도 랭킹을 그대로
+  재현하지 않고 단순화 — 관광지/축제/레포츠(12/15/28)만 원본, 같은 `lDongSignguCd`의
+  문화시설(14)만 후보, 좌표 기준 직선거리순 최대 3개. `stayDays`/`satisfactionScore`
+  때와 같은 선례(단순화를 코드 주석에 명시, 실 API 연동 시 재확인 권장).
 
 ### ~~C-2. 목록 API `stayDays` 파라미터(1~3)~~ — 프론트 반영 완료 (2026-09-21)
 

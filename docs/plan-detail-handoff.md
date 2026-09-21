@@ -663,6 +663,15 @@ API로 `GET /tourism/contents?contentTypeId=32`를 직접 확인한 결과 캠�
 (`MOCK_THEME_CATEGORY_GROUPS`)에서도 `AC05`를 빼 실 API와 같은 결과가 나오도록
 맞췄습니다 — 자세한 내용은 `checklist/backend-pending.md` C-4.
 
+**2026-09-21 우천 대체 장소(C-1) 반영 완료** — 위 표 1행도 끝냈습니다. `entities/plan`에
+`getRainAlternatives`/`useRainAlternatives`(+ mock), `plan-detail-card.tsx`에 "우천시
+추천" 서브 콘텐츠 줄을 추가했습니다. 기획 확인 결과 후보는 최상위 1개만·클릭 불가·
+후보 0개면 줄 숨김으로 확정했습니다 — 근거와 임의로 정한 툴팁 문구·mock 단순화는
+`checklist/backend-pending.md` C-1 참고. mock 모드(`/plans/1000`)로 실외 콘텐츠 카드에
+줄이 뜨는 것·편집 모드 진입 시 사라지는 것(`PlanDetailEditCard`가 별도 컴포넌트라
+자연히 안 뜸) 확인 완료. 실 API 연동 시 재확인할 것: 문화시설이 아닌 실제 백엔드
+카테고리(VE06/VE07/EX02) 기준 후보가 mock과 다르게 보일 수 있음.
+
 ### 실 API 재검증이 필요한 것 (지금까지 mock으로만 확인)
 
 - PERSONALIZED 구획의 하트 표시(A-4 해결 후 실기기 미확인)
