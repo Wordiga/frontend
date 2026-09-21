@@ -1,6 +1,6 @@
 # 지도 라이브러리
 
-- **확인**: 2026-08-05 · **최종 확인**: 2026-08-25
+- **확인**: 2026-08-05 · **최종 확인**: 2026-09-21 (도입 현황 갱신)
 - **결정 완료(2026-08-24)**: 카카오맵 사용.
 
 ---
@@ -10,8 +10,8 @@
 ## 필요한 화면
 
 - ~~위시리스트 폴더 상세~~ — **구현 완료(2026-08-25)**. [wish-folder-detail-map.tsx](../../src/widgets/wish-folder-detail/ui/wish-folder-detail-map.tsx) 참고 (아래 "구현 메모")
-- [콘텐츠 상세](tourism-content-detail-followups.md) — 단일 위치 표시. 화면 자체는 구현됨, 지도만 남음
-- AI 일정 — 하루 동선 표시 ([ai-plan-proposal-frontend.md](ai-plan-proposal-frontend.md))
+- [콘텐츠 상세](tourism-content-detail-followups.md) — 단일 위치 표시. 화면 자체는 구현됨, **지도만 남음(유일하게 미도입인 화면)**
+- ~~AI 일정 — 하루 동선 표시~~ — **구현 완료(2026-09-07)**: `/plans/[planId]`의 `plan-detail-map.tsx`(일자별 색 강조·전체 마커 범위 고정) + `/plan`의 지도. 마커 훅은 `use-kakao-map-markers.tsx`를 두 화면이 공유(원형 배지라 `yAnchor: 0.5` — 마커 위치 버그는 이 앵커부터 의심)
 
 ## 구현 메모 (2026-08-25, 위시 폴더 상세 화면)
 

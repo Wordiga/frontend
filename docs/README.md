@@ -5,8 +5,11 @@
 
 ## 지금 작업 중인 것부터 보세요
 
-일정설계 화면을 이어받는다면 [plan-design-handoff.md](plan-design-handoff.md)를 먼저 읽으세요 —
-현재 상태·다음 작업·개발 환경 전제·주의할 점이 한 장에 정리돼 있습니다.
+**[plan-detail-handoff.md](plan-detail-handoff.md)를 먼저 읽으세요** — 가장 최근 작업
+(일정생성 결과 화면 `/plans/[planId]`와 그 주변 화면)의 현재 상태·최근 라운드(§11)·
+아직 반영 안 한 백엔드 변경(§12)·조심할 점이 한 장에 있습니다. 일정설계 화면(`/plan`)
+자체의 구조·개발 환경 전제는 [plan-design-handoff.md](plan-design-handoff.md)에 있습니다
+(둘 다 유효, 착수 순서만 위와 같음). 남은 작업 순서는 [todo/roadmap.md](todo/roadmap.md).
 
 ## 폴더
 

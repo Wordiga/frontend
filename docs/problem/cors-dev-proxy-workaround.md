@@ -1,6 +1,10 @@
 # 🟡 로컬 프론트 → 배포 API 호출 시 CORS 우회용 임시 프록시
 
-- **발견·최종 확인**: 2026-09-05
+- **발견**: 2026-09-05 · **최종 확인**: 2026-09-21
+- **현재**: 프록시는 **미사용 상태**(`.env`의 `BACKEND_PROXY_TARGET`이 주석 처리됨, `NEXT_PUBLIC_API_BASE_URL`은
+  개발 PC의 Tailscale 주소를 직접 호출). `next.config.ts`의 `rewrites()`는 env가 없으면 아무 것도 안 하므로
+  코드는 남겨 둔 채 배포 API(`api.wordiga.site`)를 로컬에서 쳐야 할 때만 다시 켭니다. 백엔드 CORS 다중
+  origin 허용은 여전히 미요청 → 아래 "정식 해결" 유효
 - **원인**: 배포 백엔드(`https://api.wordiga.site`)의 CORS 허용 origin이 하나뿐이고, 그 값이 `http://localhost:3000`(로컬 dev 서버)이 아님 → [SecurityConfig.java:67-72](../../../backend/src/main/java/com/wordiga/global/config/SecurityConfig.java)
 
 ---

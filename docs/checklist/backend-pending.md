@@ -1,6 +1,6 @@
 # 백엔드 확인·대기 항목
 
-- **최종 확인**: 2026-09-15
+- **최종 확인**: 2026-09-21 (코드·백엔드 `main`(`bf748c2`)과 대조. PR #54 미반영분은 C절)
 - 각 항목은 **백엔드 담당자에게 물어보거나, 배포를 기다려야** 진행됩니다
 
 ---
@@ -90,7 +90,13 @@
   `plan-mock.ts`)에 반영이 빠져 타입체크가 깨짐
   ([issue/2026-09-12-pr12-review.md](../issue/2026-09-12-pr12-review.md) 🔴1)
 
-### ☐ A-9. 일정 카드의 실내 여부·우천시 추천 — 백엔드 미제공 (지시서에 이미 명시됨)
+### ☐ A-9. 일정 카드의 실내 여부·우천시 추천 — ~~백엔드 미제공~~ → **API 생김(2026-09-21, PR #54), 프론트 미반영**
+
+**2026-09-21 갱신**: 백엔드 PR #54(`0663ad0`)로 `GET /api/v1/plans/{planId}/rain-alternatives`가
+생겼습니다(콘텐츠별 `isOutdoor` + 근처 실내 대체 후보 최대 3개). 아래 "제외 범위"
+전제는 더 이상 유효하지 않고, **기획 지시(어느 후보를 카드에 보여줄지·클릭 동작)만
+받으면 구현 가능**한 상태입니다 → [plan-detail-handoff.md](../plan-detail-handoff.md) §12.
+아래는 작성 당시 기록.
 
 일정생성 결과 화면 Figma 카드(node-id=1649-15711 등)에는 "우천시 추천 ⓘ {대체 콘텐츠명}"
 서브 콘텐츠 줄이 있지만, `PlanContent`(api-spec.md 7·9·11)에 실내 여부·대체 추천 콘텐츠
@@ -253,7 +259,11 @@ code.go.kr, 웹 검색으로 개별 대조)와 백엔드 자체 테스트 데이
 
 </details>
 
-### ☐ A-13. 내 일정 목록(`GET /api/v1/plans`) 응답에 총 개수(`totalCount`)를 추가해 줄 수 있는가?
+### ~~A-13. 내 일정 목록(`GET /api/v1/plans`) 응답에 총 개수(`totalCount`)를 추가해 줄 수 있는가?~~ — 해결됨 (2026-09-18 반영, 2026-09-21 문서 정정)
+
+백엔드 `PlanListResponse`에 `totalCount`(long)가 추가돼 있고, 프론트도 `ba655b4`(2026-09-18
+"메인헤더 일정개수 추가")에서 `PlanListResponse.totalCount` 타입 추가 + 헤더 "내 일정" 옆
+개수 표시까지 끝냈습니다(`2dbb3c9`에서 hover 드롭다운 구조로 재정리). 아래는 요청 당시 기록.
 
 `PlanListResponse`([types.ts:107-112](../../src/entities/plan/model/types.ts))에는
 `items`/`page`/`size`/`hasNext`만 있고 총 개수 필드가 없습니다(A-6과 같은 상황이었던
@@ -335,6 +345,45 @@ code.go.kr, 웹 검색으로 개별 대조)와 백엔드 자체 테스트 데이
 - **관련 코드**: [plan-detail-add-content-modal.tsx](../../src/widgets/plan-detail/ui/plan-detail-add-content-modal.tsx),
   [tourism-content-mock.ts](../../src/entities/tourism-content/api/tourism-content-mock.ts)의
   `getMockTourismPlaces`(같은 한계를 mock도 동일하게 재현)
+- **2026-09-21 추가**: 같은 날 머지된 PR #54가 캠핑(`AC05`)을 서버에서 전면 제외하므로,
+  "숙소 변경"의 클라이언트 캠핑 필터에서 오던 부족분은 프론트 필터를 걷어내면 사라집니다
+  (C-4). `/places`의 축제·숙소 후처리 필터 문제는 그대로입니다.
+
+---
+
+## C. 이미 배포됐지만 프론트가 아직 반영 안 한 것 — 백엔드 PR #54 (2026-09-21)
+
+백엔드 `main` `0663ad0`(2026-09-21 17:18 머지)에 들어간 변경 중 프론트 코드에 대응이
+없는 것들입니다. 반영 순서·세부는 [plan-detail-handoff.md](../plan-detail-handoff.md) §12.
+**코드 작업은 사용자 지시 후 시작**(2026-09-21 세션은 문서만 갱신).
+
+### ☐ C-1. `GET /plans/{planId}/rain-alternatives` — 우천 대체 장소 (A-9 후속)
+
+- **반영하면**: `entities/plan/api/plan-api.ts`에 조회 함수·쿼리 훅 추가, `plan-detail-card.tsx`에
+  "우천시 추천" 서브 콘텐츠 줄(Figma node-id=1649-15711). 인증 필수·본인 일정만(404)
+- **선행**: 기획 지시(어느 후보를 보여줄지·클릭 시 동작)
+
+### ☐ C-2. 목록 API `stayDays` 파라미터(1~3)
+
+- **반영하면**: `TourismContentListParams`에 `stayDays?: number` 추가,
+  `plan-design-section.tsx`(`/plan` 목록)·`plan-detail-add-content-modal.tsx`(숙소 변경)에서
+  검색바 `stayType` → `stayNights + 1`(`search-condition-mapper.ts`와 같은 규칙)로 전달.
+  안 보내면 백엔드 기본값으로 계산돼 상세 `satisfaction.totalScore`와 목록 값이 어긋날 수 있음
+
+### ☐ C-3. 목록 `items[].satisfactionScore`(nullable)
+
+- **반영하면**: `TourismContentSummary.satisfactionScore: number | null` 추가. 적합도 표시
+  소스가 지금 두 갈래(`/plan` 카드 `FitScore` = `satisfaction.totalScore`, 장소추가 row =
+  `recommendationScore`)라 어느 값을 "워크샵 적합도 %"로 쓸지 기획과 통일 필요
+- **관련 코드**: [plan-design-content-list.tsx](../../src/widgets/plan-design/ui/plan-design-content-list.tsx),
+  [plan-detail-add-content-row.tsx](../../src/widgets/plan-detail/ui/plan-detail-add-content-row.tsx)
+
+### ☐ C-4. 캠핑(`AC05`) 서버 전면 제외 — 프론트 클라이언트 필터 정리
+
+- **반영하면**: `plan-detail-helpers.ts`의 `CAMPING_CATEGORY_CODE`와
+  `plan-detail-add-content-modal.tsx`의 클라이언트 필터 제거 검토, mock 카테고리
+  (`shared/api/mock/tourism-catalog.ts`)의 `AC05`도 백엔드 카테고리 응답과 맞춰 제거
+- **먼저 확인**: 실 API `GET /tourism/contents?contentTypeId=32`에 캠핑이 정말 안 오는지
 
 ---
 

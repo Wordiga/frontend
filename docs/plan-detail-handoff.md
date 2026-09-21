@@ -1,12 +1,17 @@
 # 일정생성 결과 화면(`/plans/[planId]`) — 작업 인수인계
 
-- **작성**: 2026-09-07 · **최종 갱신**: 2026-09-07 (Figma 재검토 QA 라운드 2차 반영)
-- **브랜치**: `feat/plan-detail-page` (`develop`에서 분기, 전체 phase 완료 커밋 이후 QA
-  수정은 아직 커밋 전)
+- **작성**: 2026-09-07 · **최종 갱신**: 2026-09-21 (9/20~21 작업분 §11 추가, 문서 전반 날짜 정정)
+- **브랜치**: 전부 `develop`에 머지·푸시된 상태(`d649da4`, 2026-09-21). 작업은 기능별
+  단기 브랜치(`feat/...`, `fix/...`)를 파서 `develop`에 머지하는 식으로 진행 중
 - **원본 지시서**: `일정생성 페이지 작업.txt` (Figma 노드 20여 개로 화면 지정)
-- **다음 작업**: 지시서의 전체 phase는 완료했고, 지금은 사용자가 직접 화면을 조작하며
-  주는 QA 피드백을 반영하는 단계입니다 — 아래 "6. QA 피드백 반영"이 가장 최근 라운드,
-  다음 피드백이 오면 그 아래에 이어서 적으세요
+- **다음 작업**: 지시서의 전체 phase와 QA 라운드는 완료. 지금은 (1) 기획이 주는 Figma
+  단위 추가 지시 반영, (2) 백엔드 계약 변경 추종이 반복되는 단계입니다 — 가장 최근
+  라운드는 §11, **아직 반영 안 한 백엔드 변경(PR #54)은 §12**에 정리했습니다. 다음
+  작업이 오면 §12 아래에 이어서 적으세요
+- **미적용 잔여물(보류 중)**: `git stash@{0}` "담고 있던 일정 로직"(2026-09-20) — 메인
+  "최근 담고 있던 일정" 배너가 메인 검색바 입력을 직접 구독해 입력 즉시 문구가 바뀌는
+  문제를, `/plan`이 갱신하는 `lastSearchSnapshot`으로 분리하는 WIP. 적용 여부는 사용자
+  결정 대기(2026-09-21 "보류"). 그 뒤 해당 4개 파일이 안 바뀌어 충돌 없이 적용 가능
 
 이 문서 하나만 읽고 이어받을 수 있게 썼습니다. 세부는 링크를 따라가세요.
 
@@ -552,3 +557,100 @@ header.tsx`, 접힌/펼친 버튼 둘 다).
   "워크샵 적합도" 그라데이션(computed style로 `linear-gradient(...brand-lv2...
 brand-lv3)` 확인), 장소추가의 "등록됨" disabled 처리, 숙소변경에서 현재 숙소가
   여전히 목록에서 빠지는 것까지 전부 확인 완료.
+
+## 11. 9/20~21 작업분 — 메인·`/plan`·이 화면 전반 UI 정리 + 백엔드 PR #51·#53 추종 (2026-09-21)
+
+PC에서 이틀간 진행한 37커밋(`39b3b8b`~`d649da4`)을 화면별로 묶었습니다. 전부
+`develop`에 머지됐고 `tsc --noEmit` 통과, `pnpm lint`는 0 errors / 12 warnings
+(미사용 import 위주 → `docs/todo/minor-cleanups.md` 6번).
+
+### 이 화면(`/plans/[planId]`)
+
+- **편집 상한을 "8개/일"만 남기고 총 25개 상한 제거**(`3ae6818`) — 백엔드 PR #51
+  (`53051ce`)이 `PUT /plans/{planId}/contents` 검증을 일자별 `contentIds` 최대 8개로
+  바꾸고 전체 총합 상한을 없앴기 때문(자연 상한 = `stayDays × 8`). §5의 "8개/일·25개/총
+  상한은 백엔드와 다름" 메모는 이제 절반만 유효 — 25는 사라졌고 8개/일은 백엔드와 일치.
+  `MAX_SELECTED_CONTENT_COUNT`는 장바구니(`/plan`)에서만 쓰입니다
+- **숙소 변경 대상 버그 수정**(`3ae6818`) — "변경" 버튼을 누른 카드가 아니라 항상
+  `findAccommodation(editDays)`의 첫 번째 숙소가 바뀌던 문제. 클릭 시점의 `contentId`를
+  `changeTargetAccommodationId` state로 고정해 모달에 넘기도록 변경
+  (`plan-detail-section.tsx`)
+- **일차를 전부 비운 채 "편집 완료"를 누르면 클라이언트에서 먼저 막음**(`73f32d4`) —
+  백엔드 `PlanContentsUpdateRequest.Day.contentIds`가 `@NotEmpty`라 400("요청값을 확인해
+  주세요.", 어느 일차인지 안 알려줌)이 나던 것을 `use-plan-edit.ts`의 `validationError`
+  ("각 일차에는 최소 1개 이상의 장소가 포함되어야 합니다.")로 대체. footer의
+  `isError/error` prop을 `errorMessage: string | null` 하나로 합쳤고, mock
+  (`putMockPlanContents`)도 같은 400을 재현하도록 맞춤
+- **"장소 추가"를 전용 API로 분리**(`c779f47`, 백엔드 PR #53 `3d8d8db`) —
+  `GET /api/v1/tourism/contents/places`(서버가 축제·숙소를 항상 제외, `type`은
+  POPULAR/SEASONAL/PERSONALIZED만 허용). `getTourismPlaces`/`useTourismPlaces`/
+  `TourismPlacesParams` 신설, mock은 `getMockTourismPlaces`. "숙소 변경"은 기존
+  `GET /tourism/contents?contentTypeId=32&capacitySatisfied=true`를 유지하되 캠핑
+  (`AC05`, `CAMPING_CATEGORY_CODE`)을 클라이언트에서 한 번 더 거릅니다 — 이 클라이언트
+  필터는 백엔드 PR #54가 캠핑을 서버에서 전면 제외하면서 **불필요해졌을 가능성이 큼**
+  (§12). 페이지 채움 부족 현상은 `docs/checklist/backend-pending.md` A-16
+- **아이콘·뱃지 UI**: 편집 아이콘(`368449c`)·숙소변경 "변경" 아이콘을 임시 lucide
+  `RefreshCw`에서 프로젝트 `change.svg`로 교체(`febde87` — §10의 "실 svg 오면 교체"
+  완료), rail 뱃지·지도 마커 숫자 정중앙 정렬(`1ce9975`), 뱃지 UI 변경(`ff0f010`),
+  lucide 아이콘 배경 유무 정리(`4b7af0f`/`a3f7300`), 안내 아이콘 hover 색(`2bfa614`),
+  아이콘 미적용 컴포넌트 일괄 정리(`ca70407`)
+- **이동정보 보존 이슈(A-15) 해결 반영**: 백엔드 PR #51이 이전 콘텐츠가 바뀐 구간의
+  `travelTimeMinutes`/`travelDistanceMeters`를 `null`로 초기화하도록 고쳐 mock과 실
+  API 동작이 같아짐 — `plan-mock.ts`의 "실 백엔드와 의도적으로 다름" 주석을 정정
+
+### `/plan`(일정설계)·상세 모달
+
+- 숙소(STAY) 탭에 `contentTypeId=32` + `capacitySatisfied=true` + `participantCount`
+  (검색바 인원) 동시 전송(`dec618b`) — `theme=LODGING`만으로는 캠핑 등 실제로 묵을 수
+  없는 곳이 섞여서
+- 상세 모달에 **근처 축제 목록** 추가(`ca3f4de`) — `GET /api/v1/tourism/contents/festivals`
+  (`visitMonth` 필수, 없으면 400이라 호출 전 반드시 확인), `festival-display.ts` +
+  `tourism-content-nearby-festival-list.tsx`. `/plan` 모달과 이 화면의 장소추가 모달
+  양쪽에서 `visitMonth`를 주입
+- 카테고리 칩 좌우 스크롤 버튼(`6174a65`), "축제공연행사" 카테고리 숨김(`974a5d2` —
+  백엔드 PR #51/#53이 일반 목록에서 축제 타입 조회를 차단), 적합도 텍스트를
+  `brand-lv2→lv3` 그라데이션으로(`8758ed7`, B-11 해결), 지도 마커 아이콘 선택 로직
+  인라인(`f3cf0df`)
+- 상세 모달/상세정보 아이콘 svg 6종 추가·적용(`3e3d116`: `ai_1`/`change`/`size_room`/
+  `thumb-up1`/`umbrella_1`/`user_2` — §10 객실 면적 임시 `room.svg`도 `size_room.svg`로
+  교체됨), 휴무일 출력 형식 변경(`a7e3d40`)
+
+### 메인 화면·헤더
+
+- 메인 푸터 신설(`widgets/main-footer`, `80b6312`)
+- "최근 담고 있던 일정" 배너를 Figma node-id=2073-13961대로 재작업(`26ddc87`: 좌측
+  라벨 + 우측 `secondary` 버튼 구조) — 문구 소스 분리는 위 "미적용 잔여물" stash 참고
+- 로그인 회원 전용 **PERSONALIZED 캐러셀** 추가(`a8ad97a`), 검색바에 입력된
+  `visitMonth`·`ageGroups`를 함께 전송(`b20eb5b`). 캐러셀 문구 수정, 메인에서만 주소
+  전체가 보이던 현상 수정(`39b3b8b`)
+- 헤더: 위시리스트 링크를 상시 노출 대신 **"내 일정" hover 드롭다운**으로 이동, "내 일정"
+  옆에 `planList.totalCount` 표시(`2dbb3c9` — A-13 해결 반영)
+
+### 문서
+
+- `backend-pending.md` A-4(개인화 `isWished`)·A-15(이동정보 보존) 해결 처리, A-16 신설
+- `problem/personalized-iswished-backend-bug.md` 해결 표시 + mock의 버그 재현 분기 제거
+
+## 12. 아직 반영 안 한 백엔드 변경 — PR #54 (2026-09-21 17:18, 커밋 `0663ad0`)
+
+프론트 마지막 커밋(17:43)보다 25분 앞서 머지됐지만 프론트에는 전혀 반영되지 않았습니다
+(`grep satisfactionScore|rain-alternatives` 결과 0건). **코드 작업은 사용자 지시가 있을
+때 시작** — 여기엔 무엇이 바뀌었고 어디를 고치면 되는지만 적어둡니다.
+
+| 백엔드 변경                                                                                                                                                                                       | 프론트에서 할 일                                                                                                                                                                                                               | 관련 코드                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `GET /plans/{planId}/rain-alternatives` 신설 — 실외·판정불가 콘텐츠별 근처 실내 대체 후보 최대 3개(`sourceContentId`, `isOutdoor`, `alternatives[]{contentId,title,thumbnailUrl,distanceMeters}`) | §3·A-9에서 "백엔드 미제공"이라 제외했던 카드의 "우천시 추천 ⓘ {대체 콘텐츠명}" 서브 콘텐츠 줄(Figma node-id=1649-15711)을 **이제 구현 가능**. 기획 지시(어느 후보를 보여줄지, 클릭 동작) 확인 후 착수                          | `entities/plan/api/*`, `plan-detail-card.tsx`                                                       |
+| `GET /tourism/contents`에 `stayDays`(1~3) 파라미터 추가 — 상세와 동일한 만족도 계산 입력                                                                                                          | `/plan` 목록·숙소변경 모달 조회에 검색바의 체류 일수(`stayType` → `stayNights+1`, `search-condition-mapper.ts`와 같은 규칙)를 실어 보내기                                                                                      | `plan-design-section.tsx`, `plan-detail-add-content-modal.tsx`, `TourismContentListParams`          |
+| 목록 `items[].satisfactionScore`(nullable) 추가 — 상세 `satisfaction.totalScore`와 같은 값                                                                                                        | 적합도 표시 소스 통일 검토: 지금 `/plan` 카드는 `satisfaction.totalScore`, 장소추가 row(`plan-detail-add-content-row.tsx:71`)는 `recommendationScore`를 "워크샵 적합도 %"로 씀 — 둘을 `satisfactionScore`로 맞출지 기획과 결정 | `TourismContentSummary` 타입, 위 두 컴포넌트                                                        |
+| 캠핑(`AC05`)을 목록·상세·위시·일정 선택 전 경로에서 서버가 제외, 카테고리 응답에서도 제거                                                                                                         | 숙소변경 모달의 클라이언트 캠핑 필터(`CAMPING_CATEGORY_CODE`)와 mock 카테고리의 `AC05`를 걷어낼 수 있는지 실 API로 확인 후 정리. A-16(페이지 채움 부족)의 캠핑 기인분은 자연 해소                                              | `plan-detail-helpers.ts`, `plan-detail-add-content-modal.tsx`, `shared/api/mock/tourism-catalog.ts` |
+
+같은 PR에서 `AiPlanRequest`(AI 서버로 가는 요청)에도 실내외·후보 변경이 있었지만
+프론트 계약과는 무관합니다.
+
+### 실 API 재검증이 필요한 것 (지금까지 mock으로만 확인)
+
+- PERSONALIZED 구획의 하트 표시(A-4 해결 후 실기기 미확인)
+- 지도 날씨 배지 — 과거 A-11에서 관측소 매핑 불일치로 503 우려가 있었고 코드상 고쳐진
+  것까지만 확인
+- 진짜 DOCX의 `docx-preview` 경로(§5 마지막 항목 — mock은 jsPDF PDF로 대체 중)
+- 편집 저장 400 흐름(일차 비움 외의 서버 검증 실패 메시지)

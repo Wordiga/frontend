@@ -1,6 +1,6 @@
 # 자잘한 정리 항목
 
-- **최종 확인**: 2026-09-17 (전부 코드에서 재확인)
+- **최종 확인**: 2026-09-21 (6·7번 추가, 1~5번은 변동 없음)
 
 ---
 
@@ -41,3 +41,30 @@ create-next-app 보일러플레이트의 잔재입니다. **lint 경고 2건의 
 - 필드가 하나라도 갈라지면(예: 백엔드가 `cost`에 필드를 추가) 두 파일을 따로 고쳐야 합니다.
 - 나중에 타입 전용 공유 지점이 필요해지면(예: `shared/types/` 신설) 재검토하세요 — 지금은
   사용처가 둘뿐이라 정리 부담보다 중복 비용이 더 작습니다.
+
+## 6. `pnpm lint` 경고 12건 (2026-09-21, `develop` `d649da4` 기준 — 0 errors)
+
+9/20~21 UI 정리 커밋에서 아이콘·상수를 갈아끼우며 남은 미사용 import가 대부분입니다.
+전부 삭제만 하면 되는 것들이라 다음 코드 작업에 끼워 넣으세요.
+
+| 파일                                                                              | 경고                                                                                                                                                     |
+| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/sd-tokens-config.mjs:2`                                                  | `expandTypesMap` 미사용                                                                                                                                  |
+| `app/layout.tsx:23,28`                                                            | `geistSans`/`geistMono` 미사용 (위 1번과 동일)                                                                                                           |
+| `entities/tourism-content/api/tourism-content-mock.ts:202`                        | `_params` 미사용                                                                                                                                         |
+| `entities/tourism-content/ui/tourism-content-card.tsx:2`                          | `Banknote` 미사용                                                                                                                                        |
+| `widgets/plan-detail/ui/plan-detail-add-content-modal.tsx:26`                     | `MAX_CONTENTS_PER_DAY` 미사용 (3ae6818에서 상한 로직이 `use-plan-edit.ts`로 옮겨가며 남음)                                                               |
+| `widgets/plan-detail/ui/plan-detail-card.tsx:4,43`                                | `TimeIcon`·`timeRangeLabel` 미사용                                                                                                                       |
+| `widgets/plan-detail/ui/plan-detail-card.tsx:85`, `plan-detail-edit-card.tsx:118` | `<img>` 대신 `next/image` 권고 (썸네일 — 외부 도메인이라 `remotePatterns` 설정이 필요해 의도적 `<img>`일 수 있음, 확인 후 eslint-disable 주석 또는 교체) |
+| `widgets/plan-detail/ui/plan-detail-header.tsx:11`                                | `CONTENT_TYPE_LABEL` 미사용                                                                                                                              |
+| `widgets/plan-detail/ui/plan-detail-proposal-button.tsx:1`                        | `Sparkles` 미사용 (`ai_1.svg`로 교체된 잔재)                                                                                                             |
+
+## 7. 코드 주석이 해결된 체크리스트 항목을 아직 "미해결"로 가리킴
+
+- [plan-design-content-list.tsx](../../src/widgets/plan-design/ui/plan-design-content-list.tsx)
+  `FitScore` docstring: "zinc-900 단색으로 표시 → B-11" — 실제 코드는 이미 `brand-lv2→lv3`
+  그라데이션(B-11 해결됨, 2026-09-20). 주석만 갱신
+- [plan-detail-add-content-modal.tsx](../../src/widgets/plan-detail/ui/plan-detail-add-content-modal.tsx)
+  캠핑 클라이언트 필터 주석("일반 목록 API엔 이 둘을 뺄 파라미터가 없어") — 백엔드
+  PR #54로 캠핑은 서버가 제외하므로, [checklist/backend-pending.md](../checklist/backend-pending.md)
+  C-4 정리 때 주석과 필터를 같이 손볼 것

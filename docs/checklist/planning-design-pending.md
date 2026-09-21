@@ -1,6 +1,6 @@
 # 기획·디자인 확인 항목
 
-- **최종 확인**: 2026-09-05
+- **최종 확인**: 2026-09-21 (B-11 해결 처리, 나머지는 코드 대조 후 변동 없음)
 - 팀 회의에서 다시 논의하기로 한 **잠정 결정**은 별도 파일에 있습니다 → [team-review-pending.md](team-review-pending.md)
 - 각 항목은 **답이 정해져야** 구현할 수 있습니다. 코드는 임시 동작으로 막아둔 상태입니다
 
@@ -91,14 +91,15 @@
 - **정해야 할 것**: 계정 관리가 별도 페이지인지 헤더 드롭다운인지, 탈퇴 확인 UX(모달/재입력 등)
 - **관련 코드**: [use-delete-account.ts](../../src/features/delete-account/model/use-delete-account.ts) — 화면이 정해지면 이 훅을 가져다 붙이기만 하면 됩니다
 
-## ☐ B-11. 적합도 그라데이션 색 토큰이 없습니다
+## ~~B-11. 적합도 그라데이션 색 토큰이 없습니다~~ — 해결됨 (2026-09-20)
 
-일정설계 카드의 "90% 적합"은 목업에서 파랑(#7ab6ff) → 보라(#6200d9) 그라데이션
-텍스트인데, `tokens.css`에는 zinc 계열·red·black/white밖에 없습니다.
+`tokens.css`에 `--color-brand-lv2`(#00aeff)·`--color-brand-lv3`(#5f42ff)가 들어와,
+`FitScore`가 `bg-gradient-to-r from-brand-lv2 to-brand-lv3 bg-clip-text`로 그라데이션
+텍스트를 표시합니다(`8758ed7` "적합도 텍스트 브랜드 컬러 적용"). 장소추가/숙소변경
+모달의 "워크샵 적합도 N%"(2026-09-18, §10)도 같은 토큰을 씁니다.
 
-- **현재 프론트 동작**: 색을 하드코딩하지 않는다는 원칙(CLAUDE.md)에 따라
-  **zinc-900 단색**으로 표시합니다
-- **필요**: 디자이너가 적합도 그라데이션 토큰을 `token.css`에 담아 주면 값만 반영하면 됩니다
+- **남은 잔재**: `FitScore` 위 docstring이 아직 "zinc-900 단색으로 표시 → B-11" 이라고
+  적혀 있음 → [todo/minor-cleanups.md](../todo/minor-cleanups.md) 7번
 - **관련 코드**: [plan-design-content-list.tsx](../../src/widgets/plan-design/ui/plan-design-content-list.tsx)의 `FitScore`
 
 ## ✅ B-12. 일정설계 "추천" 탭의 구획 구성 (해결됨)
