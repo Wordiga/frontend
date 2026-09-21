@@ -88,7 +88,10 @@ export function MainHeader({ loginTrigger, searchSlot }: MainHeaderProps) {
 
         {isHydrated && isAuthenticated && profile && (
           <div className="group relative">
-            <Button variant="ghost" size="md">
+            <Link
+              href="/mypage"
+              className={buttonVariants({ variant: "ghost", size: "md" })}
+            >
               {profile.profileImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -102,7 +105,7 @@ export function MainHeader({ loginTrigger, searchSlot }: MainHeaderProps) {
               <span className="text-body-small-bold text-zinc-950">
                 {profile.nickname}님
               </span>
-            </Button>
+            </Link>
 
             {/* 로그아웃: 상시 노출하지 않고 프로필 hover 시에만 드롭다운으로
                 노출합니다. 트리거·패널 사이 hover가 끊기지 않도록 패널에
