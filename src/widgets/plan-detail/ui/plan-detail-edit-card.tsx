@@ -1,6 +1,7 @@
 import { type CSSProperties, forwardRef } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 
+import Change from "@/shared/assets/icons/change.svg?react";
 import GripVertical from "@/shared/assets/icons/dots_drag.svg?react";
 import ImageOff from "@/shared/assets/icons/fallback_image.svg?react";
 import Money from "@/shared/assets/icons/money.svg?react";
@@ -39,7 +40,9 @@ interface Props {
  * 편집 모드 카드 (Figma node-id=1935-19659, 드래그 상태는 1935-20601/-20921/-21241).
  * 기본 카드에 체크박스와 드래그 손잡이가 붙습니다. 숙소 카드는 체크박스가
  * 비활성(일정생성 페이지 작업.txt 명시)이고, 드래그도 비활성입니다(QA 피드백 —
- * `plan-detail-edit-sortable-card.tsx`의 `useSortable({disabled})` 참고).
+ * `plan-detail-edit-sortable-card.tsx`의 `useSortable({disabled})` 참고). 체크
+ * 대상이 아님을 옅은 opacity 대신 회색 채움으로 표현하고, 드래그 손잡이 버튼
+ * 자체를 렌더링하지 않습니다(사용자 지시, 2026-09-21).
  *
  * **숙소 카드는 "변경" 버튼과 사진 자리가 (일반 카드의 사진 자리와 비교해)
  * 뒤바뀐 순서로 그려집니다** — QA 피드백으로 확정. "변경" 버튼은 숙소에만
@@ -73,47 +76,61 @@ export const PlanDetailEditCard = forwardRef<HTMLDivElement, Props>(
         ref={ref}
         style={style}
         className={cn(
-          "flex w-full items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-3",
+          "flex min-w-0 items-center gap-3 rounded-lg border border-zinc-200 bg-white p-3",
           isDragging && "scale-[1.04] shadow-lg",
           className,
         )}
       >
-        <Checkbox
-          checked={checked}
-          disabled={isAccommodation}
-          onCheckedChange={onCheckedChange}
-          aria-label={`${content.title} 선택`}
-          className="size-5 rounded-full"
-        />
-
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="line-clamp-2 text-zinc-900">
-            <span className="text-body-large-bold">{content.title}</span>
-            {category && (
-              <span className="text-body-medium ml-1.5 text-zinc-500">
-                {category}
-              </span>
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <Checkbox
+            checked={checked}
+            disabled={isAccommodation}
+            onCheckedChange={onCheckedChange}
+            aria-label={`${content.title} 선택`}
+            className={cn(
+              "size-4 -translate-y-3 rounded-full",
+              // 숙소는 체크 대상이 아님을 옅은 opacity 대신 회색 채움으로 표현
+              // (사용자 지시, 2026-09-21). Base UI Checkbox.Root는 실제
+              // `disabled` 폼 속성이 아니라 `data-disabled` 속성을 쓰는 `<span>`이라
+              // `disabled:` variant(`:disabled` 의사클래스)는 매칭되지 않습니다 —
+              // `data-checked:`와 같은 방식으로 `data-disabled:`를 써야 합니다.
+              isAccommodation &&
+                "data-disabled:border-zinc-200 data-disabled:bg-zinc-200 data-disabled:opacity-100",
             )}
-          </p>
-          <p className="text-body-medium flex items-center gap-1 text-zinc-600">
-            <Money className="size-4 shrink-0 [&_path]:fill-zinc-300" />
-            {formatContentCost(content.cost?.perPersonShare ?? null)}
-          </p>
+          />
+
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex min-w-0 items-baseline gap-2 text-zinc-900">
+              <span className="text-body-medium-bold min-w-0 truncate">
+                {content.title}
+              </span>
+              {category && (
+                <span className="text-body-small shrink-0 text-zinc-500">
+                  {category}
+                </span>
+              )}
+            </div>
+            <p className="text-body-small flex items-center gap-1 text-zinc-600">
+              <Money className="size-4 [&_path]:fill-zinc-300" />
+              {formatContentCost(content.cost?.perPersonShare ?? null)}
+            </p>
+          </div>
         </div>
 
         {isAccommodation && onChangeAccommodation && (
           <Button
             type="button"
-            variant="secondary"
+            variant="ghost"
             size="sm"
-            className="shrink-0"
+            className="flex shrink-0 flex-col px-1 text-zinc-500 hover:text-zinc-800"
             onClick={onChangeAccommodation}
           >
+            <Change className="size-4" />
             변경
           </Button>
         )}
 
-        <div className="flex size-14 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-300">
+        <div className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-zinc-50 text-zinc-300">
           {content.thumbnailUrl ? (
             <img
               src={content.thumbnailUrl}
@@ -125,27 +142,19 @@ export const PlanDetailEditCard = forwardRef<HTMLDivElement, Props>(
           )}
         </div>
 
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-md"
-          aria-label={
-            isAccommodation
-              ? `${content.title}은(는) 순서를 변경할 수 없습니다`
-              : `${content.title} 순서 변경`
-          }
-          aria-disabled={isAccommodation}
-          className={cn(
-            "shrink-0 touch-none",
-            isAccommodation
-              ? "cursor-not-allowed text-zinc-200"
-              : "cursor-grab active:cursor-grabbing [&_svg]:text-zinc-800",
-          )}
-          {...dragHandle?.attributes}
-          {...dragHandle?.listeners}
-        >
-          <GripVertical aria-hidden />
-        </Button>
+        {!isAccommodation && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`${content.title} 순서 변경`}
+            className="shrink-0 cursor-grab touch-none active:cursor-grabbing [&_svg]:text-zinc-800"
+            {...dragHandle?.attributes}
+            {...dragHandle?.listeners}
+          >
+            <GripVertical aria-hidden />
+          </Button>
+        )}
       </div>
     );
   },
