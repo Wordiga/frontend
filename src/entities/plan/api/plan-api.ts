@@ -9,6 +9,7 @@ import type {
   PlanListResponse,
   PlanPatchRequest,
   Proposal,
+  RainAlternativeResponse,
 } from "../model/types";
 
 // ⚠️ [임시] 백엔드 전체 목 모드 동안만 쓰는 임시 경로입니다.
@@ -19,6 +20,7 @@ import {
   deleteMockProposal,
   getMockPlanDetail,
   getMockPlanList,
+  getMockRainAlternatives,
   patchMockPlan,
   putMockPlanContents,
 } from "./plan-mock";
@@ -95,4 +97,19 @@ export function deleteProposal(planId: number, proposalId: number) {
   if (env.useMockApi) return deleteMockProposal(planId, proposalId);
 
   return api.delete<void>(`/api/v1/plans/${planId}/proposals/${proposalId}`);
+}
+
+/**
+ * 우천 대체 장소 조회 (api-spec.md 9-1). `GET /api/v1/plans/{planId}/rain-alternatives`
+ * — 인증 필수, 본인 일정만(404).
+ */
+export async function getRainAlternatives(planId: number) {
+  if (env.useMockApi) {
+    const result = await getMockRainAlternatives(planId);
+    return result ?? planNotFound();
+  }
+
+  return api.get<RainAlternativeResponse>(
+    `/api/v1/plans/${planId}/rain-alternatives`,
+  );
 }

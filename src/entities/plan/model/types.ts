@@ -155,6 +155,33 @@ export interface PlanContentsUpdateRequest {
   }[];
 }
 
+/** 우천 대체 장소 후보 (api-spec.md 9-1). */
+export interface RainAlternativeCandidate {
+  contentId: string;
+  title: string;
+  thumbnailUrl: string | null;
+  /** 원본 콘텐츠와의 직선거리(m). */
+  distanceMeters: number;
+}
+
+/**
+ * 대체 후보를 제공할 원본 콘텐츠 하나. 관광지·문화시설·축제·레포츠 중 실외
+ * 또는 판정 불가(`isOutdoor: null`) 콘텐츠만 해당하며, 숙소·음식점·쇼핑·
+ * 여행코스는 `items[]`에 아예 나타나지 않습니다.
+ */
+export interface RainAlternativeSource {
+  sourceContentId: string;
+  isOutdoor: boolean | null;
+  /** 성격 유사도·거리순 정렬, 최대 3개. 후보가 없으면 빈 배열. */
+  alternatives: RainAlternativeCandidate[];
+}
+
+/** `GET /api/v1/plans/{planId}/rain-alternatives` 응답 (api-spec.md 9-1). */
+export interface RainAlternativeResponse {
+  planId: number;
+  items: RainAlternativeSource[];
+}
+
 /** AI 제안서 (api-spec.md 13). 2026-09-10부터 일정 하나당 최대 1개만 유지됩니다. */
 export interface Proposal {
   proposalId: number;

@@ -87,16 +87,14 @@ export function TourismContentCard({
         <p className="text-body-large-bold h-6.75 w-full min-w-0 truncate text-zinc-900">
           {content.title}
         </p>
-        {typeof durationMinutes === "number" && (
+        {/* {typeof durationMinutes === "number" && (
           <div className="flex h-6 w-full min-w-0 items-center gap-1 truncate">
             <TimeIcon className="inline-block h-4 w-4 shrink-0 [&_path]:fill-zinc-500" />
             <p className="text-body-medium w-full min-w-0 truncate text-zinc-500">
               관람 {durationMinutes}분 소요
             </p>
           </div>
-        )}
-        {/* 원화 아이콘(Banknote)은 디자인 시스템에 원화 아이콘 asset이 없어
-            lucide-react로 임시 대체했습니다 — 디자이너 asset이 오면 교체하세요. */}
+        )} */}
         {showCost && (
           <div className="flex h-6 w-full min-w-0 items-center gap-1 truncate">
             <Money className="inline-block h-4 w-4 shrink-0 text-zinc-300 [&_path]:fill-zinc-300" />

@@ -284,6 +284,7 @@ export function PlanDetailEditDays({
             checked={false}
             onCheckedChange={() => {}}
             isDragging
+            className="w-full"
           />
         )}
       </DragOverlay>

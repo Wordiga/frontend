@@ -21,10 +21,10 @@ export function PlanDetailEditHeader({
   onAddPlace,
 }: Props) {
   return (
-    <div className="sticky top-16 z-20 -mx-10 flex w-[calc(100%+5rem)] flex-col gap-4 bg-white px-10 py-4">
+    <div className="sticky top-16 z-20 -mx-10 flex w-[calc(100%+5rem)] flex-col gap-2 bg-white px-10 py-4">
       <h1 className="text-heading-small truncate text-zinc-900">{title}</h1>
 
-      <div className="flex shrink-0 justify-end gap-2">
+      <div className="flex h-10 shrink-0 justify-end gap-2">
         <Button
           type="button"
           variant="destructive"
