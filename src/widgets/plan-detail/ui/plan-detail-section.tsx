@@ -181,8 +181,7 @@ export function PlanDetailSection({ planId }: Props) {
               onSubmit={edit.submitEdit}
               submitDisabled={!edit.isDirty}
               isPending={edit.isPending}
-              isError={edit.isError}
-              error={edit.error}
+              errorMessage={edit.errorMessage}
             />
           </>
         ) : (

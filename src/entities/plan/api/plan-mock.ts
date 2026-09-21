@@ -1,3 +1,4 @@
+import { ApiError } from "@/shared/api/api-error";
 import { mockDelay } from "@/shared/api/mock/mock-delay";
 import type {
   MockEstimatedBudget,
@@ -169,17 +170,37 @@ function buildPredecessorQueues(
  * 큐(배열)로 관리합니다 — 등장할 때마다 하나씩 꺼내 쓰고, 늘 같은 하나를 재사용하지
  * 않습니다.
  *
- * ⚠️ **실 백엔드와 의도적으로 다른 부분**: `travelTimeMinutes`/`travelDistanceMeters`
- * ("이전 콘텐츠로부터의 이동시간·거리")는 이전 콘텐츠가 바뀌면 값 자체가 무효해지는데,
- * 실 백엔드는 콘텐츠ID만 같으면 이 값도 무조건 그대로 보존해서 내려주는 버그가 있습니다
- * (`docs/checklist/backend-pending.md` 참고 — 별도로 수정 요청 필요). mock은 우리가
- * 직접 고칠 수 있으므로, 이전 콘텐츠가 실제로 바뀐 경우엔 이 두 필드만 `null`로 초기화해
- * "정상 동작이라면 이래야 한다"를 재현합니다.
+ * `travelTimeMinutes`/`travelDistanceMeters`("이전 콘텐츠로부터의 이동시간·거리")는
+ * 이전 콘텐츠가 바뀌면 값 자체가 무효해지므로 그 경우에만 `null`로 초기화합니다 —
+ * 백엔드 PR #51(커밋 `53051ce`)로 `PlanService.updateContents()`가 같은 규칙(직전
+ * 콘텐츠 동일 여부 비교 후 `clearTravel()`)으로 고쳐져 이 mock과 동작이 일치합니다.
+ * 예전엔 실 백엔드가 콘텐츠ID만 같으면 이 값도 무조건 보존해 내려주는 버그가 있어
+ * mock을 의도적으로 다르게 구현했는데(`docs/checklist/backend-pending.md` A-15),
+ * 그 버그가 해결되면서 지금은 더 이상 차이가 없습니다.
  */
 export function putMockPlanContents(
   planId: number,
   body: PlanContentsUpdateRequest,
 ): Promise<PlanDetailResponse | null> {
+  // 실 백엔드는 `PlanContentsUpdateRequest.Day.contentIds`에 `@NotEmpty`가
+  // 걸려 있어(중첩 검증은 `days` 필드의 `@Valid`로 cascade) 일자를 전부
+  // 비운 채로 저장을 시도하면 400을 돌려줍니다 — 그 검증을 mock도 그대로
+  // 재현합니다. UI(`use-plan-edit.ts`)엔 이걸 막는 가드가 없어서, 카드를
+  // 전부 체크 삭제한 뒤 "편집 완료"를 누르면 이 경로를 타게 됩니다.
+  const emptyDay = body.days.find((day) => day.contentIds.length === 0);
+  if (emptyDay) {
+    throw new ApiError(400, "Bad Request", {
+      code: "INVALID_REQUEST",
+      message: "요청값을 확인해 주세요.",
+      fieldErrors: [
+        {
+          field: `days[${emptyDay.dayNumber}].contentIds`,
+          reason: "비어 있을 수 없습니다.",
+        },
+      ],
+    });
+  }
+
   const updated = updateMockPlan(planId, (plan) => {
     const existingByContentId = new Map<string, MockPlanContent[]>();
     for (const day of plan.days) {

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { getApiErrorMessage } from "@/shared/api/api-error";
+
 import { usePutPlanContents } from "@/entities/plan/api/plan-queries";
 import type {
   PlanContent,
@@ -17,6 +19,15 @@ export interface EditableDay {
 
 /** 하루 당 콘텐츠 최대 개수(일정생성 페이지 작업.txt 명시). */
 export const MAX_CONTENTS_PER_DAY = 8;
+
+/**
+ * 백엔드 `PlanContentsUpdateRequest.Day.contentIds`는 `@NotEmpty`라 일자를
+ * 전부 비운 채로 저장하면 400이 납니다("요청값을 확인해 주세요." — 어느 일자가
+ * 문제인지 알려주지 않는 일반 메시지). 서버까지 왕복하지 않고 "편집 완료"를
+ * 누르는 즉시 더 구체적인 문구로 막습니다.
+ */
+const EMPTY_DAY_ERROR_MESSAGE =
+  "각 일차에는 최소 1개 이상의 장소가 포함되어야 합니다.";
 
 /**
  * 새로 담는 장소는 시간·이동정보는 여전히 모릅니다(동선을 다시 짜야 알 수 있는
@@ -106,6 +117,7 @@ export function usePlanEdit(planId: number, days: PlanDay[]) {
   const [editDays, setEditDays] = useState<EditableDay[]>([]);
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
   const [isDirty, setIsDirty] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const { mutate, isPending, isError, error, reset } =
     usePutPlanContents(planId);
@@ -114,6 +126,7 @@ export function usePlanEdit(planId: number, days: PlanDay[]) {
     setEditDays(toEditableDays(days));
     setSelectedKeys(new Set());
     setIsDirty(false);
+    setValidationError(null);
     reset();
     setIsEditing(true);
   };
@@ -155,6 +168,12 @@ export function usePlanEdit(planId: number, days: PlanDay[]) {
   };
 
   const submitEdit = () => {
+    const emptyDay = editDays.find((day) => day.contents.length === 0);
+    if (emptyDay) {
+      setValidationError(EMPTY_DAY_ERROR_MESSAGE);
+      return;
+    }
+    setValidationError(null);
     mutate(toUpdateRequest(editDays), {
       onSuccess: () => setIsEditing(false),
     });
@@ -223,14 +242,24 @@ export function usePlanEdit(planId: number, days: PlanDay[]) {
     setIsDirty(true);
   };
 
+  // 클라이언트에서 먼저 막은 경우(일자 비움)엔 서버를 왕복하지 않고 그 문구를
+  // 그대로 보여주고, 그 외의 저장 실패는 기존처럼 서버 메시지를 보여줍니다.
+  const errorMessage =
+    validationError ??
+    (isError
+      ? getApiErrorMessage(
+          error,
+          "일정을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+        )
+      : null);
+
   return {
     isEditing,
     editDays,
     selectedKeys,
     isDirty,
     isPending,
-    isError,
-    error,
+    errorMessage,
     isAddContentFull,
     startEdit,
     cancelEdit,
