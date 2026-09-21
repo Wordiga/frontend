@@ -159,7 +159,7 @@ export function PlanDetailSection({ planId }: Props) {
     <div className="relative flex w-full flex-1">
       <div
         className={cn(
-          "flex min-w-0 flex-col gap-8 px-10",
+          "flex min-w-0 flex-col gap-4 px-10",
           // Figma Overview(node-id=1649-11921, "일정 생성 (좌측 fixed)")를 실측한
           // 좌우 비율(약 467:813 = 1280 프레임 기준)을 따릅니다 — 지도가 있을 땐
           // 이 좌측 목록 칸이 고정폭이고 지도가 남은 폭을 채웁니다. 당일치기라

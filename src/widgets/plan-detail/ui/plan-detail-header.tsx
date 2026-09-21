@@ -50,7 +50,7 @@ function PlanDetailTitleEditor({
   };
 
   return (
-    <div className="flex flex-1 items-center gap-2">
+    <div className="flex h-8 flex-1 items-center gap-2">
       <Input
         autoFocus
         value={value}
@@ -60,7 +60,12 @@ function PlanDetailTitleEditor({
           if (event.key === "Enter") submit();
           if (event.key === "Escape") onDone();
         }}
-        className="text-heading-small h-auto flex-1 px-2 py-1"
+        // ⚠️ h-8·py-0으로 평소 h1+메뉴 버튼 줄(icon-md 버튼의 size-8 =
+        // 32px)과 높이를 맞춥니다 — 예전엔 h-auto+py-1이라 heading-small
+        // 폰트 때문에 이 줄이 더 커져서, 이름 수정 진입/종료마다
+        // titleRowRef 높이가 바뀌어 아래 메타 블록·스크롤 접힘 기준선이
+        // 같이 밀렸습니다.
+        className="text-heading-small h-8 flex-1 px-2 py-0"
       />
       <Button
         type="button"
@@ -200,7 +205,7 @@ export function PlanDetailHeader({
               onDone={() => setIsRenaming(false)}
             />
           ) : (
-            <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+            <div className="flex h-8 min-w-0 flex-1 items-center justify-between gap-2">
               <h1 className="text-heading-small truncate text-zinc-900">
                 {plan.title}
               </h1>
@@ -229,18 +234,20 @@ export function PlanDetailHeader({
                 transform: "translateY(-6px)",
                 transition: { duration: 0.08 },
               }}
-              className="absolute inset-x-0 top-full flex min-w-0 items-center justify-between gap-2 bg-white px-10 py-4 shadow-[0_1px_0_0] shadow-zinc-100"
+              className="absolute inset-x-0 top-full flex min-w-0 items-center justify-between gap-2 bg-white px-10 pb-2 shadow-[0_1px_0_0] shadow-zinc-100"
             >
               <PlanDetailProposalButton
                 proposal={plan.proposal}
                 isCreatingProposal={isCreatingProposal}
                 onCreateProposal={onCreateProposal}
+                className="h-10"
               />
               {!plan.proposal && (
                 <Button
                   type="button"
                   variant="secondary"
                   size="md"
+                  className="h-10"
                   onClick={onEnterEdit}
                 >
                   <Pencil className="size-4" />
@@ -259,7 +266,7 @@ export function PlanDetailHeader({
           벌어집니다. */}
       <div
         ref={metaRef}
-        className="-mx-10 -mt-8 flex w-[calc(100%+5rem)] flex-col gap-4 bg-white px-10 pb-4"
+        className="-mx-10 -mt-4 flex w-[calc(100%+5rem)] flex-col gap-4 bg-white px-10 pb-4"
       >
         <div className="text-body-small flex flex-col gap-1.5 text-zinc-600">
           <div className="flex items-center gap-1">
