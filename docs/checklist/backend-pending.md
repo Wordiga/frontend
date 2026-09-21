@@ -395,12 +395,24 @@ prop으로 전달)에서 재사용합니다. 숙소 탭이 아닌 다른 탭·�
   [plan-design-content-list.tsx](../../src/widgets/plan-design/ui/plan-design-content-list.tsx),
   [plan-detail-add-content-row.tsx](../../src/widgets/plan-detail/ui/plan-detail-add-content-row.tsx)
 
-### ☐ C-4. 캠핑(`AC05`) 서버 전면 제외 — 프론트 클라이언트 필터 정리
+### ~~C-4. 캠핑(`AC05`) 서버 전면 제외 — 프론트 클라이언트 필터 정리~~ — 반영 완료 (2026-09-21)
 
-- **반영하면**: `plan-detail-helpers.ts`의 `CAMPING_CATEGORY_CODE`와
-  `plan-detail-add-content-modal.tsx`의 클라이언트 필터 제거 검토, mock 카테고리
-  (`shared/api/mock/tourism-catalog.ts`)의 `AC05`도 백엔드 카테고리 응답과 맞춰 제거
-- **먼저 확인**: 실 API `GET /tourism/contents?contentTypeId=32`에 캠핑이 정말 안 오는지
+**먼저 확인 결과(사용자, 2026-09-21)**: 실 API `GET /tourism/contents?contentTypeId=32`로
+직접 확인해보니 캠핑은 애초에 숙박(`32`)이 아니라 레포츠(`28`)로 분류돼 있어 이
+조회에 섞여 나오지 않습니다 — PR #54의 서버 전면 제외 여부와 무관하게 원래도 안
+오던 것이었습니다. (혹시 예외적으로 섞여 오는 경우가 있어도 감수하기로 확인함.)
+
+- `plan-detail-helpers.ts`의 `CAMPING_CATEGORY_CODE`와
+  `plan-detail-add-content-modal.tsx`의 클라이언트 필터(숙소 변경 목록에서
+  `category.code !== "AC05"` 거르던 것)를 제거
+- mock 카테고리(`shared/api/mock/tourism-catalog.ts`의 `MOCK_THEME_CATEGORY_GROUPS`
+  LODGING)에서도 `AC05`를 빼 실 API와 같은 결과가 나오도록 맞춤(이전엔 숙박(32)
+  카테고리 후보 폴백에 `AC05`가 섞여 있어 mock 숙소 목록에만 가짜로 캠핑이 나왔음)
+- mock 모드로 `/plan` 숙소 탭 카테고리 칩(전체/호텔/콘도미니엄/펜션·민박/모텔/호스텔)에서
+  "캠핑" 칩이 사라진 것 확인
+- **관련 코드**: [plan-detail-helpers.ts](../../src/widgets/plan-detail/model/plan-detail-helpers.ts),
+  [plan-detail-add-content-modal.tsx](../../src/widgets/plan-detail/ui/plan-detail-add-content-modal.tsx),
+  [tourism-catalog.ts](../../src/shared/api/mock/tourism-catalog.ts)
 
 ---
 

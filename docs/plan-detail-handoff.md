@@ -655,6 +655,14 @@ PC에서 이틀간 진행한 37커밋(`39b3b8b`~`d649da4`)을 화면별로 묶�
 row도 `/plan` 카드와 같은 `satisfaction.totalScore`로 통일했습니다 — 자세한 내용은
 `checklist/backend-pending.md` C-2·C-3.
 
+**2026-09-21 캠핑(`AC05`) 필터 정리 완료(C-4)** — 위 표 4행도 끝냈습니다. 사용자가 실
+API로 `GET /tourism/contents?contentTypeId=32`를 직접 확인한 결과 캠핑은 애초에
+숙박(`32`)이 아니라 레포츠(`28`)로 분류돼 있어 섞여 나오지 않았습니다(PR #54의 서버
+전면 제외와 무관하게 원래도 안 오던 것). `plan-detail-helpers.ts`의
+`CAMPING_CATEGORY_CODE`와 숙소변경 모달의 클라이언트 필터를 제거하고, mock 카테고리
+(`MOCK_THEME_CATEGORY_GROUPS`)에서도 `AC05`를 빼 실 API와 같은 결과가 나오도록
+맞췄습니다 — 자세한 내용은 `checklist/backend-pending.md` C-4.
+
 ### 실 API 재검증이 필요한 것 (지금까지 mock으로만 확인)
 
 - PERSONALIZED 구획의 하트 표시(A-4 해결 후 실기기 미확인)
