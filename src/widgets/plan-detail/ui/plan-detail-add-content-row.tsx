@@ -68,9 +68,9 @@ export function PlanDetailAddContentRow({
               </span>
             )}
           </p>
-          {content.satisfaction && (
+          {content.satisfactionScore != null && (
             <p className="text-body-small w-fit bg-gradient-to-r from-brand-lv2 to-brand-lv3 bg-clip-text text-transparent">
-              워크샵 적합도 {Math.round(content.satisfaction.totalScore)}%
+              워크샵 적합도 {Math.round(content.satisfactionScore)}%
             </p>
           )}
         </div>

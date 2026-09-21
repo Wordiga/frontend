@@ -88,17 +88,21 @@ export interface TourismContentSummary {
   /**
    * 백엔드가 목록 정렬에 내부적으로 쓰는 값 — 화면 표시용이 아닙니다
    * (2026-09-21 사용자 확인, checklist/backend-pending.md C-3). "워크샵 적합도 %"는
-   * `/plan` 카드·장소추가 row 모두 `satisfaction.totalScore`(또는 같은 값인
-   * `satisfactionScore`)를 씁니다.
+   * `/plan` 카드·장소추가 row 모두 `satisfactionScore`를 씁니다.
    */
   recommendationScore: number;
-  /** 로그인 회원 기준 만족도. 원천 데이터가 모두 없으면 `null`. 비회원은 항상 `null`. */
+  /**
+   * 로그인 회원 기준 만족도(사유 포함). 원천 데이터가 모두 없으면 `null`, 비회원은
+   * 항상 `null`. 목록 응답(`/tourism/contents`, `/tourism/contents/places`)은
+   * 실제로 이 필드 없이 `satisfactionScore`만 내려온다(2026-09-22 실API 확인) —
+   * `reasons`가 필요한 상세 화면(`tourism-content-detail-panel.tsx`)에서만 쓴다.
+   */
   satisfaction: Satisfaction | null;
   /**
-   * 목록 만족도 총점 (`satisfaction.totalScore`와 같은 값, 2026-09-21 백엔드
-   * PR #54로 목록 응답에 추가됨 — checklist/backend-pending.md C-3). 현재 화면들은
-   * 이미 있던 `satisfaction.totalScore`를 그대로 쓰고 있어 이 필드는 아직
-   * 소비하는 곳이 없습니다.
+   * 목록 만족도 총점 (`satisfaction.totalScore`와 같은 값이어야 하지만, 목록
+   * 응답에는 `satisfaction` 객체가 오지 않으므로 실질적으로 이 필드가 유일한
+   * 소스다. 2026-09-21 백엔드 PR #54로 목록 응답에 추가됨 —
+   * checklist/backend-pending.md C-3). `/plan` 카드·장소추가 row 모두 이 필드를 쓴다.
    */
   satisfactionScore: number | null;
   /** 현재 로그인 회원의 위시 등록 여부. 비회원은 항상 false. */

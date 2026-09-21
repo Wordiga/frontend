@@ -90,8 +90,8 @@ export function PlanDesignContentList({
               className="max-w-none"
               regionName={getRegionName(content)}
               trailingSlot={
-                content.satisfaction ? (
-                  <FitScore score={content.satisfaction.totalScore} />
+                content.satisfactionScore != null ? (
+                  <FitScore score={content.satisfactionScore} />
                 ) : null
               }
               wishlistSlot={
