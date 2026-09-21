@@ -1,7 +1,8 @@
 "use client";
 
-import { ImageOff, RefreshCw } from "lucide-react";
+import { ImageOff } from "lucide-react";
 
+import RefreshCw from "@/shared/assets/icons/change.svg?react";
 import PlusIcon from "@/shared/assets/icons/plus.svg?react";
 import { Button } from "@/shared/ui/button";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
