@@ -6,7 +6,6 @@ import type {
   TourismContentDetailParams,
   TourismContentListParams,
   TourismFestivalsParams,
-  TourismPlacesParams,
 } from "../model/types";
 
 import {
@@ -15,7 +14,6 @@ import {
   getTourismContentDetail,
   getTourismContentList,
   getTourismFestivals,
-  getTourismPlaces,
 } from "./tourism-content-api";
 
 /**
@@ -51,13 +49,6 @@ export const tourismContentKeys = {
   festivals: () => [...tourismContentKeys.all, "festivals"] as const,
   festival: (params: TourismFestivalsParams) =>
     [...tourismContentKeys.festivals(), params] as const,
-  /** 일정 편집 "장소 추가" 전용 목록 (백엔드 PR #53). 위시 하트를 보여주지
-   * 않는 화면이라 `lists()` 하위에 둘 필요가 없습니다(위 주석 참고). "숙소
-   * 변경"은 `contentTypeId`+`capacitySatisfied`로 일반 목록을 그대로 쓰므로
-   * (`list()`) 별도 키가 없습니다. */
-  places: () => [...tourismContentKeys.all, "places"] as const,
-  place: (params: TourismPlacesParams) =>
-    [...tourismContentKeys.places(), params] as const,
 };
 
 interface UseTourismContentListOptions {
@@ -72,22 +63,6 @@ export function useTourismContentList(
   return useQuery({
     queryKey: tourismContentKeys.list(params),
     queryFn: () => getTourismContentList(params),
-    enabled,
-  });
-}
-
-interface UseTourismPlacesOptions {
-  enabled?: boolean;
-}
-
-/** 일정 편집 "장소 추가" 모달 전용 목록 (`GET /tourism/contents/places`, 백엔드 PR #53). */
-export function useTourismPlaces(
-  params: TourismPlacesParams = {},
-  { enabled = true }: UseTourismPlacesOptions = {},
-) {
-  return useQuery({
-    queryKey: tourismContentKeys.place(params),
-    queryFn: () => getTourismPlaces(params),
     enabled,
   });
 }
