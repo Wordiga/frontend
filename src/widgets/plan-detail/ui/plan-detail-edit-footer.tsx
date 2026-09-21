@@ -19,11 +19,11 @@ export function PlanDetailEditFooter({
   errorMessage,
 }: Props) {
   return (
-    <div className="sticky bottom-0 -mx-10 mt-auto flex flex-col gap-2 border-t border-zinc-100 bg-white px-10 py-4">
+    <div className="sticky bottom-0 -mx-10 mt-auto flex flex-col gap-2 border-t border-zinc-100 bg-white p-4">
       {errorMessage && (
         <p className="text-body-small text-destructive">{errorMessage}</p>
       )}
-      <div className="flex gap-2">
+      <div className="flex gap-3">
         <Button
           type="button"
           variant="secondary"
