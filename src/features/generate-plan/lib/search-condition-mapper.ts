@@ -20,6 +20,15 @@ const STAY_NIGHTS_BY_TYPE: Record<PlanStayType, number> = {
 };
 
 /**
+ * 검색바 숙박 유형 → 백엔드 `stayDays`(체류 일수). 일정생성 요청 본문뿐 아니라
+ * 관광 콘텐츠 목록 조회(`TourismContentListParams.stayDays`, 백엔드 PR #54)에도
+ * 같은 규칙으로 씁니다 — `checklist/backend-pending.md` C-2.
+ */
+export function toStayDays(stayType: PlanStayType): number {
+  return STAY_NIGHTS_BY_TYPE[stayType] + 1;
+}
+
+/**
  * 검색바 연령대 옵션 → 백엔드 연령대 코드(`10S`~`70S`).
  *
  * 값이 배열인 이유는 한 옵션이 여러 코드로 펼쳐질 수 있기 때문입니다
@@ -96,7 +105,6 @@ export function toGeneratePlanRequest(
   if (month === null || stayType === null || peopleCount === null) return null;
   if (selectedContentIds.length === 0) return null;
 
-  const stayNights = STAY_NIGHTS_BY_TYPE[stayType];
   const ageGroupCodes = toAgeGroupCodes(ageGroups);
 
   return {
@@ -112,7 +120,7 @@ export function toGeneratePlanRequest(
     // 백엔드는 숙박 수(박)가 아니라 체류 일수(일)를 요구합니다 — `stayDays`
     // 필드가 `@NotNull`이라 이걸 안 보내면 항상 400
     // (docs/issue/2026-09-07-api-integration-audit.md 🔴 1번).
-    stayDays: stayNights + 1,
+    stayDays: toStayDays(stayType),
     ...(ageGroupCodes.length > 0 ? { ageGroups: ageGroupCodes } : {}),
     selectedContentIds,
   };
