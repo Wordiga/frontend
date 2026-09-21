@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode } from "react";
+import { MouseEvent, ReactNode, useState } from "react";
 import Link from "next/link";
 
 import CalendarIcon from "@/shared/assets/icons/calendar_1.svg?react";
@@ -15,6 +15,32 @@ import { useAuthStore } from "@/entities/auth/model/auth-store";
 import { usePlanList } from "@/entities/plan/api/plan-queries";
 
 import { useLogout } from "@/features/auth-logout/model/use-logout";
+
+/**
+ * 헤더는 라우트가 바뀌어도 언마운트되지 않는 고정 레이아웃이라, 클릭한 링크의
+ * DOM 엘리먼트가 같은 화면 좌표에 그대로 남습니다. 마우스가 움직이지 않으면
+ * 브라우저는 클릭 후에도 CSS `:hover`를 계속 true로 유지해(pointer-events를
+ * 잠깐 껐다 켜도 커서가 그대로면 다시 hover로 잡힘), 다른 페이지로 이동한
+ * 뒤에도 방금 클릭한 버튼이 계속 hover 배경을 띤 것처럼 보입니다.
+ *
+ * CSS `:hover` 대신 hover 상태를 직접 state로 들고, 클릭 시 무조건 꺼서
+ * "마우스를 실제로 다시 움직여야만" 배경이 재적용되도록 합니다.
+ */
+function useClickResettableHover() {
+  const [isHovered, setIsHovered] = useState(false);
+
+  return {
+    isHovered,
+    bind: {
+      onMouseEnter: () => setIsHovered(true),
+      onMouseLeave: () => setIsHovered(false),
+      onClick: (event: MouseEvent<HTMLElement>) => {
+        event.currentTarget.blur();
+        setIsHovered(false);
+      },
+    },
+  };
+}
 
 interface MainHeaderProps {
   /** 로그인/회원가입 버튼 자리에 렌더링할 트리거 엘리먼트 (widgets/auth-modal의 LoginModal).
@@ -31,6 +57,9 @@ export function MainHeader({ loginTrigger, searchSlot }: MainHeaderProps) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const { data: profile } = useMyProfile();
   const logout = useLogout();
+
+  const plansHover = useClickResettableHover();
+  const profileHover = useClickResettableHover();
 
   // 하이드레이션 전(로그인 여부 미확정)도 비활성으로 취급해, 확정 후 갑자기
   // 활성화되는 깜빡임을 막습니다.
@@ -57,7 +86,12 @@ export function MainHeader({ loginTrigger, searchSlot }: MainHeaderProps) {
         <div className="group relative">
           <Link
             href="/plans"
-            className={buttonVariants({ variant: "ghost", size: "md" })}
+            {...plansHover.bind}
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "md" }),
+              "hover:bg-transparent",
+              plansHover.isHovered && "bg-zinc-100",
+            )}
           >
             <CalendarIcon />내 일정
             {isAuthNavEnabled && planList?.totalCount !== undefined && (
@@ -90,7 +124,12 @@ export function MainHeader({ loginTrigger, searchSlot }: MainHeaderProps) {
           <div className="group relative">
             <Link
               href="/mypage"
-              className={buttonVariants({ variant: "ghost", size: "md" })}
+              {...profileHover.bind}
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "md" }),
+                "hover:bg-transparent",
+                profileHover.isHovered && "bg-zinc-100",
+              )}
             >
               {profile.profileImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
