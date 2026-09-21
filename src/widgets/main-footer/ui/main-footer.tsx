@@ -7,11 +7,10 @@ import LogoIcon from "@/shared/assets/logo/logo_mono.svg?react";
 
 const CONTACT_EMAIL = "example@gmail.com";
 
-const POLICY_LABELS = [
-  "이용약관",
-  "개인정보처리방침",
-  "쿠키 정책",
-  "서비스소개",
+const POLICY_LINKS = [
+  { label: "이용약관", href: "/policy/terms" },
+  { label: "개인정보처리방침", href: "/policy/privacy" },
+  { label: "쿠키 정책", href: "/policy/cookies" },
 ];
 
 /** 카카오지도가 있는 화면은 지도가 뷰포트를 채워야 해서 푸터를 숨깁니다.
@@ -37,9 +36,12 @@ export function MainFooter() {
         </div>
 
         <div className="text-body-small-bold flex items-center gap-6 text-zinc-500">
-          {POLICY_LABELS.map((label) => (
-            <span key={label}>{label}</span>
+          {POLICY_LINKS.map((policy) => (
+            <Link key={policy.href} href={policy.href}>
+              {policy.label}
+            </Link>
           ))}
+          <span>서비스소개</span>
         </div>
       </div>
     </footer>
