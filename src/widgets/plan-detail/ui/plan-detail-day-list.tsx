@@ -2,7 +2,10 @@ import { Fragment, type ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
 
-import type { PlanDay } from "@/entities/plan/model/types";
+import type {
+  PlanDay,
+  RainAlternativeCandidate,
+} from "@/entities/plan/model/types";
 
 import { PlanDetailCard } from "./plan-detail-card";
 import {
@@ -18,6 +21,9 @@ interface Props {
   /** 일자 제목 옆에 붙일 내용. 첫 일자에만 "편집" 버튼을 붙이는 데 씁니다
    * (`plan-detail-section.tsx`, `plan-detail-header.tsx` docstring 참고). */
   headingAction?: ReactNode;
+  /** `contentId` → 우천시 추천 최상위 후보. 뷰 모드에서만 내려받습니다
+   * (`plan-detail-section.tsx`) — 편집 모드는 `PlanDetailEditDays`를 대신 씁니다. */
+  rainAlternatives?: Map<string, RainAlternativeCandidate>;
 }
 
 /**
@@ -32,7 +38,12 @@ interface Props {
  * 카드에 준 `mb-3`(마지막 카드 제외)가 grid 행 높이에도 포함되므로 간격
  * 구간까지 선이 자연스럽게 늘어납니다.
  */
-export function PlanDetailDayList({ day, headingRef, headingAction }: Props) {
+export function PlanDetailDayList({
+  day,
+  headingRef,
+  headingAction,
+  rainAlternatives,
+}: Props) {
   return (
     <section className="flex w-full flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
@@ -66,6 +77,7 @@ export function PlanDetailDayList({ day, headingRef, headingAction }: Props) {
               <PlanDetailCard
                 content={content}
                 className={cn(!isLast && "mb-3")}
+                rainAlternative={rainAlternatives?.get(content.contentId)}
               />
             </Fragment>
           );

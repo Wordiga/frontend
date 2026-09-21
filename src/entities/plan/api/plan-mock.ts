@@ -14,6 +14,7 @@ import {
 import {
   defaultMockContentCost,
   findMockContent,
+  MOCK_CONTENTS,
   mockCostCategory,
 } from "@/shared/api/mock/tourism-catalog";
 
@@ -25,6 +26,8 @@ import type {
   PlanPatchRequest,
   PlanSummary,
   Proposal,
+  RainAlternativeResponse,
+  RainAlternativeSource,
 } from "../model/types";
 
 /**
@@ -293,6 +296,106 @@ export function putMockPlanContents(
 export function deleteMockPlanRecord(planId: number): Promise<void> {
   deleteMockPlan(planId);
   return mockDelay(undefined);
+}
+
+// ── 우천 대체 장소 조회 (api-spec.md 9-1) ──
+
+/** 관광지/축제/레포츠만 원본으로 취급합니다 — 문화시설(14)은 실내로 보고 제외. */
+const RAIN_ALTERNATIVE_SOURCE_TYPES = new Set(["12", "15", "28"]);
+/** 대체 후보는 문화시설(14)만 — 실 백엔드는 세부 카테고리(VE06/VE07/EX02 등)로
+ * 더 좁히지만 mock 카탈로그엔 그 코드가 없어 타입 단위로 단순화합니다. */
+const RAIN_ALTERNATIVE_CANDIDATE_TYPE = "14";
+const RAIN_ALTERNATIVE_SEARCH_RADIUS_METERS = 20_000;
+
+function haversineMeters(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const earthRadiusMeters = 6_371_000;
+  const dLat = toRad(y2 - y1);
+  const dLon = toRad(x2 - x1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(y1)) * Math.cos(toRad(y2)) * Math.sin(dLon / 2) ** 2;
+  return Math.round(
+    2 * earthRadiusMeters * Math.asin(Math.min(1, Math.sqrt(a))),
+  );
+}
+
+/**
+ * 우천 대체 장소 조회(api-spec.md 9-1) mock. 실 백엔드
+ * (`RainAlternativeService`)의 지오코딩·시군구·성격 유사도 랭킹을 그대로
+ * 재현하지 않고 단순화합니다 — `RAIN_ALTERNATIVE_SOURCE_TYPES`(관광지/축제/
+ * 레포츠)만 원본으로, 같은 시군구(`lDongSignguCd`)의 문화시설(14) 콘텐츠를
+ * 대체 후보로 좌표 기준 직선거리순 최대 3개 제공합니다. 이미 일정에 담긴
+ * 콘텐츠는 후보에서 제외합니다 → docs/checklist/backend-pending.md C-1.
+ */
+export function getMockRainAlternatives(
+  planId: number,
+): Promise<RainAlternativeResponse | null> {
+  const plan = findMockPlan(planId);
+  if (!plan) return mockDelay(null);
+
+  const contents = new Map<string, MockPlanContent>();
+  for (const day of plan.days) {
+    for (const content of day.contents) {
+      if (!contents.has(content.contentId)) {
+        contents.set(content.contentId, content);
+      }
+    }
+  }
+  const scheduledIds = new Set(contents.keys());
+
+  const items: RainAlternativeSource[] = [];
+  for (const content of contents.values()) {
+    if (
+      !content.contentTypeId ||
+      !RAIN_ALTERNATIVE_SOURCE_TYPES.has(content.contentTypeId)
+    ) {
+      continue;
+    }
+    const catalogSource = findMockContent(content.contentId);
+    if (!catalogSource) continue;
+
+    const alternatives = MOCK_CONTENTS.filter(
+      (candidate) =>
+        candidate.contentTypeId === RAIN_ALTERNATIVE_CANDIDATE_TYPE &&
+        candidate.lDongSignguCd === catalogSource.lDongSignguCd &&
+        !scheduledIds.has(candidate.contentId),
+    )
+      .map((candidate) => ({
+        candidate,
+        distanceMeters: haversineMeters(
+          catalogSource.mapx,
+          catalogSource.mapy,
+          candidate.mapx,
+          candidate.mapy,
+        ),
+      }))
+      .filter(
+        (entry) =>
+          entry.distanceMeters <= RAIN_ALTERNATIVE_SEARCH_RADIUS_METERS,
+      )
+      .sort((a, b) => a.distanceMeters - b.distanceMeters)
+      .slice(0, 3)
+      .map(({ candidate, distanceMeters }) => ({
+        contentId: candidate.contentId,
+        title: candidate.title,
+        thumbnailUrl: candidate.firstImage,
+        distanceMeters,
+      }));
+
+    items.push({
+      sourceContentId: content.contentId,
+      isOutdoor: true,
+      alternatives,
+    });
+  }
+
+  return mockDelay({ planId, items });
 }
 
 // ── AI 제안서 생성/삭제 (api-spec.md 13~14) ──

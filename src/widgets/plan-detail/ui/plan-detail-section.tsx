@@ -8,7 +8,11 @@ import Pencil from "@/shared/assets/icons/pencil.svg?react";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
-import { useCreateProposal, usePlan } from "@/entities/plan/api/plan-queries";
+import {
+  useCreateProposal,
+  usePlan,
+  useRainAlternatives,
+} from "@/entities/plan/api/plan-queries";
 import { useSigunguList } from "@/entities/tourism-content/api/tourism-content-queries";
 import {
   resolveRegionCode,
@@ -92,6 +96,7 @@ export function PlanDetailSection({ planId }: Props) {
   const edit = usePlanEdit(planId, plan?.days ?? []);
   const { data: sigunguList } = useSigunguList();
   const createProposal = useCreateProposal(planId);
+  const { data: rainAlternativesData } = useRainAlternatives(planId);
 
   if (isPending) return <PlanDetailSkeleton />;
 
@@ -133,6 +138,15 @@ export function PlanDetailSection({ planId }: Props) {
   // 위반입니다).
   const existingContentIds = new Set(
     edit.editDays.flatMap((day) => day.contents.map((c) => c.contentId)),
+  );
+  // 우천시 추천 최상위 후보만 뽑아 조회용 맵으로. `alternatives`가 빈 배열이면
+  // 맵에 안 넣어 "후보 0개면 줄 자체를 숨김" 요구사항을 여기서 해소합니다
+  // (사용자 확인, `plan-detail-card.tsx` docstring 참고). 뷰 모드에만 내려주므로
+  // 편집 모드에선 계산해도 실제로 쓰이지 않습니다.
+  const rainAlternativeByContentId = new Map(
+    (rainAlternativesData?.items ?? [])
+      .filter((source) => source.alternatives.length > 0)
+      .map((source) => [source.sourceContentId, source.alternatives[0]]),
   );
 
   const handleCreateProposal = () => {
@@ -198,6 +212,7 @@ export function PlanDetailSection({ planId }: Props) {
                 key={day.dayNumber}
                 day={day}
                 headingRef={registerDay(day.dayNumber)}
+                rainAlternatives={rainAlternativeByContentId}
                 // "편집" 버튼은 기본 상태에선 헤더가 아니라 첫 일자 제목 옆에
                 // 있습니다(Figma node-id=1761-13788 실측, `plan-detail-header.tsx`
                 // docstring 참고). 제안서 생성 후엔 일정을 더 편집할 수 없어

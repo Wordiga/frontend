@@ -15,6 +15,7 @@ import {
   deleteProposal,
   getPlan,
   getPlanList,
+  getRainAlternatives,
   patchPlan,
   putPlanContents,
 } from "./plan-api";
@@ -29,6 +30,8 @@ export const planKeys = {
   list: (params: PlanListParams) => [...planKeys.lists(), params] as const,
   details: () => [...planKeys.all, "detail"] as const,
   detail: (planId: number) => [...planKeys.details(), planId] as const,
+  rainAlternatives: (planId: number) =>
+    [...planKeys.detail(planId), "rain-alternatives"] as const,
 };
 
 export function usePlanList(
@@ -46,6 +49,19 @@ export function usePlan(planId: number) {
   return useQuery({
     queryKey: planKeys.detail(planId),
     queryFn: () => getPlan(planId),
+  });
+}
+
+/**
+ * 우천 대체 장소 조회. 카드의 "우천시 추천" 줄에 쓰는 참고 정보라, 실패해도
+ * (예: 방금 삭제된 일정) 재시도하지 않고 호출부가 조용히 숨기게 둡니다
+ * (`weather-queries.ts`의 `useMonthlyWeather`와 같은 패턴).
+ */
+export function useRainAlternatives(planId: number) {
+  return useQuery({
+    queryKey: planKeys.rainAlternatives(planId),
+    queryFn: () => getRainAlternatives(planId),
+    retry: false,
   });
 }
 
