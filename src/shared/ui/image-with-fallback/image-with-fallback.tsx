@@ -46,7 +46,7 @@ export function ImageWithFallback({
         fill
         className="object-cover"
         onError={() => setHasError(true)}
-        onLoadingComplete={() => setIsLoading(false)}
+        onLoad={() => setIsLoading(false)}
       />
     </div>
   );
