@@ -96,6 +96,8 @@ export interface MockTourismContentSummary {
   category: MockCodeName | null;
   recommendationScore: number;
   satisfaction: MockSatisfaction | null;
+  /** `satisfaction?.totalScore ?? null`과 같은 값 (실 API 2026-09-21 PR #54 추가 필드). */
+  satisfactionScore: number | null;
   isWished: boolean;
   /** 1인 예상 비용(원). 2026-09-12 실 API 추가 필드. */
   estimatedCost: number;
@@ -653,6 +655,48 @@ function buildCatalog(): GeneratedContent[] {
               ) ?? null)
             : null;
 
+        const satisfaction: MockSatisfaction | null =
+          index % 4 === 3
+            ? null
+            : {
+                totalScore: 72 + (index % 25),
+                popularityScore: {
+                  score: 80,
+                  weight: 0.3,
+                  imputed: false,
+                  reason: "최근 3개월 방문 수요가 상위 10%입니다.",
+                  source: "mock",
+                },
+                ageFitScore: {
+                  score: 74,
+                  weight: 0.3,
+                  imputed: false,
+                  reason: "선택한 연령대의 재방문율이 높습니다.",
+                  source: "mock",
+                },
+                stayFitScore: {
+                  score: 60,
+                  weight: 0.2,
+                  imputed: true,
+                  reason: null,
+                  source: null,
+                },
+                comfortScore: {
+                  score: 68,
+                  weight: 0.2,
+                  imputed: false,
+                  reason: "단체 이동 동선이 짧습니다.",
+                  source: "mock",
+                },
+                calculatedAt: "2026-09-06T09:00:00",
+                // 위 popularityScore(80점)·ageFitScore(74점)가 가장 높아 그
+                // 둘의 문구를 씁니다(실 API처럼 점수 내림차순 최대 2개).
+                reasons: [
+                  "최근 3개월 방문 수요가 상위 10%입니다.",
+                  "선택한 연령대의 재방문율이 높습니다.",
+                ],
+              };
+
         const summary: MockTourismContentSummary = {
           contentId,
           contentTypeId,
@@ -667,47 +711,8 @@ function buildCatalog(): GeneratedContent[] {
           theme,
           category,
           recommendationScore: 60 + ((index * 7) % 40),
-          satisfaction:
-            index % 4 === 3
-              ? null
-              : {
-                  totalScore: 72 + (index % 25),
-                  popularityScore: {
-                    score: 80,
-                    weight: 0.3,
-                    imputed: false,
-                    reason: "최근 3개월 방문 수요가 상위 10%입니다.",
-                    source: "mock",
-                  },
-                  ageFitScore: {
-                    score: 74,
-                    weight: 0.3,
-                    imputed: false,
-                    reason: "선택한 연령대의 재방문율이 높습니다.",
-                    source: "mock",
-                  },
-                  stayFitScore: {
-                    score: 60,
-                    weight: 0.2,
-                    imputed: true,
-                    reason: null,
-                    source: null,
-                  },
-                  comfortScore: {
-                    score: 68,
-                    weight: 0.2,
-                    imputed: false,
-                    reason: "단체 이동 동선이 짧습니다.",
-                    source: "mock",
-                  },
-                  calculatedAt: "2026-09-06T09:00:00",
-                  // 위 popularityScore(80점)·ageFitScore(74점)가 가장 높아 그
-                  // 둘의 문구를 씁니다(실 API처럼 점수 내림차순 최대 2개).
-                  reasons: [
-                    "최근 3개월 방문 수요가 상위 10%입니다.",
-                    "선택한 연령대의 재방문율이 높습니다.",
-                  ],
-                },
+          satisfaction,
+          satisfactionScore: satisfaction?.totalScore ?? null,
           // 카탈로그 생성 시점엔 "누가 보는지"를 모릅니다 — 실제 값은
           // `tourism-content-mock.ts`가 로그인 여부·위시 저장소를 보고
           // 요청마다 다시 계산해 덮어씁니다(비회원은 항상 false).

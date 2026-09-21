@@ -23,6 +23,7 @@ const mockContent: TourismContentSummary = {
   category: { code: "HS", name: "역사관광" },
   recommendationScore: 88.3,
   satisfaction: null,
+  satisfactionScore: null,
   isWished: false,
   estimatedCost: 0,
   cost: null,
