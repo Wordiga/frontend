@@ -152,6 +152,20 @@ export interface TourismContentListParams {
   size?: number;
 }
 
+/**
+ * 일정 편집 "장소 추가" 목록 조회 파라미터 (`GET /tourism/contents/places`,
+ * 백엔드 PR #53). 서버가 축제(`15`)·숙소(`32`)를 항상 제외해 내려주므로
+ * `contentTypeId`/`theme`/`category` 필터가 없습니다.
+ */
+export interface TourismPlacesParams {
+  /** `POPULAR`·`SEASONAL`·`PERSONALIZED`만 허용됩니다(백엔드가 그 외엔 400). */
+  type?: "POPULAR" | "SEASONAL" | "PERSONALIZED";
+  keyword?: string;
+  lDongSignguCd?: string;
+  page?: number;
+  size?: number;
+}
+
 /** 축제·행사 목록 조회 파라미터 (api-spec.md "축제·행사 목록 조회"). */
 export interface TourismFestivalsParams {
   /** 필수. YYYY-MM. 없으면 백엔드가 400을 반환합니다. */

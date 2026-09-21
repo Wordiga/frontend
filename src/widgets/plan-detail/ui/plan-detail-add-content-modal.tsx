@@ -5,7 +5,6 @@ import { Search, X } from "lucide-react";
 import { motion } from "motion/react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
-import { MAX_SELECTED_CONTENT_COUNT } from "@/shared/config/plan-limits";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -13,13 +12,18 @@ import { Input } from "@/shared/ui/input";
 import {
   useSigunguList,
   useTourismContentList,
+  useTourismPlaces,
 } from "@/entities/tourism-content/api/tourism-content-queries";
 import type {
   TourismContentSummary,
   TourismListType,
 } from "@/entities/tourism-content/model/types";
 
-import { ACCOMMODATION_CONTENT_TYPE_ID } from "../model/plan-detail-helpers";
+import {
+  ACCOMMODATION_CONTENT_TYPE_ID,
+  CAMPING_CATEGORY_CODE,
+} from "../model/plan-detail-helpers";
+import { MAX_CONTENTS_PER_DAY } from "../model/use-plan-edit";
 
 import {
   PlanDetailAddContentRegionSelect,
@@ -39,8 +43,9 @@ interface Props {
   mode: "add" | "accommodation";
   /** 숙소 변경 모드에서 바꿀 대상. */
   currentAccommodationId?: string | null;
-  /** `YYYY-MM`. */
+  /** `YYYY-MM`. 숙소 변경(`contentTypeId=32`+`capacitySatisfied=true`)에만 씁니다. */
   visitMonth: string;
+  /** 숙소 변경의 `capacitySatisfied` 계산에 쓰는 참가 인원. */
   participantCount: number;
   /**
    * 이 일정이 속한 시군구 코드. 시군구 필터의 **초기값**으로만 씁니다(백엔드
@@ -86,6 +91,10 @@ const REVEAL_TRANSITION = {
  * 2026-09-18에 정식 목업을 받아 카테고리 필터를 지우고 인기(POPULAR)/추천
  * (PERSONALIZED)/시즌(SEASONAL) 정렬 탭으로 바꿨습니다(장소 추가·숙소 변경
  * 공통, `plan-detail-add-content-filters.tsx`의 `PlanDetailAddContentTypeTabs`).
+ * 백엔드 PR #53으로 장소 추가는 전용 `/tourism/contents/places`를 쓰지만,
+ * 숙소 변경은 참가 인원 기준 수용 가능 필터(`capacitySatisfied`)가 필요해
+ * 새로 생긴 `/tourism/contents/lodgings` 대신 예전처럼 일반 목록
+ * (`GET /tourism/contents?contentTypeId=32&capacitySatisfied=true`)을 씁니다.
  * 시군구 필터는 검색 입력과 같은 줄 왼쪽으로 옮겼고(`PlanDetailAddContentRegionSelect`),
  * 초기값은 호출부가 넘긴 `lDongSignguCd`(일정 지역)이며 사용자가 자유롭게
  * 바꿀 수 있습니다(잠금 아님).
@@ -118,28 +127,56 @@ export function PlanDetailAddContentModal({
 
   const { data: sigunguList } = useSigunguList();
 
-  const { data, isPending, isError, error } = useTourismContentList({
-    keyword: keyword.trim() || undefined,
-    type: keyword.trim() ? undefined : activeListType,
-    contentTypeId:
-      mode === "accommodation" ? ACCOMMODATION_CONTENT_TYPE_ID : undefined,
-    capacitySatisfied: mode === "accommodation" ? true : undefined,
-    visitMonth,
-    participantCount,
-    lDongSignguCd: sigunguCode ?? undefined,
-    // 백엔드 page는 0부터입니다. 화면은 1부터 세므로 여기서만 변환합니다
-    // (plan-design-section.tsx와 동일한 패턴).
-    page: page - 1,
-    size: mode === "add" ? ADD_PAGE_SIZE : ACCOMMODATION_PAGE_SIZE,
-  });
+  // 백엔드 PR #53으로 "장소 추가"는 전용 `/places` API로 분리됐습니다 —
+  // 축제·숙소를 서버가 항상 제외해 내려줍니다. "숙소 변경"은 함께 추가된
+  // `/lodgings`(숙소만 반환) 대신, 참가 인원 기준 수용 가능 필터가 필요해
+  // 예전처럼 일반 목록(`GET /tourism/contents`)을 `contentTypeId=32`+
+  // `capacitySatisfied=true`로 조회합니다 — `/lodgings`엔 이 필터가 없습니다.
+  // 두 훅을 모드별 `enabled`로 나눠 부르고(Hooks 규칙상 조건부 호출 불가),
+  // 실제 쓰는 쪽 결과만 아래에서 골라 씁니다.
+  const placesQuery = useTourismPlaces(
+    {
+      keyword: keyword.trim() || undefined,
+      type: keyword.trim()
+        ? undefined
+        : (activeListType as "POPULAR" | "SEASONAL" | "PERSONALIZED"),
+      lDongSignguCd: sigunguCode ?? undefined,
+      // 백엔드 page는 0부터입니다. 화면은 1부터 세므로 여기서만 변환합니다
+      // (plan-design-section.tsx와 동일한 패턴).
+      page: page - 1,
+      size: ADD_PAGE_SIZE,
+    },
+    { enabled: mode === "add" },
+  );
+  const accommodationQuery = useTourismContentList(
+    {
+      keyword: keyword.trim() || undefined,
+      type: keyword.trim() ? undefined : activeListType,
+      contentTypeId: ACCOMMODATION_CONTENT_TYPE_ID,
+      capacitySatisfied: true,
+      visitMonth,
+      participantCount,
+      lDongSignguCd: sigunguCode ?? undefined,
+      page: page - 1,
+      size: ACCOMMODATION_PAGE_SIZE,
+    },
+    { enabled: mode === "accommodation" },
+  );
+  const { data, isPending, isError, error } =
+    mode === "add" ? placesQuery : accommodationQuery;
 
-  // 숙소 변경은 지금 이 자리의 숙소를 다시 후보로 보여줄 이유가 없어 기존처럼
-  // 이미 담긴 콘텐츠를 목록에서 제외합니다. 장소 추가는 지시대로 목록에 그대로
-  // 두고 각 행에 등록 여부만 내려줘 "등록됨" 비활성 버튼으로 표시합니다.
+  // 숙소 변경은 지금 이 자리의 숙소를 다시 후보로 보여줄 이유가 없어 이미
+  // 담긴 콘텐츠를 목록에서 제외하고, 팀 논의로 캠핑은 숙소로 지정할 수 없게
+  // 돼 캠핑(`AC05`)도 같이 제외합니다 — 일반 목록 API엔 이 둘을 뺄 파라미터가
+  // 없어 클라이언트 측에서 한 번 더 거릅니다. 장소 추가는 `/places`가 이미
+  // 축제·숙소를 서버에서 빼주므로 추가 필터 없이 그대로 쓰고, 각 행엔 등록
+  // 여부만 내려줘 "등록됨" 비활성 버튼으로 표시합니다.
   const items =
     mode === "accommodation"
       ? (data?.items ?? []).filter(
-          (item) => !existingContentIds.has(item.contentId),
+          (item) =>
+            !existingContentIds.has(item.contentId) &&
+            item.category?.code !== CAMPING_CATEGORY_CODE,
         )
       : (data?.items ?? []);
 
@@ -270,10 +307,11 @@ export function PlanDetailAddContentModal({
         )}
 
         {/* 디자이너 UI 전달 전까지의 임시 구현 — plan-design-detail-modal.tsx의
-            안내 문구와 같은 스타일 (checklist/team-review-pending.md T-9). */}
+            안내 문구와 같은 스타일. 백엔드 PR #51 이후 총합 상한이 없어져
+            일자별 8개 상한 문구로 표시합니다. */}
         {mode === "add" && isAddContentFull && (
           <p className="text-body-small pt-3 text-center text-zinc-500">
-            최대 {MAX_SELECTED_CONTENT_COUNT}개까지 담을 수 있습니다.
+            하루 최대 {MAX_CONTENTS_PER_DAY}개까지 담을 수 있습니다.
           </p>
         )}
 
