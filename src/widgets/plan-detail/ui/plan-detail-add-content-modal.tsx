@@ -19,10 +19,7 @@ import type {
   TourismListType,
 } from "@/entities/tourism-content/model/types";
 
-import {
-  ACCOMMODATION_CONTENT_TYPE_ID,
-  CAMPING_CATEGORY_CODE,
-} from "../model/plan-detail-helpers";
+import { ACCOMMODATION_CONTENT_TYPE_ID } from "../model/plan-detail-helpers";
 import { MAX_CONTENTS_PER_DAY } from "../model/use-plan-edit";
 
 import {
@@ -172,17 +169,16 @@ export function PlanDetailAddContentModal({
     mode === "add" ? placesQuery : accommodationQuery;
 
   // 숙소 변경은 지금 이 자리의 숙소를 다시 후보로 보여줄 이유가 없어 이미
-  // 담긴 콘텐츠를 목록에서 제외하고, 팀 논의로 캠핑은 숙소로 지정할 수 없게
-  // 돼 캠핑(`AC05`)도 같이 제외합니다 — 일반 목록 API엔 이 둘을 뺄 파라미터가
-  // 없어 클라이언트 측에서 한 번 더 거릅니다. 장소 추가는 `/places`가 이미
-  // 축제·숙소를 서버에서 빼주므로 추가 필터 없이 그대로 쓰고, 각 행엔 등록
-  // 여부만 내려줘 "등록됨" 비활성 버튼으로 표시합니다.
+  // 담긴 콘텐츠를 목록에서 제외합니다. 캠핑(`AC05`)은 예전엔 여기서 클라이언트
+  // 필터로 한 번 더 걸렀지만, 실 API로 `contentTypeId=32`를 조회해보니 캠핑은
+  // 애초에 레포츠(`28`)로 분류돼 있어 이 조회에 섞여 나오지 않았습니다(사용자
+  // 확인, checklist/backend-pending.md C-4) — 필터를 걷어냈습니다. 장소 추가는
+  // `/places`가 이미 축제·숙소를 서버에서 빼주므로 추가 필터 없이 그대로 쓰고,
+  // 각 행엔 등록 여부만 내려줘 "등록됨" 비활성 버튼으로 표시합니다.
   const items =
     mode === "accommodation"
       ? (data?.items ?? []).filter(
-          (item) =>
-            !existingContentIds.has(item.contentId) &&
-            item.category?.code !== CAMPING_CATEGORY_CODE,
+          (item) => !existingContentIds.has(item.contentId),
         )
       : (data?.items ?? []);
 
