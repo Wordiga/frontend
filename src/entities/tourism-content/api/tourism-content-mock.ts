@@ -19,15 +19,7 @@ import type {
   TourismContentListResponse,
   TourismContentSummary,
   TourismFestivalsParams,
-  TourismPlacesParams,
 } from "../model/types";
-
-/** 축제·행사. `getMockTourismPlaces`가 제외합니다. */
-const FESTIVAL_CONTENT_TYPE_ID = "15";
-/** 숙박. `getMockTourismPlaces`가 제외합니다. 숙소 변경 모달은 다시
- * `contentTypeId`+`capacitySatisfied`로 일반 목록(`getMockTourismContentList`)을
- * 조회하므로 여기선 "장소 추가"에서 뺄 때만 씁니다. */
-const LODGING_CONTENT_TYPE_ID = "32";
 
 /**
  * 🔴 임시 목 데이터 — 백엔드 전체 목 모드 (docs/problem/backend-full-mock-mode.md)
@@ -176,28 +168,6 @@ export function getMockTourismFestivals(
     totalCount: items.length,
     totalPages: Math.ceil(items.length / size),
   });
-}
-
-/**
- * 일정 편집 "장소 추가" 목록 조회 목 (api-spec.md "일정 편집 장소 목록 조회",
- * 백엔드 PR #53). 실 API처럼 일반 목록을 그대로 가져온 뒤 축제·숙소를 한 번 더
- * 걸러냅니다 — 실 백엔드도 같은 방식(페이지를 먼저 채운 뒤 제외)이라, 축제·숙소가
- * 섞인 페이지는 화면에 페이지 크기보다 적게 보일 수 있는 것까지 동일하게 재현됩니다.
- */
-export function getMockTourismPlaces(
-  params: TourismPlacesParams = {},
-): Promise<TourismContentListResponse> {
-  return getMockTourismContentList({
-    ...params,
-    type: params.type ?? "POPULAR",
-  }).then((response) => ({
-    ...response,
-    items: response.items.filter(
-      (item) =>
-        item.contentTypeId !== FESTIVAL_CONTENT_TYPE_ID &&
-        item.contentTypeId !== LODGING_CONTENT_TYPE_ID,
-    ),
-  }));
 }
 
 export function getMockTourismContentDetail(
