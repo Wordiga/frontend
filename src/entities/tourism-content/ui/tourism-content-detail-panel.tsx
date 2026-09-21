@@ -21,6 +21,7 @@ import {
 
 import { TourismContentDetailInfo } from "./tourism-content-detail-info";
 import { TourismContentGalleryGrid } from "./tourism-content-gallery-grid";
+import { TourismContentNearbyFestivalList } from "./tourism-content-nearby-festival-list";
 import { TourismContentRoomList } from "./tourism-content-room-list";
 import { TourismContentSatisfactionNotice } from "./tourism-content-satisfaction-notice";
 
@@ -50,6 +51,13 @@ interface Props {
   isAuthPending?: boolean;
   /** 비로그인 상태에서 만족도 카드를 눌렀을 때 (예: 로그인 모달 열기). */
   onLoginClick?: () => void;
+  /**
+   * "근처 축제 정보" 섹션에 쓸, 사용자가 실제로 입력한 방문 월(`YYYY-MM`).
+   * 화면마다 소스가 달라(검색바 조건 vs 저장된 일정) 호출부가 조립해 넘깁니다.
+   * 오늘 날짜로 대체하는 `resolveVisitMonth()` 폴백을 거치지 않은 원본 값이어야
+   * 합니다 — 없으면 그 섹션이 API 호출 없이 숨겨집니다.
+   */
+  visitMonth: string | null;
 }
 
 /**
@@ -86,6 +94,7 @@ export function TourismContentDetailPanel({
   isAuthenticated,
   isAuthPending,
   onLoginClick,
+  visitMonth,
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
@@ -239,6 +248,12 @@ export function TourismContentDetailPanel({
                   </p>
                 </div>
               )}
+
+              <TourismContentNearbyFestivalList
+                theme={content.theme}
+                lDongSignguCd={content.lDongSignguCd}
+                visitMonth={visitMonth}
+              />
             </div>
           </>
         )}

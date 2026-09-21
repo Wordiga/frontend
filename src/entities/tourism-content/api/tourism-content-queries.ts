@@ -1,10 +1,11 @@
 "use client";
 
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueries, useQuery } from "@tanstack/react-query";
 
 import type {
   TourismContentDetailParams,
   TourismContentListParams,
+  TourismFestivalsParams,
 } from "../model/types";
 
 import {
@@ -12,6 +13,7 @@ import {
   getTourismCategories,
   getTourismContentDetail,
   getTourismContentList,
+  getTourismFestivals,
 } from "./tourism-content-api";
 
 /**
@@ -39,6 +41,14 @@ export const tourismContentKeys = {
     [...tourismContentKeys.details(), contentId, params] as const,
   sigungu: () => [...tourismContentKeys.all, "sigungu"] as const,
   categories: () => [...tourismContentKeys.all, "categories"] as const,
+  /**
+   * 축제 카드는 위시 하트 버튼이 없어 `useToggleWishlist`의 낙관적 업데이트
+   * 대상(`lists()`)에 들 필요가 없습니다 — `sigungu()`/`categories()`와 같은
+   * 층위에 둡니다.
+   */
+  festivals: () => [...tourismContentKeys.all, "festivals"] as const,
+  festival: (params: TourismFestivalsParams) =>
+    [...tourismContentKeys.festivals(), params] as const,
 };
 
 interface UseTourismContentListOptions {
@@ -134,5 +144,38 @@ export function useTourismCategories() {
     queryKey: tourismContentKeys.categories(),
     queryFn: () => getTourismCategories(),
     staleTime: Infinity,
+  });
+}
+
+interface UseTourismFestivalsOptions {
+  /** `visitMonth`·`lDongSignguCd`가 없으면 필수 파라미터 없이 호출하지 않도록 false로 둡니다. */
+  enabled?: boolean;
+}
+
+/** 콘텐츠 상세 모달의 "근처 축제 정보" 섹션 전용. */
+export function useTourismFestivals(
+  params: TourismFestivalsParams,
+  { enabled = true }: UseTourismFestivalsOptions = {},
+) {
+  return useQuery({
+    queryKey: tourismContentKeys.festival(params),
+    queryFn: () => getTourismFestivals(params),
+    enabled,
+  });
+}
+
+/**
+ * 콘텐츠 여러 개의 상세를 병렬로 가져옵니다. "근처 축제 정보" 카드마다 기간·장소
+ * (`intro.eventStartDate`/`eventEndDate`/`eventPlace`)를 채우는 데 씁니다 —
+ * `/festivals` 목록 응답에는 없고 상세 조회에만 있는 필드라 항목별로 다시 불러야
+ * 합니다. `tourismContentKeys.detail()`을 그대로 재사용해 이미 열어본 콘텐츠는
+ * 캐시를 그대로 씁니다.
+ */
+export function useTourismContentDetails(contentIds: string[]) {
+  return useQueries({
+    queries: contentIds.map((contentId) => ({
+      queryKey: tourismContentKeys.detail(contentId),
+      queryFn: () => getTourismContentDetail(contentId),
+    })),
   });
 }

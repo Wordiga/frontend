@@ -398,7 +398,7 @@ function toDetailLine(text: string): DetailRowLine {
  * (api-spec은 LocalDate로 적혀 있지만 실응답은 문자열). `2026.10.01`로 바꾸고,
  * 형식이 다르면 원문 그대로 둡니다.
  */
-function formatCompactDate(value: string) {
+export function formatCompactDate(value: string) {
   const match = value.trim().match(/^(\d{4})(\d{2})(\d{2})$/);
   return match ? `${match[1]}.${match[2]}.${match[3]}` : value;
 }

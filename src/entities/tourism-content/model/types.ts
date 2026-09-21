@@ -152,6 +152,16 @@ export interface TourismContentListParams {
   size?: number;
 }
 
+/** 축제·행사 목록 조회 파라미터 (api-spec.md "축제·행사 목록 조회"). */
+export interface TourismFestivalsParams {
+  /** 필수. YYYY-MM. 없으면 백엔드가 400을 반환합니다. */
+  visitMonth: string;
+  lDongSignguCd?: string;
+  page?: number;
+  /** 1~50. 기본 20. */
+  size?: number;
+}
+
 /**
  * 콘텐츠 상세 조회 응답 (api-spec.md "2. 관광 콘텐츠 통합 상세 조회").
  *

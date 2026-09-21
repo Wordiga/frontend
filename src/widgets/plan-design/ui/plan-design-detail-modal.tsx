@@ -17,6 +17,8 @@ interface Props {
   regionName: string | null;
   onClose: () => void;
   onUnauthenticatedWish?: () => void;
+  /** "근처 축제 정보" 섹션용 — 검색바에서 사용자가 실제로 고른 방문 월. */
+  visitMonth: string | null;
 }
 
 /**
@@ -30,6 +32,7 @@ export function PlanDesignDetailModal({
   regionName,
   onClose,
   onUnauthenticatedWish,
+  visitMonth,
 }: Props) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isAuthPending = useAuthStore((state) => !state.isHydrated);
@@ -76,6 +79,7 @@ export function PlanDesignDetailModal({
       regionName={regionName}
       onClose={onClose}
       actionSlot={addToPlanButton}
+      visitMonth={visitMonth}
       isAuthenticated={isAuthenticated}
       isAuthPending={isAuthPending}
       onLoginClick={onUnauthenticatedWish}

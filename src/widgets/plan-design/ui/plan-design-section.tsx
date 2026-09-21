@@ -403,6 +403,7 @@ export function PlanDesignSection({
                     regionName={getRegionName(selectedContent)}
                     onClose={() => setSelectedContentId(null)}
                     onUnauthenticatedWish={onUnauthenticatedWish}
+                    visitMonth={searchCondition.month}
                   />
                 )}
               </AnimatePresence>

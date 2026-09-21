@@ -18,6 +18,7 @@ import type {
   TourismContentListParams,
   TourismContentListResponse,
   TourismContentSummary,
+  TourismFestivalsParams,
 } from "../model/types";
 
 /**
@@ -134,6 +135,38 @@ export function getMockTourismContentList(
     hasNext: start + size < sorted.length,
     totalCount: isPaginated ? sorted.length : null,
     totalPages: isPaginated ? Math.ceil(sorted.length / size) : null,
+  });
+}
+
+/**
+ * 축제·행사 목록 조회 (api-spec.md "축제·행사 목록 조회")
+ *
+ * 실 API와 달리 키워드·테마·카테고리 필터는 지원하지 않습니다(스펙에 없음).
+ */
+export function getMockTourismFestivals(
+  params: TourismFestivalsParams,
+): Promise<TourismContentListResponse> {
+  const { lDongSignguCd, page = 0, size = 20 } = params;
+
+  let items = MOCK_CONTENTS.filter((item) => item.contentTypeId === "15");
+
+  if (lDongSignguCd) {
+    items = items.filter((item) => item.lDongSignguCd === lDongSignguCd);
+  }
+
+  const start = page * size;
+  const isLoggedIn = isMockLoggedIn();
+
+  return mockDelay({
+    items: items.slice(start, start + size).map((item) => ({
+      ...item,
+      isWished: isLoggedIn && isMockContentWished(item.contentId),
+    })),
+    page,
+    size,
+    hasNext: start + size < items.length,
+    totalCount: items.length,
+    totalPages: Math.ceil(items.length / size),
   });
 }
 

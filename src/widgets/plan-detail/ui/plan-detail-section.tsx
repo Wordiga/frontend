@@ -272,6 +272,7 @@ export function PlanDetailSection({ planId }: Props) {
                   edit.addContent(content);
                   setDetailContent(null);
                 }}
+                visitMonth={plan.visitMonth}
               />
             )}
           </AnimatePresence>
@@ -315,6 +316,7 @@ export function PlanDetailSection({ planId }: Props) {
                   setDetailContent(null);
                 }}
                 positionClassName="top-[7.5rem] bottom-4 left-4"
+                visitMonth={plan.visitMonth}
               />
             )}
           </AnimatePresence>

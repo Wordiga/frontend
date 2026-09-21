@@ -20,6 +20,8 @@ interface Props {
    * 그대로 전달합니다(기본값은 `TourismContentDetailPanel`의 `inset-y-4
    * left-4`). */
   positionClassName?: string;
+  /** "근처 축제 정보" 섹션용 — 이 일정의 방문 월(`plan.visitMonth`). */
+  visitMonth: string | null;
 }
 
 /**
@@ -37,6 +39,7 @@ export function PlanDetailContentDetailModal({
   isFull,
   onAdd,
   positionClassName,
+  visitMonth,
 }: Props) {
   // 이 화면(/plans/[planId])은 AuthGuard로 감싸여 있어 로그인 상태 확정
   // 전에는 렌더되지 않습니다 — isAuthPending/onLoginClick을 따로 넘길
@@ -63,6 +66,7 @@ export function PlanDetailContentDetailModal({
       onClose={onClose}
       actionSlot={addButton}
       positionClassName={positionClassName}
+      visitMonth={visitMonth}
       isAuthenticated={isAuthenticated}
       wishlistSlot={
         <WishlistButton

@@ -8,6 +8,7 @@ import type {
   TourismContentDetailResponse,
   TourismContentListParams,
   TourismContentListResponse,
+  TourismFestivalsParams,
 } from "../model/types";
 
 // ⚠️ [임시] 백엔드 전체 목 모드 동안만 쓰는 임시 경로입니다.
@@ -19,6 +20,7 @@ import {
   getMockTourismCategories,
   getMockTourismContentDetail,
   getMockTourismContentList,
+  getMockTourismFestivals,
 } from "./tourism-content-mock";
 
 /**
@@ -51,6 +53,21 @@ export function getTourismContentDetail(
 
   return api.get<TourismContentDetailResponse>(
     `/api/v1/tourism/contents/${contentId}`,
+    { params: { ...params }, optionalAuth: true },
+  );
+}
+
+/**
+ * 축제·행사 목록 조회 (api-spec.md "축제·행사 목록 조회")
+ *
+ * `GET /api/v1/tourism/contents/festivals` — 인증 불필요. `visitMonth`는 필수이며,
+ * 없으면 백엔드가 400을 반환하므로 호출 전에 값이 있는지 반드시 확인해야 합니다.
+ */
+export function getTourismFestivals(params: TourismFestivalsParams) {
+  if (env.useMockApi) return getMockTourismFestivals(params);
+
+  return api.get<TourismContentListResponse>(
+    "/api/v1/tourism/contents/festivals",
     { params: { ...params }, optionalAuth: true },
   );
 }
