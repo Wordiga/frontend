@@ -17,7 +17,10 @@ import { resolveRegionName } from "@/entities/tourism-content/lib/region-name";
 import { resolveVisitMonth } from "@/entities/tourism-content/lib/visit-month";
 import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
 
-import { toAgeGroupCodes } from "@/features/generate-plan/lib/search-condition-mapper";
+import {
+  toAgeGroupCodes,
+  toStayDays,
+} from "@/features/generate-plan/lib/search-condition-mapper";
 import type { WorkshopSearchCondition } from "@/features/generate-plan/model/types";
 
 import {
@@ -168,6 +171,12 @@ export function PlanDesignSection({
       participantCount: isStayTab
         ? (searchCondition.peopleCount ?? undefined)
         : undefined,
+      // 숙소 만족도(stayFitScore)가 체류 일수에 좌우돼 상세 조회와 값이
+      // 어긋나지 않도록 STAY 탭에서만 같이 보냅니다 (checklist/backend-pending.md C-2).
+      stayDays:
+        isStayTab && searchCondition.stayType
+          ? toStayDays(searchCondition.stayType)
+          : undefined,
       lDongSignguCd: sigunguCode ?? undefined,
       // 백엔드 `page`는 0부터입니다. 화면은 1부터 세므로 여기서 한 번만 변환합니다.
       page: page - 1,

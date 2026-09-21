@@ -31,6 +31,7 @@ const mockContents: TourismContentSummary[] = Array.from(
     category: { code: "HS", name: "역사관광" },
     recommendationScore: 90 - index,
     satisfaction: null,
+    satisfactionScore: null,
     isWished: false,
     estimatedCost: 0,
     cost: null,

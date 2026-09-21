@@ -76,6 +76,7 @@ export default function ContentDetailPage() {
       category: null,
       recommendationScore: 0,
       satisfaction: detail.satisfaction,
+      satisfactionScore: detail.satisfaction?.totalScore ?? null,
       isWished: detail.isWished ?? false,
       // 상세 조회 응답엔 estimatedCost/cost가 없어 각각 0/null로 둡니다 — 카드 표시
       // 정확성보다 장바구니 담기 동작을 우선한 임시값입니다.

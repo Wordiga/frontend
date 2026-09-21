@@ -47,6 +47,10 @@ interface Props {
   visitMonth: string;
   /** 숙소 변경의 `capacitySatisfied` 계산에 쓰는 참가 인원. */
   participantCount: number;
+  /** 이 일정의 체류 일수(`plan.stayDays`). 숙소 변경 목록의 `stayDays` 파라미터로
+   * 그대로 전달해 상세 조회 `satisfaction.totalScore`와 값이 어긋나지 않게 합니다
+   * (checklist/backend-pending.md C-2). */
+  stayDays: number;
   /**
    * 이 일정이 속한 시군구 코드. 시군구 필터의 **초기값**으로만 씁니다(백엔드
    * PR #47 프론트 가이드 — docs/issue/2026-09-12-backend-pr47-review.md 4번).
@@ -110,6 +114,7 @@ export function PlanDetailAddContentModal({
   currentAccommodationId,
   visitMonth,
   participantCount,
+  stayDays,
   lDongSignguCd,
   isAddContentFull,
   existingContentIds,
@@ -156,6 +161,7 @@ export function PlanDetailAddContentModal({
       capacitySatisfied: true,
       visitMonth,
       participantCount,
+      stayDays,
       lDongSignguCd: sigunguCode ?? undefined,
       page: page - 1,
       size: ACCOMMODATION_PAGE_SIZE,

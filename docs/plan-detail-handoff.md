@@ -647,6 +647,14 @@ PC에서 이틀간 진행한 37커밋(`39b3b8b`~`d649da4`)을 화면별로 묶�
 같은 PR에서 `AiPlanRequest`(AI 서버로 가는 요청)에도 실내외·후보 변경이 있었지만
 프론트 계약과는 무관합니다.
 
+**2026-09-21 `stayDays`·`satisfactionScore` 반영 완료** — 위 표 2·3행 전부 끝냈습니다.
+`stayDays`는 `search-condition-mapper.ts`에 `toStayDays()`를 export해 규칙을 한 곳에
+모으고, `/plan` 숙소 탭·숙소 변경 모달(호출부가 `plan.stayDays`를 그대로 넘김) 양쪽에
+실어 보내도록 고쳤습니다. 3행의 "적합도 표시 소스 통일"은 사용자 확인 결과
+`recommendationScore`가 백엔드 내부 정렬용일 뿐 화면 표시용이 아니라고 해, 장소추가
+row도 `/plan` 카드와 같은 `satisfaction.totalScore`로 통일했습니다 — 자세한 내용은
+`checklist/backend-pending.md` C-2·C-3.
+
 ### 실 API 재검증이 필요한 것 (지금까지 mock으로만 확인)
 
 - PERSONALIZED 구획의 하트 표시(A-4 해결 후 실기기 미확인)

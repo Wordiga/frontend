@@ -363,19 +363,36 @@ code.go.kr, 웹 검색으로 개별 대조)와 백엔드 자체 테스트 데이
   "우천시 추천" 서브 콘텐츠 줄(Figma node-id=1649-15711). 인증 필수·본인 일정만(404)
 - **선행**: 기획 지시(어느 후보를 보여줄지·클릭 시 동작)
 
-### ☐ C-2. 목록 API `stayDays` 파라미터(1~3)
+### ~~C-2. 목록 API `stayDays` 파라미터(1~3)~~ — 프론트 반영 완료 (2026-09-21)
 
-- **반영하면**: `TourismContentListParams`에 `stayDays?: number` 추가,
-  `plan-design-section.tsx`(`/plan` 목록)·`plan-detail-add-content-modal.tsx`(숙소 변경)에서
-  검색바 `stayType` → `stayNights + 1`(`search-condition-mapper.ts`와 같은 규칙)로 전달.
-  안 보내면 백엔드 기본값으로 계산돼 상세 `satisfaction.totalScore`와 목록 값이 어긋날 수 있음
+`TourismContentListParams`에 `stayDays?: number` 추가. 검색바 `stayType` →
+`stayDays`(체류 일수) 변환 규칙을 `search-condition-mapper.ts`의 `toStayDays()`로
+export해 한 곳에만 두고, `plan-design-section.tsx`(`/plan` 숙소 탭)·
+`plan-detail-add-content-modal.tsx`(숙소 변경, 호출부가 `plan.stayDays`를 그대로
+prop으로 전달)에서 재사용합니다. 숙소 탭이 아닌 다른 탭·추천 구획은 보내지 않습니다
+(체류일수 만족도는 숙박에만 의미 있음). mock은 `stayDays` 파라미터를 받되 점수 계산에
+반영하지 않습니다(정적 시드 데이터라 실제로 달라질 값이 없음) — 실 API 연동 시
+`satisfaction.totalScore`와 목록 값이 일치하는지 재확인 권장.
 
-### ☐ C-3. 목록 `items[].satisfactionScore`(nullable)
+- **관련 코드**: [search-condition-mapper.ts](../../src/features/generate-plan/lib/search-condition-mapper.ts)
+  (`toStayDays`), [plan-design-section.tsx](../../src/widgets/plan-design/ui/plan-design-section.tsx),
+  [plan-detail-add-content-modal.tsx](../../src/widgets/plan-detail/ui/plan-detail-add-content-modal.tsx),
+  [plan-detail-section.tsx](../../src/widgets/plan-detail/ui/plan-detail-section.tsx)
 
-- **반영하면**: `TourismContentSummary.satisfactionScore: number | null` 추가. 적합도 표시
-  소스가 지금 두 갈래(`/plan` 카드 `FitScore` = `satisfaction.totalScore`, 장소추가 row =
-  `recommendationScore`)라 어느 값을 "워크샵 적합도 %"로 쓸지 기획과 통일 필요
-- **관련 코드**: [plan-design-content-list.tsx](../../src/widgets/plan-design/ui/plan-design-content-list.tsx),
+### ~~C-3. 목록 `items[].satisfactionScore`(nullable)~~ — 반영 완료 (2026-09-21)
+
+`TourismContentSummary.satisfactionScore: number | null` 추가(mock은
+`satisfaction?.totalScore ?? null`로 동일하게 채움). **적합도 표시 소스 통일 — 사용자
+확인(2026-09-21): `recommendationScore`는 백엔드가 목록 정렬에 내부적으로 쓰는 값일
+뿐 화면 표시용이 아님.** 장소추가 row(`plan-detail-add-content-row.tsx`)가 쓰던
+`recommendationScore`를 `satisfaction.totalScore`로 바꿔 `/plan` 카드(`FitScore`)와
+소스를 통일했습니다(둘 다 `content.satisfaction` 존재 여부로 렌더 여부를 판단).
+새로 추가한 `satisfactionScore` 필드는 `satisfaction.totalScore`와 같은 값이라 아직
+소비하는 화면은 없습니다.
+
+- **관련 코드**: [types.ts](../../src/entities/tourism-content/model/types.ts),
+  [tourism-catalog.ts](../../src/shared/api/mock/tourism-catalog.ts),
+  [plan-design-content-list.tsx](../../src/widgets/plan-design/ui/plan-design-content-list.tsx),
   [plan-detail-add-content-row.tsx](../../src/widgets/plan-detail/ui/plan-detail-add-content-row.tsx)
 
 ### ☐ C-4. 캠핑(`AC05`) 서버 전면 제외 — 프론트 클라이언트 필터 정리

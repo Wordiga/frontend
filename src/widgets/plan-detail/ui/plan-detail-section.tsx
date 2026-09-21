@@ -255,6 +255,7 @@ export function PlanDetailSection({ planId }: Props) {
                 currentAccommodationId={changeTargetAccommodationId}
                 visitMonth={plan.visitMonth}
                 participantCount={plan.participantCount}
+                stayDays={plan.stayDays}
                 lDongSignguCd={planRegionCode}
                 isAddContentFull={edit.isAddContentFull}
                 existingContentIds={existingContentIds}
@@ -300,6 +301,7 @@ export function PlanDetailSection({ planId }: Props) {
                 currentAccommodationId={currentAccommodationId}
                 visitMonth={plan.visitMonth}
                 participantCount={plan.participantCount}
+                stayDays={plan.stayDays}
                 lDongSignguCd={planRegionCode}
                 isAddContentFull={edit.isAddContentFull}
                 existingContentIds={existingContentIds}
