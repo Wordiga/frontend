@@ -297,31 +297,44 @@ code.go.kr, 웹 검색으로 개별 대조)와 백엔드 자체 테스트 데이
   [plan-detail-section.tsx](../../src/widgets/plan-detail/ui/plan-detail-section.tsx),
   [plan-queries.ts](../../src/entities/plan/api/plan-queries.ts)
 
-### ☐ A-15. `PUT /plans/{planId}/contents`가 이전 콘텐츠(predecessor)가 바뀐 경우에도 `travelTimeMinutes`/`travelDistanceMeters`를 그대로 보존해서 내려줌
+### ~~A-15. `PUT /plans/{planId}/contents`가 이전 콘텐츠(predecessor)가 바뀐 경우에도 `travelTimeMinutes`/`travelDistanceMeters`를 그대로 보존해서 내려줌~~ — 해결됨 (백엔드 PR #51, 커밋 `53051ce`)
 
-`PlanService.updateContents()`(2026-09-16 커밋 `b670886`)가 콘텐츠ID로 기존 값을
-보존하는 로직(`copyDetailsFrom`)을 도입해 시간·비용이 편집 후에도 안 사라지게 된 건
-맞는데, **`travelTimeMinutes`/`travelDistanceMeters`("이전 콘텐츠로부터의 이동시간·
-거리")만큼은 다른 필드와 성격이 달라 문제가 됩니다** — 이 값은 "그 콘텐츠 자체의
-속성"이 아니라 "바로 앞 콘텐츠와의 관계"에서 나오는 값이라, 순서변경·삭제로 이전
-콘텐츠가 바뀌면 콘텐츠ID가 같아도 값 자체가 틀려집니다.
+`PlanService.updateContents()`가 이제 콘텐츠별로 새 이전 콘텐츠(제출된 `contentIds`
+배열 기준 바로 앞 요소)와 예전 이전 콘텐츠(`ExistingContent.previousContentId()`)를
+비교해서, 둘이 다르면 `PlanContent.clearTravel()`로 `travelTimeMinutes`/
+`travelDistanceMeters`만 `null`로 초기화합니다(다른 필드는 `copyDetailsFrom`으로 그대로
+보존). 요청했던 내용 그대로 구현됨.
 
-- **재현**: A(관광지) → B(음식점) → C(카페) 순서에서 B가 "A로부터 10분"이었다고
-  할 때, A → C → B로 순서를 바꾸면 B는 이제 C 바로 뒤에 오는데 응답엔 여전히
-  "A로부터 10분"(예전 값)이 그대로 내려옵니다. 실제로는 C→B 거리가 다른데도요.
-- **요청할 것**: `copyDetailsFrom`에서 콘텐츠ID가 같아도, 그 콘텐츠의 새 이전
-  콘텐츠(제출된 `contentIds` 배열 기준 바로 앞 요소)가 예전 이전 콘텐츠와 다르면
-  `travelTimeMinutes`/`travelDistanceMeters`만 `null`로 초기화해주세요(다른
-  필드는 그대로 보존 유지). 이후 AI 재계산 없이도 프론트가 "값을 아직 모름" 상태로
-  자연스럽게 보여줄 수 있습니다.
-- **막힌 것**: 뷰 모드의 콘텐츠 카드 사이 이동시간 pill(`PlanDetailTimeCard`)이
-  순서변경·삭제 후에도 계속 (틀린 값으로) 표시됨.
-- **현재 프론트 동작**: mock은 이 규칙을 직접 재현해서 정확하게 동작합니다
-  ([plan-mock.ts](../../src/entities/plan/api/plan-mock.ts)의
-  `putMockPlanContents`, `buildPredecessorQueues`) — 실 API로 전환하면 백엔드가
-  이 항목을 고치기 전까지는 mock과 다르게 틀린 이동시간이 보일 수 있습니다.
+- **막혔던 것**: 뷰 모드의 콘텐츠 카드 사이 이동시간 pill(`PlanDetailTimeCard`)이
+  순서변경·삭제 후에도 계속 (틀린 값으로) 표시되던 문제 — 이제 실 API로도 해소됨.
+- **현재 프론트 동작**: mock([plan-mock.ts](../../src/entities/plan/api/plan-mock.ts)의
+  `putMockPlanContents`, `buildPredecessorQueues`)이 이미 같은 규칙을 재현하고
+  있었고, 백엔드가 그 규칙을 그대로 따라와 mock과 실 API 동작이 일치합니다.
 - **관련 코드**: [plan-detail-day-list.tsx](../../src/widgets/plan-detail/ui/plan-detail-day-list.tsx)
   (이동시간 pill 렌더링), [plan-mock.ts](../../src/entities/plan/api/plan-mock.ts)
+
+### ☐ A-16. "장소 추가"/"숙소 변경" 목록이 페이지당 요청한 개수(10개)만큼 안 채워질 때가 있음
+
+`GET /tourism/contents/places`와 "숙소 변경"이 쓰는 `GET /tourism/contents?contentTypeId=32&capacitySatisfied=true`
+둘 다 **서버가 먼저 페이지를 다 채운 뒤에 축제·숙소(또는 수용 불가 숙박)를 걸러내는
+방식**이라(`TourismContentService.getPlaces()`의 `excludeContentTypes()` 참고), 그렇게
+걸러지는 항목이 섞인 페이지는 화면에 `size`로 요청한 개수보다 적게 보입니다. 프론트
+"숙소 변경"에서 캠핑(`AC05`)을 한 번 더 클라이언트 필터로 거르는 것도 같은 이유로 같은
+증상을 만듭니다([plan-detail-add-content-modal.tsx](../../src/widgets/plan-detail/ui/plan-detail-add-content-modal.tsx)).
+
+- **재현**: "장소 추가" 모달에서 페이지 크기(10)를 요청했는데 그 페이지에 축제·숙소가
+  여러 개 섞여 있으면, 실제로 화면에 뜨는 카드가 10개보다 적습니다. 다음 페이지로
+  넘어가면 다시 채워질 수도, 또 모자랄 수도 있습니다.
+- **요청할 것**: `GET /tourism/contents`(또는 `/places`)에 타입을 제외하고 조회할 수
+  있는 파라미터(예: `excludeContentTypeId`)를 추가해서, 페이지네이션 전에 제외가
+  끝나도록 해주세요. `theme`를 다중값으로 확장하는 대안도 가능하지만, `theme` 코드가
+  늘어날 때마다 프론트가 "제외할 테마 빼고 나머지 전부"를 나열해야 해서 exclude
+  파라미터 쪽이 더 안전합니다.
+- **막힌 것**: 없음 — UI가 깨지진 않고 그냥 목록이 페이지 크기보다 짧게 보이는
+  정도라 급한 이슈는 아닙니다. 사용자 체감상 "가끔 개수가 들쭉날쭉하다" 정도.
+- **관련 코드**: [plan-detail-add-content-modal.tsx](../../src/widgets/plan-detail/ui/plan-detail-add-content-modal.tsx),
+  [tourism-content-mock.ts](../../src/entities/tourism-content/api/tourism-content-mock.ts)의
+  `getMockTourismPlaces`(같은 한계를 mock도 동일하게 재현)
 
 ---
 
