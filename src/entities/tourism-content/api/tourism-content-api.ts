@@ -9,11 +9,12 @@ import type {
   TourismContentListParams,
   TourismContentListResponse,
   TourismFestivalsParams,
+  TourismPlacesParams,
 } from "../model/types";
 
 // ⚠️ [임시] 백엔드 전체 목 모드 동안만 쓰는 임시 경로입니다.
 // 복구되면 `.env`의 NEXT_PUBLIC_USE_MOCK_API를 지우면 되고,
-// 완전히 걷어낼 때는 이 import와 아래 분기 4곳을 지우세요.
+// 완전히 걷어낼 때는 이 import와 아래 분기 5곳을 지우세요.
 // → docs/problem/backend-full-mock-mode.md
 import {
   getMockSigunguList,
@@ -21,6 +22,7 @@ import {
   getMockTourismContentDetail,
   getMockTourismContentList,
   getMockTourismFestivals,
+  getMockTourismPlaces,
 } from "./tourism-content-mock";
 
 /**
@@ -36,6 +38,26 @@ export function getTourismContentList(params: TourismContentListParams = {}) {
     params: { ...params },
     optionalAuth: true,
   });
+}
+
+/**
+ * 일정 편집 "장소 추가" 목록 조회 (api-spec.md "일정 편집 장소 목록 조회", 백엔드 PR #53)
+ *
+ * `GET /api/v1/tourism/contents/places` — 축제·숙소를 서버가 항상 제외합니다.
+ * 편집 페이지에서 숙소는 "변경"으로만 교체하는 설계라(`use-plan-edit.ts`의
+ * `replaceAccommodation`), 이 목록에 숙소가 섞여 "장소 추가"로 두 번째 숙소를
+ * 담을 수 있게 되면 `PUT /plans/{planId}/contents`가 뒤늦게 400으로 거부합니다.
+ */
+export function getTourismPlaces(params: TourismPlacesParams = {}) {
+  if (env.useMockApi) return getMockTourismPlaces(params);
+
+  return api.get<TourismContentListResponse>(
+    "/api/v1/tourism/contents/places",
+    {
+      params: { ...params },
+      optionalAuth: true,
+    },
+  );
 }
 
 /**
