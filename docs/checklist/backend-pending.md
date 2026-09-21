@@ -33,14 +33,20 @@
 `tourism-content-api.md` 파일은 `backend` 레포에 있어 삭제 여부는 백엔드
 담당자가 정할 일입니다(이 레포 작업 범위 아님).
 
-### ☐ A-4. `type=PERSONALIZED`에서 `isWished`가 항상 `false`인 버그 — 수정 일정
+### ~~A-4. `type=PERSONALIZED`에서 `isWished`가 항상 `false`인 버그~~ — 해결됨 (2026-09-21 확인, 백엔드 커밋 `9315847`)
 
-GitHub 이슈로 기록돼 있습니다 → [problem/personalized-iswished-backend-bug.md](../problem/personalized-iswished-backend-bug.md)
+`TourismContentService.getContentList()`의 `PERSONALIZED` 분기가 이제 `POPULAR`/`SEASONAL`과
+같은 `enrichMemberData()`로 감싸져 `wishRepository` 조회 결과로 `isWished`를 채웁니다
+(2026-09-18 커밋 `9315847` "fix: 개인화 추천 위시 여부 반영"). 자세한 내용은
+[problem/personalized-iswished-backend-bug.md](../problem/personalized-iswished-backend-bug.md).
 
-**2026-09-17부터 `/plan` 추천 탭이 로그인 시 이 타입을 실제로 호출합니다** — 기획이
-버그를 감수하고 먼저 붙이기로 결정해서, 착수 전 수정 조건 없이 진행했습니다. 지금은
-로그인 사용자가 개인화 구획에서 이미 찜한 콘텐츠도 빈 하트로 보이는 상태이니, 백엔드
-수정이 배포되면 별도 프론트 작업 없이 바로 정상화되는지 확인 필요.
+프론트 위젯들(`plan-design-detail-modal.tsx`·`plan-design-recommend-section.tsx`·
+`plan-design-content-list.tsx`)은 애초에 `content.isWished`를 타입별 분기 없이 그대로
+렌더링하고 있어 **위젯 코드 변경은 불필요**했습니다. 실제로 손 댄 곳은 버그를 그대로
+재현하던 mock뿐입니다 — `tourism-content-mock.ts`의 `getMockTourismContentList()`가
+`PERSONALIZED`일 때 `isWished`를 강제로 `false`로 덮어쓰던 분기를 제거해 다른 타입과
+동일하게 계산하도록 맞췄습니다. `entities/tourism-content/model/types.ts`의
+`TourismListType` 주석도 해결 상태로 갱신.
 
 ### ~~A-5. 콘텐츠 상세 조회(`GET /api/v1/tourism/contents/{contentId}`) 응답에 `isWished`를 줄 계획이 있는가?~~ — 해결됨 (2026-09-14)
 

@@ -1,9 +1,14 @@
-# 🔴 백엔드: `type=PERSONALIZED` 목록에서 `isWished`가 항상 `false`
+# ✅ 백엔드: `type=PERSONALIZED` 목록에서 `isWished`가 항상 `false` — 해결됨
 
-- **발견**: 2026-08-19 · **최종 확인**: 2026-08-20
+- **발견**: 2026-08-19 · **최종 확인**: 2026-08-20 · **해결 확인**: 2026-09-21
 - **2026-09-17부터 실사용 중** — `/plan` 추천 탭의 로그인 전용 개인화 구획이
   `type=PERSONALIZED`를 호출합니다(기획이 버그를 감수하고 진행하기로 결정)
 - **기록 위치**: 백엔드 GitHub 이슈
+- **해결**: 백엔드 커밋 `9315847`(2026-09-18, "fix: 개인화 추천 위시 여부 반영")가
+  `TourismContentService.getContentList()`의 `PERSONALIZED` 분기를 `POPULAR`/`SEASONAL`과
+  같은 `enrichMemberData()`로 감싸도록 고쳤습니다 — `wishRepository`에서 로그인 회원의
+  위시 목록을 조회해 `isWished`를 정확히 채웁니다. 아래 "코드로 확인한 원인" 절은
+  당시 상태를 남겨두는 기록입니다.
 
 ---
 
@@ -37,7 +42,11 @@
 
 ## 할 일
 
-- 백엔드 수정 배포 확인 → [checklist/backend-pending.md](../checklist/backend-pending.md) A-4
-- 수정 배포 후 `/plan` 추천 탭 개인화 구획에서 하트가 정상 표시되는지 재확인
+- ~~백엔드 수정 배포 확인~~ → [checklist/backend-pending.md](../checklist/backend-pending.md) A-4 해결됨
+- ~~프론트 mock의 버그 재현 로직 제거~~ — `tourism-content-mock.ts`의
+  `getMockTourismContentList()`가 `PERSONALIZED`일 때 `isWished`를 강제로 `false`로
+  덮어쓰던 분기를 제거함(2026-09-21)
+- ☐ 실 백엔드 연동 후 `/plan` 추천 탭 개인화 구획에서 하트가 정상 표시되는지 실기기 재확인
+  (지금까지는 코드·mock 기준 확인만 완료)
 - `TourismListType`에는 `PERSONALIZED`가 이미 추가되어 있습니다
   ([types.ts](../../src/entities/tourism-content/model/types.ts))

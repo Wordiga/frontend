@@ -111,8 +111,8 @@
   ([resolveVisitMonth](../../src/entities/tourism-content/lib/visit-month.ts))
 - `POPULAR` → `` `${지역}의 가장 인기있는 관광지` ``
 - 로그인 시 맨 앞에 `PERSONALIZED` 구획 추가 → `` `${닉네임}님이 좋아하실 것 같은 관광지` ``
-  (단, `type=PERSONALIZED`의 `isWished` 항상 `false` 버그는 아직 열려 있음 →
-  [problem/personalized-iswished-backend-bug.md](../problem/personalized-iswished-backend-bug.md))
+  (`type=PERSONALIZED`의 `isWished` 항상 `false` 버그는 2026-09-18 백엔드 커밋
+  `9315847`로 해결됨 → [problem/personalized-iswished-backend-bug.md](../problem/personalized-iswished-backend-bug.md))
 - "더 많은 관광지 찾아보기" 버튼은 이제 다른 탭으로 이동하지 않고, 같은 구획에 6개씩
   이어붙입니다(`useTourismContentSection`, `useInfiniteQuery`)
 - **관련 코드**: [plan-design-section.tsx](../../src/widgets/plan-design/ui/plan-design-section.tsx)의
