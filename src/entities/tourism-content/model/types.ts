@@ -85,9 +85,22 @@ export interface TourismContentSummary {
    * 정책에 없는 분류는 `null`.
    */
   category: CodeName | null;
+  /**
+   * 백엔드가 목록 정렬에 내부적으로 쓰는 값 — 화면 표시용이 아닙니다
+   * (2026-09-21 사용자 확인, checklist/backend-pending.md C-3). "워크샵 적합도 %"는
+   * `/plan` 카드·장소추가 row 모두 `satisfaction.totalScore`(또는 같은 값인
+   * `satisfactionScore`)를 씁니다.
+   */
   recommendationScore: number;
   /** 로그인 회원 기준 만족도. 원천 데이터가 모두 없으면 `null`. 비회원은 항상 `null`. */
   satisfaction: Satisfaction | null;
+  /**
+   * 목록 만족도 총점 (`satisfaction.totalScore`와 같은 값, 2026-09-21 백엔드
+   * PR #54로 목록 응답에 추가됨 — checklist/backend-pending.md C-3). 현재 화면들은
+   * 이미 있던 `satisfaction.totalScore`를 그대로 쓰고 있어 이 필드는 아직
+   * 소비하는 곳이 없습니다.
+   */
+  satisfactionScore: number | null;
   /** 현재 로그인 회원의 위시 등록 여부. 비회원은 항상 false. */
   isWished: boolean;
   /** 1인 예상 비용(원). 2026-09-12 백엔드 PR #47에서 추가된 필수 필드. */
@@ -133,6 +146,14 @@ export interface TourismContentListParams {
   lDongSignguCd?: string;
   /** `type=RELATED`일 때 기준이 되는 콘텐츠 ID. */
   referenceContentId?: string;
+  /**
+   * 체류 일수(1~3). 2026-09-21 백엔드 PR #54로 추가 — 안 보내면 백엔드
+   * 기본값으로 계산돼 상세 `satisfaction.totalScore`와 어긋날 수 있습니다
+   * (checklist/backend-pending.md C-2). 검색바 `stayType` →
+   * `toStayDays()`(`features/generate-plan/lib/search-condition-mapper.ts`)로
+   * 변환해 전달하세요.
+   */
+  stayDays?: number;
   /** `true`이면 참가 인원을 수용할 수 있는 숙박 콘텐츠만 반환합니다. */
   capacitySatisfied?: boolean;
   /**
