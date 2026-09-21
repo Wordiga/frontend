@@ -20,7 +20,10 @@ export function AccountSidebar() {
   const logout = useLogout();
 
   return (
-    <nav className="flex w-70 shrink-0 flex-col p-8" aria-label="계정 관리">
+    <nav
+      className="sticky top-16 flex w-70 shrink-0 flex-col self-start p-8"
+      aria-label="계정 관리"
+    >
       <span
         aria-current="page"
         className={cn(

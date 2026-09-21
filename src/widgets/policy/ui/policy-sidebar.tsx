@@ -14,7 +14,10 @@ interface Props {
 /** 정책 페이지 좌측 내비게이션. `AccountSidebar`와 동일한 스타일을 사용합니다. */
 export function PolicySidebar({ activeSlug }: Props) {
   return (
-    <nav className="flex w-70 shrink-0 flex-col p-8" aria-label="정책 페이지">
+    <nav
+      className="sticky top-16 flex w-70 shrink-0 flex-col self-start p-8"
+      aria-label="정책 페이지"
+    >
       {POLICIES.map((policy) => {
         const isActive = policy.slug === activeSlug;
 
