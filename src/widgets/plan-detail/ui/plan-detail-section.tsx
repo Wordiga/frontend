@@ -16,7 +16,6 @@ import {
 } from "@/entities/tourism-content/lib/region-name";
 import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
 
-import { findAccommodation } from "../model/plan-detail-helpers";
 import { useActiveDay } from "../model/use-active-day";
 import { usePlanEdit } from "../model/use-plan-edit";
 
@@ -77,6 +76,12 @@ export function PlanDetailSection({ planId }: Props) {
   const [addContentMode, setAddContentMode] = useState<AddContentMode | null>(
     null,
   );
+  // "변경" 버튼을 누른 그 숙소 카드의 contentId를 클릭 시점에 고정해둡니다 —
+  // editDays에서 매번 다시 찾으면(findAccommodation) 항상 "첫 번째로 발견된
+  // 숙소"만 나와서, 두 번째 숙소 카드의 "변경"을 눌러도 첫 번째 숙소가
+  // 바뀌는 오동작이 생깁니다.
+  const [changeTargetAccommodationId, setChangeTargetAccommodationId] =
+    useState<string | null>(null);
   const [detailContent, setDetailContent] =
     useState<TourismContentSummary | null>(null);
   // plan이 아직 없어도(로딩 중) hooks는 매 렌더 같은 순서로 불러야 해서 이 아래
@@ -109,8 +114,6 @@ export function PlanDetailSection({ planId }: Props) {
   // 일정생성 페이지 작업.txt "지도 마킹 업데이트는 장소 추가, 순서 변경, 삭제 시에만 반영").
   const mapDays = edit.isEditing ? edit.editDays : plan.days;
 
-  const currentAccommodationId =
-    findAccommodation(edit.editDays)?.contentId ?? null;
   // "장소 추가"/"숙소 변경" 검색을 이 일정의 지역으로 좁히는 데 씁니다 —
   // PlanContent 응답엔 lDongSignguCd가 없어(entities/plan/model/types.ts)
   // 첫 콘텐츠의 addr1으로 역추출합니다(백엔드가 일정 제목을 지을 때 쓰는
@@ -168,7 +171,10 @@ export function PlanDetailSection({ planId }: Props) {
               selectedKeys={edit.selectedKeys}
               onToggleSelect={edit.toggleSelect}
               registerDay={registerDay}
-              onChangeAccommodation={() => setAddContentMode("accommodation")}
+              onChangeAccommodation={(contentId) => {
+                setChangeTargetAccommodationId(contentId);
+                setAddContentMode("accommodation");
+              }}
             />
             <PlanDetailEditFooter
               onCancel={edit.cancelEdit}
@@ -247,13 +253,16 @@ export function PlanDetailSection({ planId }: Props) {
             {edit.isEditing && addContentMode && (
               <PlanDetailAddContentModal
                 mode={addContentMode}
-                currentAccommodationId={currentAccommodationId}
+                currentAccommodationId={changeTargetAccommodationId}
                 visitMonth={plan.visitMonth}
                 participantCount={plan.participantCount}
                 lDongSignguCd={planRegionCode}
                 isAddContentFull={edit.isAddContentFull}
                 existingContentIds={existingContentIds}
-                onClose={() => setAddContentMode(null)}
+                onClose={() => {
+                  setAddContentMode(null);
+                  setChangeTargetAccommodationId(null);
+                }}
                 onAddContent={edit.addContent}
                 onReplaceAccommodation={edit.replaceAccommodation}
                 onOpenDetail={setDetailContent}

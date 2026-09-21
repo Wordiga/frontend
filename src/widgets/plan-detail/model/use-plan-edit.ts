@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 
-import { MAX_SELECTED_CONTENT_COUNT } from "@/shared/config/plan-limits";
-
 import { usePutPlanContents } from "@/entities/plan/api/plan-queries";
 import type {
   PlanContent,
@@ -174,18 +172,15 @@ export function usePlanEdit(planId: number, days: PlanDay[]) {
     setIsDirty(true);
   };
 
-  const totalContentCount = editDays.reduce(
-    (sum, day) => sum + day.contents.length,
-    0,
-  );
   /**
-   * "장소 추가" 모달의 담기 버튼 상한 (일정생성 페이지 작업.txt "장소 추가 모달"
-   * 명시). 모든 일자가 8개씩 꽉 찼거나 총 개수가 `MAX_SELECTED_CONTENT_COUNT`
-   * (장바구니와 같은 선례)에 닿으면 더 담을 자리가 없습니다.
+   * "장소 추가" 모달의 담기 버튼 상한. 백엔드 PR #51 이후 `PUT
+   * /plans/{planId}/contents`는 일자별 `contentIds` 최대 8개만 검증하고 전체
+   * 총합 상한은 없습니다(자연 상한은 stayDays×8) — 모든 일자가 8개씩 꽉 찼을
+   * 때만 더 담을 자리가 없습니다.
    */
-  const isAddContentFull =
-    totalContentCount >= MAX_SELECTED_CONTENT_COUNT ||
-    editDays.every((day) => day.contents.length >= MAX_CONTENTS_PER_DAY);
+  const isAddContentFull = editDays.every(
+    (day) => day.contents.length >= MAX_CONTENTS_PER_DAY,
+  );
 
   /** 1일차부터 순서대로, 아직 8개가 안 찬 첫 일자에 추가합니다. */
   const addContent = (content: TourismContentSummary) => {
