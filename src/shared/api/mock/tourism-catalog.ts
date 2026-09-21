@@ -262,12 +262,14 @@ export const MOCK_THEME_CATEGORY_GROUPS: MockThemeCategoryGroup[] = [
   },
   {
     theme: { code: "LODGING", name: "숙소" },
+    // 캠핑(`AC05`)은 원래 여기 있었지만, 실 API로 확인해보니 캠핑 콘텐츠는
+    // `contentTypeId=32`(숙박)가 아니라 `28`(레포츠)로 내려와 숙소 목록에
+    // 섞이지 않습니다(사용자 확인, checklist/backend-pending.md C-4) — 뺐습니다.
     categories: [
       { code: "AC01", name: "호텔" },
       { code: "AC02", name: "콘도미니엄" },
       { code: "AC03", name: "펜션/민박" },
       { code: "AC04", name: "모텔" },
-      { code: "AC05", name: "캠핑" },
       { code: "AC06", name: "호스텔" },
     ],
   },
