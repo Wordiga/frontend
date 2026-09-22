@@ -17,6 +17,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/shared/ui/drawer";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 
 import { useAuthStore } from "@/entities/auth/model/auth-store";
 import { usePlanCartStore } from "@/entities/tourism-content/model/plan-cart-store";
@@ -92,6 +93,9 @@ export function PlanCartDrawer({
   };
 
   const missingSearchCondition = !hasRequiredSearchCondition(searchCondition);
+  // 로딩(isPending)으로 인한 비활성화는 정상 상태라 안내 대상이 아닙니다 —
+  // 검색조건·담은 장소가 비어 생성 자체가 불가능한 경우에만 툴팁을 띄웁니다.
+  const missingRequiredInput = items.length === 0 || missingSearchCondition;
 
   return (
     <Drawer
@@ -199,15 +203,25 @@ export function PlanCartDrawer({
         )}
 
         <div className="shrink-0 px-6 py-4">
-          <Button
-            size="lg"
-            className="h-12 w-full"
-            disabled={items.length === 0 || isPending || missingSearchCondition}
-            onClick={handleGenerate}
-          >
-            <Plus className="size-5" />
-            이대로 일정 생성하기
-          </Button>
+          <Tooltip>
+            <TooltipTrigger render={<span className="block w-full" />}>
+              <Button
+                size="lg"
+                className="h-12 w-full"
+                disabled={missingRequiredInput || isPending}
+                onClick={handleGenerate}
+              >
+                <Plus className="size-5" />
+                이대로 일정 생성하기
+              </Button>
+            </TooltipTrigger>
+            {missingRequiredInput && (
+              <TooltipContent side="top">
+                일정 생성을 위해 워크샵 조건(월, 숙박, 인원) 및 방문 장소를 1곳
+                이상 선택해 주세요.
+              </TooltipContent>
+            )}
+          </Tooltip>
         </div>
       </DrawerContent>
     </Drawer>

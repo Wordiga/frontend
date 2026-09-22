@@ -56,13 +56,14 @@ export function WorkshopSearchCard({
   const dateLabel = getDateLabel(month, stayType);
   const peopleLabel = getPeopleLabel(peopleCount);
 
-  const dateTooltipOpen = submitted && month === null && !dateOpen;
+  const dateTooltipOpen =
+    submitted && (month === null || stayType === null) && !dateOpen;
   const peopleTooltipOpen = submitted && peopleCount === null && !peopleOpen;
 
   const handleSearch = () => {
     setSubmitted(true);
 
-    if (month === null || peopleCount === null) return;
+    if (month === null || stayType === null || peopleCount === null) return;
 
     onSearch?.();
   };
@@ -119,7 +120,7 @@ export function WorkshopSearchCard({
             }
           />
           <TooltipContent side="bottom" align="start" sideOffset={8}>
-            날짜를 선택해주세요.
+            날짜와 숙박 일정을 선택해주세요.
           </TooltipContent>
         </Tooltip>
         <PopoverContent className="mt-2 w-fit shadow-lg ring-1!" align="start">
