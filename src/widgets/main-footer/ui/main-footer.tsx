@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 import LogoIcon from "@/shared/assets/logo/logo_mono.svg?react";
 
-const CONTACT_EMAIL = "example@gmail.com";
+const CONTACT_EMAIL = "wordigakr@gmail.com";
 
 const POLICY_LINKS = [
   { label: "이용약관", href: "/policy/terms" },

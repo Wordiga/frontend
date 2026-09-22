@@ -366,7 +366,7 @@ export const POLICIES: PolicyDefinition[] = [
               },
               {
                 type: "paragraph",
-                text: "권리 행사는 example@gmail.com을 통해 가능합니다.",
+                text: "권리 행사는 wordigakr@gmail.com을 통해 가능합니다.",
               },
             ],
           },
@@ -395,7 +395,7 @@ export const POLICIES: PolicyDefinition[] = [
             blocks: [
               {
                 type: "paragraph",
-                text: "성명: 추후 지정 예정\n직책: 팀 대표자\n연락처: example@gmail.com",
+                text: "성명: 추후 지정 예정\n직책: 팀 대표자\n연락처: wordigakr@gmail.com",
               },
             ],
           },
