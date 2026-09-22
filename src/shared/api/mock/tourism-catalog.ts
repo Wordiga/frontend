@@ -350,8 +350,10 @@ interface MockSeed {
 }
 
 /**
- * 관광타입별 상세정보 템플릿. 타입 `12`는 두 갈래(문화유산 여부·연락처 유무)를
- * 확인할 수 있게 두 개를 뒀습니다 — 나머지는 하나씩입니다.
+ * 관광타입별 상세정보 템플릿. **타입마다 6개씩**(={@link ITEMS_PER_REGION_TYPE})
+ * 두어, 같은 시군구 안에서 같은 타입을 6건 봐도 서로 다른 이름·소개문이 나오도록
+ * 했습니다 — 예전엔 타입당 1개(관광지만 2개)뿐이라 "n호점" 접미어만 다르고
+ * 텍스트는 사실상 복붙이었습니다(2026-09-22 목 데이터 다양성 개선).
  *
  * 상세정보 규칙(`entities/tourism-content/lib/intro-display.ts`)의 갈래를
  * 지나가도록 값을 골랐습니다: `<br>`로 이어진 여러 줄, `/`로 나열된 요금,
@@ -568,7 +570,7 @@ const SEEDS: MockSeed[] = [
     },
   },
   {
-    title: "공주집",
+    title: "맛집",
     contentTypeId: "39",
     // 음식점 기본값(15,000원/인).
     feePerUnit: 15000,
@@ -588,9 +590,618 @@ const SEEDS: MockSeed[] = [
       smoking: "금연",
     },
   },
+
+  // ── 12 관광지 추가 4건 ──────────────────────────────────────────
+  {
+    title: "마곡사",
+    contentTypeId: "12",
+    feePerUnit: 0,
+    tel: "041-841-6220",
+    intro: {
+      useTime: "일출 - 일몰<br>템플스테이 신청 시 별도 안내",
+      restDate: "연중무휴",
+      useSeason: "사계절",
+      parking: "가능(무료)<br>주말·성수기에는 진입로가 혼잡할 수 있습니다.",
+      infoCenter: "041-841-6220",
+      heritage1: "1",
+      heritage2: "1",
+      heritage3: "0",
+    },
+  },
+  {
+    title: "삽교호관광지",
+    contentTypeId: "12",
+    feePerUnit: 0,
+    homepage:
+      '<a href="http://sapgyoho.asan.go.kr" target="_blank">http://sapgyoho.asan.go.kr</a>',
+    intro: {
+      useTime: "상시 개방",
+      restDate: "연중무휴",
+      parking: "가능(무료)",
+      infoCenter: "041-539-7642",
+      heritage1: "0",
+      heritage2: "0",
+      heritage3: "0",
+    },
+  },
+  {
+    title: "칠갑산도립공원",
+    contentTypeId: "12",
+    feePerUnit: 0,
+    tel: "041-940-2202",
+    intro: {
+      useTime: "상시 개방<br>탐방로 야간 통제 있음(일몰 후~일출 전)",
+      restDate: "연중무휴",
+      useSeason: "사계절(단풍철 10~11월 혼잡)",
+      parking: "가능(무료)<br>주차 공간이 협소해 대형버스는 사전 문의 필요",
+      infoCenter: "041-940-2202",
+      heritage1: "0",
+      heritage2: "0",
+      heritage3: "0",
+    },
+  },
+  {
+    title: "간월암",
+    contentTypeId: "12",
+    feePerUnit: 0,
+    intro: {
+      useTime: "물때에 따라 도보 진입 가능 시간 상이(간조 전후 2시간)",
+      restDate: "연중무휴",
+      infoCenter: "041-664-7302",
+      heritage1: "1",
+      heritage2: "0",
+      heritage3: "0",
+    },
+  },
+
+  // ── 14 문화시설 추가 5건 ──────────────────────────────────────────
+  {
+    title: "국립공주박물관",
+    contentTypeId: "14",
+    feePerUnit: 0,
+    homepage:
+      '<a href="https://gongju.museum.go.kr" target="_blank">https://gongju.museum.go.kr</a>',
+    tel: "041-850-6300",
+    intro: {
+      useTime: "09:00 - 18:00<br>매주 토요일 야간개장 09:00 - 21:00",
+      restDate: "매주 월요일",
+      useFee: "무료",
+      parking: "가능(무료)",
+      infoCenter: "041-850-6300",
+      checkCreditCard: "가능",
+    },
+  },
+  {
+    title: "이응노미술관",
+    contentTypeId: "14",
+    feePerUnit: 3000,
+    tel: "041-630-9232",
+    intro: {
+      useTime: "10:00 - 18:00<br>입장 마감 17:30",
+      restDate: "매주 월요일, 1월 1일",
+      useFee: "성인 3,000원 / 청소년 2,000원 / 어린이 1,000원",
+      discountInfo: "홍성군민 50% 할인",
+      parking: "가능(무료)",
+      infoCenter: "041-630-9232",
+      checkCreditCard: "가능",
+    },
+  },
+  {
+    title: "천안예술의전당",
+    contentTypeId: "14",
+    feePerUnit: 0,
+    homepage:
+      '<a href="https://cheonan.go.kr/art" target="_blank">https://cheonan.go.kr/art</a>',
+    tel: "041-521-2743",
+    intro: {
+      useTime: "공연 일정에 따라 상이<br>대극장/소극장 별도 운영",
+      restDate: "공연 없는 날 휴관",
+      useFee: "공연별 상이(홈페이지 예매 안내 참고)",
+      parking: "가능(무료)<br>공연 시작 1시간 전부터 혼잡",
+      infoCenter: "041-521-2743",
+      checkCreditCard: "가능",
+    },
+  },
+  {
+    title: "서산류방택천문기상과학관",
+    contentTypeId: "14",
+    feePerUnit: 3000,
+    tel: "041-660-2801",
+    intro: {
+      useTime: "10:00 - 17:00<br>천체관측 프로그램은 야간 별도 운영",
+      restDate: "매주 월요일",
+      useFee: "성인 3,000원 / 청소년·어린이 2,000원",
+      parking: "가능(무료)",
+      infoCenter: "041-660-2801",
+      checkCreditCard: "1",
+    },
+  },
+  {
+    title: "온양민속박물관",
+    contentTypeId: "14",
+    feePerUnit: 5000,
+    homepage:
+      '<a href="http://onyangmuseum.or.kr" target="_blank">http://onyangmuseum.or.kr</a>',
+    tel: "041-542-6001",
+    intro: {
+      useTime: "09:00 - 17:30<br>입장 마감 17:00",
+      restDate: "매주 화요일",
+      useFee:
+        "성인 5,000원 / 청소년 3,000원 / 어린이 2,000원<br>20인 이상 단체 20% 할인",
+      parking: "가능(무료)",
+      infoCenter: "041-542-6001",
+      checkCreditCard: "가능",
+    },
+  },
+
+  // ── 15 행사/공연/축제 추가 5건 ────────────────────────────────────
+  {
+    title: "보령머드축제",
+    contentTypeId: "15",
+    feePerUnit: 20000,
+    homepage:
+      '<a href="https://mudfestival.or.kr" target="_blank">https://mudfestival.or.kr</a><a href="https://instagram.com/boryeongmud">인스타그램</a>',
+    tel: "041-930-3927",
+    intro: {
+      eventStartDate: "20260717",
+      eventEndDate: "20260726",
+      eventPlace: "대천해수욕장 일원",
+      useTime: "10:00 - 22:00<br>머드체험존은 18:00까지 운영",
+      infoCenter: "041-930-3927",
+    },
+  },
+  {
+    title: "한산모시문화제",
+    contentTypeId: "15",
+    feePerUnit: 20000,
+    tel: "041-950-4224",
+    intro: {
+      eventStartDate: "20260605",
+      eventEndDate: "20260608",
+      eventPlace: "한산모시관 일원",
+      useTime: "10:00 - 20:00",
+      discountInfo: "사전 온라인 예매 10% 할인",
+      infoCenter: "041-950-4224",
+    },
+  },
+  {
+    title: "금산인삼축제",
+    contentTypeId: "15",
+    feePerUnit: 20000,
+    homepage:
+      '<a href="https://ginsengfestival.co.kr" target="_blank">https://ginsengfestival.co.kr</a>',
+    tel: "041-750-2192",
+    intro: {
+      eventStartDate: "20260925",
+      eventEndDate: "20261004",
+      eventPlace: "금산인삼약초거리 일원",
+      useTime: "09:00 - 21:00",
+      infoCenter: "041-750-2192",
+    },
+  },
+  {
+    title: "아산성웅이순신축제",
+    contentTypeId: "15",
+    feePerUnit: 20000,
+    tel: "041-540-2543",
+    intro: {
+      eventStartDate: "20260427",
+      eventEndDate: "20260501",
+      eventPlace: "온양온천역 시민광장·현충사 일원",
+      useTime: "10:00 - 21:00<br>야간 불꽃공연은 20:00부터",
+      infoCenter: "041-540-2543",
+    },
+  },
+  {
+    title: "태안튤립축제",
+    contentTypeId: "15",
+    feePerUnit: 20000,
+    homepage:
+      '<a href="https://tulip.taean.go.kr" target="_blank">https://tulip.taean.go.kr</a>',
+    tel: "041-670-2765",
+    intro: {
+      eventStartDate: "20260410",
+      eventEndDate: "20260505",
+      eventPlace: "천리포수목원 인근 튤립정원",
+      useTime: "09:00 - 18:00",
+      discountInfo: "태안군민 무료",
+      infoCenter: "041-670-2765",
+    },
+  },
+
+  // ── 25 여행코스 추가 5건 ──────────────────────────────────────────
+  {
+    title: "천안둘레길 태조산 구간",
+    contentTypeId: "25",
+    feePerUnit: 0,
+    intro: { infoCenter: "041-521-2864" },
+  },
+  {
+    title: "서산 마애삼존불 순례길",
+    contentTypeId: "25",
+    feePerUnit: 0,
+    intro: { infoCenter: "041-660-2540" },
+  },
+  {
+    title: "탑정호 출렁다리 코스",
+    contentTypeId: "25",
+    feePerUnit: 0,
+    intro: { infoCenter: "041-746-8241" },
+  },
+  {
+    title: "예당호 둘레길",
+    contentTypeId: "25",
+    feePerUnit: 0,
+    intro: { infoCenter: "041-339-8930" },
+  },
+  {
+    title: "꽃지해안 산책로",
+    contentTypeId: "25",
+    feePerUnit: 0,
+    intro: { infoCenter: "041-670-2523" },
+  },
+
+  // ── 28 레포츠 추가 5건 ──────────────────────────────────────────
+  {
+    title: "삽교호 수상레저센터",
+    contentTypeId: "28",
+    feePerUnit: 35000,
+    tel: "041-544-7788",
+    intro: {
+      useTime: "09:00 - 18:00(동절기 휴장)",
+      openPeriod: "4월 ~ 10월",
+      restDate: "매주 화요일",
+      useFee: "수상스키 1회 35,000원 / 튜브보트 1인 20,000원",
+      parking: "가능(무료)",
+      infoCenter: "041-544-7788",
+      checkCreditCard: "1",
+    },
+  },
+  {
+    title: "청양알프스마을 짚라인",
+    contentTypeId: "28",
+    feePerUnit: 28000,
+    tel: "041-943-1300",
+    intro: {
+      useTime: "10:00 - 17:00",
+      restDate: "매주 월요일(동절기 휴장 있음)",
+      useFee: "1인 28,000원 / 단체(20인 이상) 24,000원",
+      parking: "가능(무료)",
+      infoCenter: "041-943-1300",
+      checkCreditCard: "1",
+    },
+  },
+  {
+    title: "무창포 서핑스쿨",
+    contentTypeId: "28",
+    feePerUnit: 40000,
+    intro: {
+      useTime: "09:00 - 18:00",
+      openPeriod: "5월 ~ 9월",
+      useFee: "1일 강습 40,000원(장비 포함)",
+      parking: "인근 공영주차장 이용",
+      infoCenter: "041-931-4022",
+    },
+  },
+  {
+    title: "만리포 카이트서핑스쿨",
+    contentTypeId: "28",
+    feePerUnit: 60000,
+    intro: {
+      useTime: "09:00 - 17:00(기상 상황에 따라 변동)",
+      openPeriod: "4월 ~ 10월",
+      useFee: "체험강습 60,000원(2시간)",
+      parking: "가능(무료)",
+      infoCenter: "041-672-1004",
+    },
+  },
+  {
+    title: "골드파크 오토캠핑장",
+    contentTypeId: "28",
+    feePerUnit: 30000,
+    tel: "041-753-8855",
+    intro: {
+      useTime: "체크인 15:00 / 체크아웃 11:00",
+      restDate: "연중무휴",
+      useFee: "사이트 1박 30,000원(전기 포함)",
+      parking: "사이트 내 주차 가능",
+      infoCenter: "041-753-8855",
+      checkCreditCard: "1",
+    },
+  },
+
+  // ── 32 숙박 추가 5건 ──────────────────────────────────────────
+  {
+    title: "아산스파비스리조트",
+    contentTypeId: "32",
+    feePerUnit: 150000,
+    feeUnit: "ROOM",
+    homepage:
+      '<a href="https://spavis.co.kr" target="_blank">https://spavis.co.kr</a>',
+    tel: "041-539-1000",
+    intro: {
+      checkInTime: "15:00",
+      checkOutTime: "11:00",
+      roomCount: "120",
+      roomType: "스탠다드 / 디럭스 / 스파빌라",
+      parking: "가능(무료)",
+      infoCenter: "041-539-1000",
+      checkCooking: "0",
+      pickup: "불가",
+      barbecue: "0",
+      beverage: "1",
+      campfire: "0",
+      karaoke: "0",
+      publicBath: "1",
+      seminar: "1",
+      sports: "0",
+      subFacility: "온천스파, 실내수영장",
+    },
+  },
+  {
+    title: "안면도쏠비치리조트",
+    contentTypeId: "32",
+    feePerUnit: 180000,
+    feeUnit: "ROOM",
+    homepage:
+      '<a href="https://solbeach.co.kr" target="_blank">https://solbeach.co.kr</a>',
+    tel: "041-671-7000",
+    intro: {
+      checkInTime: "15:00",
+      checkOutTime: "11:00",
+      roomCount: "300",
+      roomType: "오션뷰 스탠다드 / 패밀리 스위트",
+      parking: "가능(무료)",
+      infoCenter: "041-671-7000",
+      checkCooking: "1",
+      pickup: "불가",
+      barbecue: "1",
+      beverage: "1",
+      campfire: "1",
+      karaoke: "0",
+      publicBath: "1",
+      seminar: "0",
+      sports: "1",
+      subFacility: "워터파크, 프라이빗 비치",
+    },
+  },
+  {
+    title: "청양알프스마을펜션",
+    contentTypeId: "32",
+    feePerUnit: 100000,
+    feeUnit: "ROOM",
+    tel: "041-943-1301",
+    intro: {
+      checkInTime: "15:00",
+      checkOutTime: "11:00",
+      roomCount: "10",
+      roomType: "펜션형 / 독채형",
+      parking: "가능(무료)",
+      infoCenter: "041-943-1301",
+      checkCooking: "1",
+      pickup: "가능",
+      barbecue: "1",
+      beverage: "0",
+      campfire: "1",
+      karaoke: "0",
+      publicBath: "0",
+      seminar: "0",
+      sports: "0",
+      subFacility: "바비큐장, 캠프파이어장",
+    },
+  },
+  {
+    title: "보령해수욕장비치텔",
+    contentTypeId: "32",
+    feePerUnit: 90000,
+    feeUnit: "ROOM",
+    tel: "041-934-2020",
+    intro: {
+      checkInTime: "16:00",
+      checkOutTime: "11:00",
+      roomCount: "40",
+      roomType: "오션뷰 / 스탠다드",
+      parking: "가능(무료)",
+      infoCenter: "041-934-2020",
+      checkCooking: "0",
+      pickup: "불가",
+      barbecue: "0",
+      beverage: "0",
+      campfire: "0",
+      karaoke: "1",
+      publicBath: "0",
+      seminar: "0",
+      sports: "0",
+      subFacility: "노래방, 편의점",
+    },
+  },
+  {
+    title: "태안게스트하우스숲",
+    contentTypeId: "32",
+    feePerUnit: 60000,
+    feeUnit: "ROOM",
+    tel: "041-674-3322",
+    intro: {
+      checkInTime: "15:00",
+      checkOutTime: "10:00",
+      roomCount: "8",
+      roomType: "도미토리 / 2인실",
+      parking: "가능(무료)",
+      infoCenter: "041-674-3322",
+      checkCooking: "1",
+      pickup: "가능",
+      barbecue: "0",
+      beverage: "1",
+      campfire: "0",
+      karaoke: "0",
+      publicBath: "0",
+      seminar: "0",
+      sports: "0",
+      subFacility: "공용 주방, 루프탑",
+    },
+  },
+
+  // ── 38 쇼핑 추가 5건 ──────────────────────────────────────────
+  {
+    title: "천안중앙시장",
+    contentTypeId: "38",
+    feePerUnit: 0,
+    tel: "041-551-5300",
+    intro: {
+      fairDay: "상설시장",
+      openTime: "09:00 - 20:00",
+      restDate: "매월 둘째·넷째 주 화요일",
+      saleItem: "의류, 잡화, 농수산물",
+      parking: "가능(1시간 무료)",
+      infoCenter: "041-551-5300",
+      checkCreditCard: "1",
+      restroom: "1",
+    },
+  },
+  {
+    title: "공주산성시장",
+    contentTypeId: "38",
+    feePerUnit: 0,
+    intro: {
+      fairDay: "상설시장",
+      openTime: "08:00 - 19:00",
+      restDate: "연중무휴",
+      saleItem: "농산물, 반찬, 분식",
+      parking: "가능(무료)",
+      infoCenter: "041-856-6141",
+      checkCreditCard: "1",
+      restroom: "1",
+    },
+  },
+  {
+    title: "온양온천전통시장",
+    contentTypeId: "38",
+    feePerUnit: 0,
+    intro: {
+      fairDay: "매월 4, 9일",
+      openTime: "08:00 - 20:00",
+      restDate: "연중무휴",
+      saleItem: "농산물, 수산물, 온천용품",
+      parking: "가능(2시간 무료)",
+      infoCenter: "041-533-6912",
+      checkCreditCard: "1",
+    },
+  },
+  {
+    title: "홍성전통시장",
+    contentTypeId: "38",
+    feePerUnit: 0,
+    intro: {
+      fairDay: "매월 1, 6일",
+      openTime: "08:00 - 19:00",
+      restDate: "연중무휴",
+      saleItem: "한우, 새우젓, 농산물",
+      parking: "가능(무료)",
+      infoCenter: "041-630-1224",
+      restroom: "1",
+    },
+  },
+  {
+    title: "서산동부시장",
+    contentTypeId: "38",
+    feePerUnit: 0,
+    intro: {
+      fairDay: "상설시장",
+      openTime: "08:00 - 20:00",
+      restDate: "매월 둘째 일요일",
+      saleItem: "수산물, 건어물, 농산물",
+      parking: "가능(1시간 무료)",
+      infoCenter: "041-660-2645",
+      checkCreditCard: "1",
+      restroom: "1",
+    },
+  },
+
+  // ── 39 음식점 추가 5건 ──────────────────────────────────────────
+  {
+    title: "병천순대타운",
+    contentTypeId: "39",
+    feePerUnit: 12000,
+    tel: "041-563-0007",
+    intro: {
+      openTime: "09:00 - 21:00",
+      restDate: "연중무휴",
+      firstMenu: "병천순대국",
+      seat: "60석",
+      parking: "가능(무료)",
+      infoCenter: "041-563-0007",
+      checkCreditCard: "1",
+      packing: "1",
+      smoking: "금연",
+    },
+  },
+  {
+    title: "간월도어리굴젓마을",
+    contentTypeId: "39",
+    feePerUnit: 18000,
+    intro: {
+      openTime: "10:00 - 20:00<br>브레이크 타임 15:00 - 16:00",
+      restDate: "매주 수요일",
+      firstMenu: "어리굴젓 정식",
+      seat: "40석",
+      discountInfo: "포장 주문 5% 할인",
+      parking: "가능(무료)",
+      infoCenter: "041-663-4004",
+      packing: "1",
+      smoking: "금연",
+    },
+  },
+  {
+    title: "삽교읍곱창거리",
+    contentTypeId: "39",
+    feePerUnit: 16000,
+    intro: {
+      openTime: "11:00 - 23:00",
+      restDate: "연중무휴",
+      firstMenu: "돼지곱창구이",
+      seat: "50석",
+      parking: "가능(무료)",
+      infoCenter: "041-335-4501",
+      checkCreditCard: "1",
+      smoking: "매장 앞 흡연구역",
+    },
+  },
+  {
+    title: "천북굴단지",
+    contentTypeId: "39",
+    feePerUnit: 25000,
+    intro: {
+      openTime: "10:00 - 21:00",
+      restDate: "연중무휴(기상 악화 시 휴무)",
+      firstMenu: "굴구이 1인 세트",
+      seat: "100석",
+      parking: "가능(무료)<br>주말에는 인근 공영주차장 이용",
+      infoCenter: "041-934-1077",
+      checkCreditCard: "1",
+      packing: "0",
+      smoking: "금연",
+    },
+  },
+  {
+    title: "홍성새조개마을",
+    contentTypeId: "39",
+    feePerUnit: 30000,
+    intro: {
+      openTime: "11:00 - 22:00",
+      restDate: "매주 월요일",
+      firstMenu: "새조개 샤브샤브",
+      seat: "70석",
+      discountInfo: "단체 10인 이상 예약 시 서비스 안주 제공",
+      parking: "가능(무료)",
+      infoCenter: "041-642-9911",
+      checkCreditCard: "1",
+      packing: "0",
+      smoking: "금연",
+    },
+  },
 ];
 
-/** 관광타입 ID → 그 타입의 시드 템플릿(들). `12`만 2개, 나머지는 1개씩입니다. */
+/** 관광타입 ID → 그 타입의 시드 템플릿(들). 8개 타입 전부 6개씩(={@link ITEMS_PER_REGION_TYPE}). */
 const SEEDS_BY_TYPE: Record<string, MockSeed[]> = SEEDS.reduce(
   (map, seed) => {
     (map[seed.contentTypeId] ??= []).push(seed);
@@ -611,6 +1222,23 @@ export function mockImageUrl(seed: string, width = 640, height = 480): string {
 
 /** 지역×타입 조합마다 만드는 건수. 6이면 카드 그리드(2×3) 한 페이지를 채웁니다. */
 const ITEMS_PER_REGION_TYPE = 6;
+
+/**
+ * 만족도 `reasons` 문구 후보 (2026-09-22 다양성 개선). 예전엔 인덱스와 무관하게
+ * 항상 같은 두 문장이었습니다 — index로 순환시켜 콘텐츠마다 다른 조합이 나오게 합니다.
+ */
+const POPULARITY_REASONS = [
+  "최근 3개월 방문 수요가 상위 10%입니다.",
+  "최근 한 달간 예약 문의가 꾸준히 늘고 있습니다.",
+  "인근 지역 대비 재방문 의사가 높게 나타났습니다.",
+  "SNS 언급량이 최근 급증한 곳입니다.",
+];
+const AGE_FIT_REASONS = [
+  "선택한 연령대의 재방문율이 높습니다.",
+  "가족 단위 방문객 만족도가 높습니다.",
+  "동행 인원 규모에 맞는 편의시설을 갖췄습니다.",
+  "선택한 연령대의 체류 시간이 평균보다 깁니다.",
+];
 
 interface GeneratedContent {
   summary: MockTourismContentSummary;
@@ -636,10 +1264,12 @@ function buildCatalog(): GeneratedContent[] {
         const spreadX = (((index * 37 + typeIndex * 11) % 100) - 50) / 900;
         const spreadY = (((index * 53 + typeIndex * 7) % 100) - 50) / 900;
 
-        const title =
-          n === 0
-            ? `${sigungu.name} ${seed.title}`
-            : `${sigungu.name} ${seed.title} ${n + 1}호점`;
+        // 타입마다 SEEDS가 정확히 ITEMS_PER_REGION_TYPE(6)개씩이라 n마다 항상
+        // 서로 다른 seed가 걸립니다 — "n호점" 접미어(2026-09-22 이전 방식)는
+        // 같은 템플릿이 반복될 때 구분하려던 것이라 지금은 붙일 필요가 없고,
+        // 붙이면 축제·문화재처럼 원래 "지점"이 없는 콘텐츠에 "6호점"이 어색하게
+        // 붙습니다.
+        const title = `${sigungu.name} ${seed.title}`;
 
         const theme = CONTENT_TYPE_THEME[contentTypeId] ?? null;
         const categories = theme ? categoriesOfTheme(theme.code) : [];
@@ -657,6 +1287,11 @@ function buildCatalog(): GeneratedContent[] {
               ) ?? null)
             : null;
 
+        const popularityReason =
+          POPULARITY_REASONS[index % POPULARITY_REASONS.length];
+        const ageFitReason =
+          AGE_FIT_REASONS[(index + 1) % AGE_FIT_REASONS.length];
+
         const satisfaction: MockSatisfaction | null =
           index % 4 === 3
             ? null
@@ -666,14 +1301,14 @@ function buildCatalog(): GeneratedContent[] {
                   score: 80,
                   weight: 0.3,
                   imputed: false,
-                  reason: "최근 3개월 방문 수요가 상위 10%입니다.",
+                  reason: popularityReason,
                   source: "mock",
                 },
                 ageFitScore: {
                   score: 74,
                   weight: 0.3,
                   imputed: false,
-                  reason: "선택한 연령대의 재방문율이 높습니다.",
+                  reason: ageFitReason,
                   source: "mock",
                 },
                 stayFitScore: {
@@ -693,10 +1328,7 @@ function buildCatalog(): GeneratedContent[] {
                 calculatedAt: "2026-09-06T09:00:00",
                 // 위 popularityScore(80점)·ageFitScore(74점)가 가장 높아 그
                 // 둘의 문구를 씁니다(실 API처럼 점수 내림차순 최대 2개).
-                reasons: [
-                  "최근 3개월 방문 수요가 상위 10%입니다.",
-                  "선택한 연령대의 재방문율이 높습니다.",
-                ],
+                reasons: [popularityReason, ageFitReason],
               };
 
         const summary: MockTourismContentSummary = {

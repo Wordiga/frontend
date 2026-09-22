@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { QueryProvider } from "@/shared/api/query-provider";
+import { env } from "@/shared/config/env";
 import { cn } from "@/shared/lib/utils";
 import { pretendard } from "@/shared/styles/fonts";
 import { Button } from "@/shared/ui/button";
@@ -36,6 +37,10 @@ export const metadata: Metadata = {
   appleWebApp: {
     title: "Wordiga",
   },
+  // 목 모드 배포(디자이너 검수용)는 실 서비스와 이름이 같아 구글에 잡히면
+  // 검색 사용자가 목 사이트를 실 서비스로 착각할 수 있어 색인을 막습니다.
+  // docs/problem/backend-full-mock-mode.md
+  robots: env.useMockApi ? { index: false, follow: false } : undefined,
 };
 
 export default function RootLayout({
