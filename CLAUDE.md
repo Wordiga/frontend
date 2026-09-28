@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-- Next.js 16.2 (App Router), React 19, TypeScript, Tailwind CSS v4
+- Next.js 16.3 (App Router), React 19, TypeScript, Tailwind CSS v4
 - Architecture: Feature-Sliced Design (FSD)
 - Server state: TanStack Query · Client state: Zustand
 - Backend: separate Spring REST API; endpoint specs arrive as markdown docs from the backend developer
