@@ -6,11 +6,7 @@ import {
   resolveMockSigunguName,
 } from "@/shared/api/mock/tourism-catalog";
 
-import type {
-  EstimatedBudget,
-  PlanContent,
-  PlanDay,
-} from "@/entities/plan/model/types";
+import type { EstimatedBudget, PlanContent, PlanDay } from "@/entities/plan";
 
 import type { GeneratePlanRequest, GeneratePlanResponse } from "../model/types";
 

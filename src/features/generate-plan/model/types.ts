@@ -7,7 +7,7 @@
  * 옮겼습니다 — 일정 상세·편집 화면도 같은 모양을 쓰기 때문입니다
  * (features → entities는 허용 방향).
  */
-export type { PlanDetailResponse as GeneratePlanResponse } from "@/entities/plan/model/types";
+export type { PlanDetailResponse as GeneratePlanResponse } from "@/entities/plan";
 
 /** 숙박 유형. `widgets/workshop-search-bar`의 `StayType`과 같은 값입니다. */
 export type PlanStayType = "day-trip" | "1n2d" | "2n3d";
