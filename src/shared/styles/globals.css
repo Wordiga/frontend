@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "./tokens.css";
+/* Pretendard Variable 동적 서브셋 — 페이지에 나온 글자가 든 조각만 받습니다.
+   생성: scripts/vendor-pretendard-font.mjs (세로 정렬 보정값도 여기서 넣음) */
+@import "./pretendard.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
@@ -296,16 +299,4 @@
   html {
     @apply font-sans;
   }
-}
-
-@font-face {
-  font-family: "Pretendard Variable";
-  src: url("../assets/fonts/PretendardVariable.woff2")
-    format("woff2-variations");
-  /* 2MB 폰트가 받아지는 동안 텍스트가 비어 보이지 않도록 대체 폰트로 먼저 그립니다. */
-  font-display: swap;
-
-  /* 💡 텍스트 수직 정렬 시각적 보정 (아래 수치는 예시입니다) */
-  ascent-override: 90%; /* 텍스트 박스 상단 여백 조절 */
-  descent-override: 15%; /* 텍스트 박스 하단 여백 조절 */
 }
