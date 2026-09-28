@@ -38,7 +38,7 @@ export default function RootLayout({
   return (
     // 폰트는 globals.css의 @font-face("Pretendard Variable")로만 로드합니다 — 디자인 토큰이
     // 이 패밀리명을 직접 참조하므로, next/font를 함께 쓰면 같은 2MB 파일을 두 번 받습니다.
-    <html lang="en" className="h-full antialiased">
+    <html lang="ko" className="h-full antialiased">
       <body className="flex min-h-full flex-col">
         <QueryProvider>
           <AuthHydrator />

@@ -1,3 +1,4 @@
+export { getTourismContentDetail } from "./api/tourism-content-api";
 export {
   tourismContentKeys,
   useSigunguList,
