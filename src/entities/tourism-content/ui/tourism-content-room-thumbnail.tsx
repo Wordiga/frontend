@@ -32,6 +32,7 @@ export function TourismContentRoomThumbnail({ images, title, onOpen }: Props) {
         src={first.imageUrl}
         alt={first.alt ?? title}
         fill
+        sizes="108px"
         className="object-cover"
         onError={() => setHasError(true)}
       />

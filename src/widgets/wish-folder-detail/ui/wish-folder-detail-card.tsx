@@ -30,6 +30,7 @@ export function WishFolderDetailCard({ wish, onCardClick }: Props) {
     >
       <div className="relative aspect-3/2 w-full shrink-0">
         <ImageWithFallback
+          sizes="33vw"
           src={wish.firstImage}
           alt={wish.title}
           className="box-border rounded-2xl border-[1.5px] border-black-6"

@@ -45,6 +45,7 @@ export function WishFolderDetailMapMarker({
       )}
     >
       <ImageWithFallback
+        sizes="32px"
         src={wish.firstImage}
         alt=""
         className="rounded-[2px]"
@@ -91,6 +92,7 @@ export function WishFolderDetailMapPreviewCard({
     >
       <div className="relative aspect-[100/67] w-full shrink-0">
         <ImageWithFallback
+          sizes="274px"
           src={wish.firstImage}
           alt={wish.title}
           className="box-border border border-black-6"

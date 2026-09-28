@@ -114,7 +114,11 @@ export function PlanDesignMapPreviewCard({
       className="h-auto w-[274px] flex-col items-stretch gap-0 overflow-hidden rounded-2xl border border-zinc-200 bg-white p-0 text-left whitespace-normal shadow-lg hover:bg-white"
     >
       <div className="relative aspect-3/2 w-full shrink-0">
-        <ImageWithFallback src={content.firstImage} alt={content.title} />
+        <ImageWithFallback
+          sizes="274px"
+          src={content.firstImage}
+          alt={content.title}
+        />
       </div>
       <div className="flex min-w-0 flex-col px-4 py-3">
         <p className="text-body-small w-full min-w-0 truncate text-zinc-500">

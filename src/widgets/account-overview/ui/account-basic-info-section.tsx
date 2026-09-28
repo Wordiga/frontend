@@ -15,6 +15,7 @@ export function AccountBasicInfoSection({ profile }: Props) {
       <div className="flex h-29 items-center justify-between">
         <div className="flex items-center gap-6 p-6">
           <ImageWithFallback
+            sizes="116px"
             src={profile.profileImage}
             alt={profile.nickname}
             className="size-29 shrink-0 rounded-full border-2 border-zinc-200 object-cover"

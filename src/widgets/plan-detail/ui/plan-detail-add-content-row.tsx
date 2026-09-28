@@ -48,6 +48,7 @@ export function PlanDetailAddContentRow({
         <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border-1 border-black-6 bg-zinc-50 text-zinc-300">
           {content.firstImage ? (
             <ImageWithFallback
+              sizes="56px"
               src={content.firstImage}
               alt={content.title}
               className="h-full w-full"

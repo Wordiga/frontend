@@ -22,7 +22,11 @@ export function PlanCartCard({ content, regionName, onRemove }: Props) {
   return (
     <div className="flex w-full items-center gap-3">
       <div className="size-18 shrink-0 overflow-hidden rounded-lg border border-black-6">
-        <ImageWithFallback src={content.firstImage} alt={content.title} />
+        <ImageWithFallback
+          sizes="72px"
+          src={content.firstImage}
+          alt={content.title}
+        />
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">

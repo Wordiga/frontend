@@ -9,12 +9,19 @@ import { cn } from "@/shared/lib/utils";
 interface ImageWithFallbackProps {
   src: string | null;
   alt: string;
+  /**
+   * 이 이미지가 화면에 그려지는 실제 폭(`next/image`의 `sizes`). `fill`이라 없으면
+   * Next가 화면 전체 폭(100vw)으로 가정해, 200px 카드에도 1920px 원본을 받습니다.
+   * 고정 폭이면 `"72px"`, 그리드면 `"25vw"`처럼 레이아웃에 맞춰 적습니다.
+   */
+  sizes: string;
   className?: string;
 }
 
 export function ImageWithFallback({
   src,
   alt,
+  sizes,
   className,
 }: ImageWithFallbackProps) {
   const [hasError, setHasError] = useState(false);
@@ -44,6 +51,7 @@ export function ImageWithFallback({
         src={src}
         alt={alt}
         fill
+        sizes={sizes}
         className="object-cover"
         onError={() => setHasError(true)}
         onLoad={() => setIsLoading(false)}
