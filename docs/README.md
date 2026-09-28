@@ -22,7 +22,7 @@
 | [`checklist/`](checklist/)   | 내(사용자) 확인·결정이 있어야 진행되는 보류 항목                  | 백엔드·기획·디자인과 이야기할 때              |
 | [`evaluation/`](evaluation/) | 구조·품질을 수치로 잰 평가(기준선·결과 보고)와 재측정 방법        | 구조를 바꾸기 전후, 몇 달에 한 번 재측정할 때 |
 
-최근 평가: [2026-09-28 결과 보고](evaluation/2026-09-28-report.md) (기준선: [baseline](evaluation/2026-09-28-baseline.md))
+최근 평가: [2026-09-28 결과 보고](evaluation/2026-09-28-report.md) (기준선: [baseline](evaluation/2026-09-28-baseline.md), 보류된 구조 개선: [pages 레이어 계획](evaluation/pages-layer-plan.md))
 
 ## 날짜 표기 규칙
 
