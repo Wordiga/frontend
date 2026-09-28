@@ -302,6 +302,8 @@
   font-family: "Pretendard Variable";
   src: url("../assets/fonts/PretendardVariable.woff2")
     format("woff2-variations");
+  /* 2MB 폰트가 받아지는 동안 텍스트가 비어 보이지 않도록 대체 폰트로 먼저 그립니다. */
+  font-display: swap;
 
   /* 💡 텍스트 수직 정렬 시각적 보정 (아래 수치는 예시입니다) */
   ascent-override: 90%; /* 텍스트 박스 상단 여백 조절 */
