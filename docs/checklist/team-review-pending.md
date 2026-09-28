@@ -34,7 +34,7 @@
 **최종 결정**: 검색바 하한을 **10명**으로 올리고, 기본값도 **10명**으로 설정했습니다
 (워크숍 최소 인원을 10명으로 정의). 상한(50명)은 기존과 동일.
 
-- **고친 곳**: [workshop-search-store.ts](../../src/widgets/workshop-search-bar/model/workshop-search-store.ts)의
+- **고친 곳**: [workshop-search-store.ts](../../src/entities/plan-draft/model/workshop-search-store.ts)의
   `MIN_PEOPLE_COUNT`(2→10)와 `peopleCount` 초기값(null→10),
   [people-select-panel.tsx](../../src/widgets/workshop-search-bar/ui/people-select-panel.tsx)의
   안내 문구, `search-condition-mapper.ts`의 `MIN_PARTICIPANT_COUNT` 적용(하한 방어 로직 추가)
@@ -93,7 +93,7 @@
 **최종 결정**: `api-spec.md` 기준대로 **10개**로 확정하고, 상한에 도달하면 안내 문구를
 보여주도록 했습니다(디자이너 UI 전달 전까지 임시 구현).
 
-- **고친 곳**: [plan-limits.ts](../../src/shared/config/plan-limits.ts)의
+- **고친 곳**: [plan-limits.ts](../../src/entities/plan-draft/model/plan-limits.ts)의
   `MAX_SELECTED_CONTENT_COUNT`(25→10)
 
 ## ~~T-9. 일정생성 결과 화면 "장소 추가"의 8개/일·25개/총 상한도 T-7과 같은 25 사용~~ — 해결됨 (2026-09-13)

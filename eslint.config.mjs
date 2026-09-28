@@ -52,6 +52,20 @@ const eslintConfig = defineConfig([
             // 다른 슬라이스(entities/features/widgets)는 공개 API(index.ts)로만 import한다.
             // 슬라이스 내부 파일 경로에 직접 기대면 내부 구조를 바꿀 때 소비처가 전부 깨진다.
             // shared는 세그먼트 단위(shared/ui/button 등)로 import하는 게 관례라 제외한다.
+            // FSD `@x` 교차 참조: entities끼리는 원칙적으로 import 금지지만, 상대 슬라이스가
+            // `@x/{내 슬라이스}.ts`로 명시적으로 열어준 것만 허용한다
+            // (예: entities/tourism-content/@x/plan-draft.ts → entities/plan-draft만 사용).
+            {
+              from: { element: { type: "entities" } },
+              allow: {
+                to: {
+                  element: {
+                    type: "entities",
+                    fileInternalPath: "@x/{{ from.element.captured.slice }}.ts",
+                  },
+                },
+              },
+            },
             {
               from: { element: { types: { anyOf: ["features", "widgets"] } } },
               allow: { to: { element: { type: "shared" } } },
@@ -110,6 +124,8 @@ const eslintConfig = defineConfig([
           "src/app/**/": "NEXT_JS_APP_ROUTER_CASE",
           "src/{entities,features,widgets,shared}/**/": "KEBAB_CASE",
         },
+        // FSD 교차 참조 폴더(`@x`)는 표준 이름이라 예외로 둔다.
+        { ignoreWords: ["@x"] },
       ],
     },
   },

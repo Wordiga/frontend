@@ -11,10 +11,10 @@
 
 이 문서에는 코드와 맞지 않는 서술이 두 군데 있었습니다. 둘 다 **지금은 사실이 아닙니다.**
 
-| 이전 서술                                                              | 실제                                                                                                                                                               |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| "`index.ts`가 UI 컴포넌트 3개만 export하고 스토어는 내보내지 않습니다" | [index.ts](../../src/widgets/workshop-search-bar/index.ts)가 이미 `useWorkshopSearchStore`를 export합니다                                                          |
-| "새로고침·URL 직접 입력·새 탭이면 스토어가 초기값으로 돌아갑니다"      | 스토어가 `persist`(localStorage `workshop-search-storage`)로 바뀌어 **유지됩니다** → [store](../../src/widgets/workshop-search-bar/model/workshop-search-store.ts) |
+| 이전 서술                                                              | 실제                                                                                                                                                       |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "`index.ts`가 UI 컴포넌트 3개만 export하고 스토어는 내보내지 않습니다" | [index.ts](../../src/widgets/workshop-search-bar/index.ts)가 이미 `useWorkshopSearchStore`를 export합니다                                                  |
+| "새로고침·URL 직접 입력·새 탭이면 스토어가 초기값으로 돌아갑니다"      | 스토어가 `persist`(localStorage `workshop-search-storage`)로 바뀌어 **유지됩니다** → [store](../../src/entities/plan-draft/model/workshop-search-store.ts) |
 
 ## 검색 조건은 어떻게 전달되나 — 이미 됩니다
 

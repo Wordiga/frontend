@@ -1,4 +1,4 @@
-import { STAY_TYPE_OPTIONS } from "./options";
+import { STAY_TYPE_OPTIONS } from "./search-options";
 import type { StayType } from "./types";
 
 const MAX_DISPLAY_PEOPLE_COUNT = 50;

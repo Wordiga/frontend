@@ -12,7 +12,6 @@ export { buildDetailRows } from "./lib/intro-display";
 export { resolveRegionCode, resolveRegionName } from "./lib/region-name";
 export { buildRoomCards } from "./lib/room-display";
 export { resolveVisitMonth } from "./lib/visit-month";
-export { usePlanCartStore } from "./model/plan-cart-store";
 export type {
   CodeName,
   CommonDetail,

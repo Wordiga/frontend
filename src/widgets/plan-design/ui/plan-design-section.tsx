@@ -6,6 +6,7 @@ import { AnimatePresence } from "motion/react";
 import { getApiErrorMessage } from "@/shared/api/api-error";
 
 import { useAuthStore, useMyProfile } from "@/entities/auth";
+import type { WorkshopSearchCondition } from "@/entities/plan-draft";
 import type { TourismContentSummary } from "@/entities/tourism-content";
 import {
   resolveRegionName,
@@ -16,7 +17,6 @@ import {
   useTourismContentSection,
 } from "@/entities/tourism-content";
 
-import type { WorkshopSearchCondition } from "@/features/generate-plan";
 import { toAgeGroupCodes, toStayDays } from "@/features/generate-plan";
 
 import {

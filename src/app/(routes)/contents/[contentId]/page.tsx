@@ -6,20 +6,20 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import { loginReturnPath } from "@/shared/lib/login-return-path";
 
 import { useAuthStore } from "@/entities/auth";
-import type { TourismContentSummary } from "@/entities/tourism-content";
+import {
+  usePlanCartStore,
+  useWorkshopSearchStore,
+} from "@/entities/plan-draft";
 import {
   TourismContentSatisfactionNotice,
-  usePlanCartStore,
+  type TourismContentSummary,
   useTourismContentDetail,
 } from "@/entities/tourism-content";
 
 import { LoginModal } from "@/widgets/auth-modal";
 import { TourismContentCarouselSection } from "@/widgets/tourism-content-carousel";
 import { TourismContentDetailSection } from "@/widgets/tourism-content-detail";
-import {
-  useWorkshopSearchStore,
-  WorkshopSearchCard,
-} from "@/widgets/workshop-search-bar";
+import { WorkshopSearchCard } from "@/widgets/workshop-search-bar";
 
 export default function ContentDetailPage() {
   const { contentId } = useParams<{ contentId: string }>();

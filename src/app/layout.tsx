@@ -6,15 +6,15 @@ import { Button } from "@/shared/ui/button";
 import { TooltipProvider } from "@/shared/ui/tooltip";
 
 import { AuthHydrator } from "@/entities/auth";
+import {
+  PlanCartHydrator,
+  WorkshopSearchHydrator,
+} from "@/entities/plan-draft";
 
 import { LoginModal } from "@/widgets/auth-modal";
 import { MainFooter } from "@/widgets/main-footer";
 import { MainHeader } from "@/widgets/main-header";
-import { PlanCartHydrator } from "@/widgets/plan-design";
-import {
-  HeaderWorkshopSearchBar,
-  WorkshopSearchHydrator,
-} from "@/widgets/workshop-search-bar";
+import { HeaderWorkshopSearchBar } from "@/widgets/workshop-search-bar";
 
 import "@/shared/styles/globals.css";
 

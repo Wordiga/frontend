@@ -20,10 +20,10 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 
 import { useAuthStore } from "@/entities/auth";
+import type { WorkshopSearchCondition } from "@/entities/plan-draft";
+import { usePlanCartStore } from "@/entities/plan-draft";
 import type { TourismContentSummary } from "@/entities/tourism-content";
-import { usePlanCartStore } from "@/entities/tourism-content";
 
-import type { WorkshopSearchCondition } from "@/features/generate-plan";
 import {
   hasRequiredSearchCondition,
   toGeneratePlanRequest,

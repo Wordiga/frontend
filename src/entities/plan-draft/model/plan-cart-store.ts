@@ -1,9 +1,9 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-import { MAX_SELECTED_CONTENT_COUNT } from "@/shared/config/plan-limits";
+import type { TourismContentSummary } from "@/entities/tourism-content/@x/plan-draft";
 
-import type { TourismContentSummary } from "./types";
+import { MAX_SELECTED_CONTENT_COUNT } from "./plan-limits";
 
 interface PlanCartState {
   items: TourismContentSummary[];
@@ -33,13 +33,10 @@ interface PlanCartState {
  * 이 이상을 알아야 한다면(예: 배열 직접 조작) 그건 이 스토어에 메서드를 추가할
  * 신호입니다.
  *
- * **`entities/tourism-content`에 있는 이유**: 원래 `widgets/plan-design/model/`에
- * 있었는데, `widgets/main-header`(장바구니 바로가기)·
- * `app/(routes)/contents/[contentId]/page.tsx`(이 장소로 일정 설계하기)처럼
- * `widgets/plan-design`과 형제인 다른 widgets 슬라이스도 이 스토어를 읽어야 하게
- * 되면서 widgets 레이어에 두면 FSD 형제 임포트 규칙(같은 레이어 슬라이스끼리 import
- * 금지)에 걸렸습니다. `tourism-content-detail-panel.tsx`를 옮겼을 때와 같은 이유로
- * entities로 내렸습니다(`docs/plan-detail-handoff.md` §2).
+ * **`entities/plan-draft`에 있는 이유**: 검색조건(`workshop-search-store.ts`)과
+ * 함께 "아직 생성 전인 일정의 재료"라는 한 도메인입니다. 메인·콘텐츠 상세·일정설계
+ * 화면이 모두 읽으므로 entities에 둡니다. 항목 타입은
+ * `entities/tourism-content/@x/plan-draft.ts`로만 가져옵니다.
  *
  * `skipHydration: true`인 이유는 `workshop-search-store.ts` 주석 참고
  * (서버·클라이언트 첫 렌더 hydration mismatch 방지). `PlanCartHydrator`가

@@ -48,7 +48,9 @@ src/
 
 **Import other slices only through their public API.** Every `entities/*`, `features/*`, and `widgets/*` slice has an `index.ts`; code outside a slice imports `@/entities/plan`, never `@/entities/plan/model/types`. When another layer needs something new from a slice, add it to that slice's `index.ts`. Inside a slice, keep using relative paths. `shared` is imported by segment (`@/shared/ui/button`), as before.
 
-All three rules above are enforced by `eslint-plugin-boundaries` in `eslint.config.mjs` (`boundaries/dependencies`), not just documented — a violation fails `pnpm lint` and the pre-commit hook.
+**Entity-to-entity exception: `@x` files.** When an entity genuinely needs another entity's _type_ (e.g. `entities/plan-draft`'s cart holds `TourismContentSummary`), the owning slice exposes it in `@x/{consumer-slice}.ts` (`entities/tourism-content/@x/plan-draft.ts`) and the consumer imports that exact file. ESLint allows only the consumer named in the filename. Keep `@x` files type-only; if you need more than types, the two entities probably belong together or the logic belongs in a feature.
+
+All of the rules above are enforced by `eslint-plugin-boundaries` in `eslint.config.mjs` (`boundaries/dependencies`), not just documented — a violation fails `pnpm lint` and the pre-commit hook.
 
 ### API calls
 

@@ -2,15 +2,15 @@
 
 import { Check, Plus } from "lucide-react";
 
-import { MAX_SELECTED_CONTENT_COUNT } from "@/shared/config/plan-limits";
 import { Button } from "@/shared/ui/button";
 
 import { useAuthStore } from "@/entities/auth";
-import type { TourismContentSummary } from "@/entities/tourism-content";
 import {
-  TourismContentDetailPanel,
+  MAX_SELECTED_CONTENT_COUNT,
   usePlanCartStore,
-} from "@/entities/tourism-content";
+} from "@/entities/plan-draft";
+import type { TourismContentSummary } from "@/entities/tourism-content";
+import { TourismContentDetailPanel } from "@/entities/tourism-content";
 
 import { WishlistButton } from "@/features/toggle-wishlist";
 

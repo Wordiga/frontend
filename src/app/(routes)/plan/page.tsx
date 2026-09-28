@@ -5,11 +5,13 @@ import { usePathname } from "next/navigation";
 
 import { loginReturnPath } from "@/shared/lib/login-return-path";
 
-import type { WorkshopSearchCondition } from "@/features/generate-plan";
+import {
+  useWorkshopSearchStore,
+  type WorkshopSearchCondition,
+} from "@/entities/plan-draft";
 
 import { LoginModal } from "@/widgets/auth-modal";
 import { PlanDesignSection } from "@/widgets/plan-design";
-import { useWorkshopSearchStore } from "@/widgets/workshop-search-bar";
 
 /**
  * 일정설계 화면.
@@ -17,10 +19,7 @@ import { useWorkshopSearchStore } from "@/widgets/workshop-search-bar";
  * 메인화면에서 날짜·인원을 고르고 "검색하기"를 누르면 여기로 옵니다.
  * 검색 조건은 `workshop-search-store`(localStorage에 persist)에 남아 있어
  * 새로고침·새 탭으로 들어와도 유지됩니다 → docs/todo/schedule-design-page.md
- *
- * `workshop-search-store`(widgets/workshop-search-bar)와 `plan-design`은
- * 둘 다 widgets라 서로 import할 수 없습니다(FSD 단방향). 검색 조건을 읽어
- * `PlanDesignSection`에 값으로 내려주는 조립은 그래서 app 레이어인 여기서 합니다.
+ * `PlanDesignSection`은 그 값 중 백엔드로 보낼 부분만 prop으로 받습니다.
  */
 export default function PlanPage() {
   const pathname = usePathname();

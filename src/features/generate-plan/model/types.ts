@@ -9,27 +9,7 @@
  */
 export type { PlanDetailResponse as GeneratePlanResponse } from "@/entities/plan";
 
-/** 숙박 유형. `widgets/workshop-search-bar`의 `StayType`과 같은 값입니다. */
-export type PlanStayType = "day-trip" | "1n2d" | "2n3d";
-
-/**
- * 일정 생성 요청으로 변환할 검색 조건.
- *
- * `widgets/workshop-search-bar`의 `workshop-search-store`가 들고 있는 값과
- * 같은 모양이지만, features는 widgets를 import할 수 없어(FSD 단방향) 여기서
- * 따로 선언합니다. 스토어 값을 넘기는 조립은 app 레이어에서 합니다.
- *
- * `genderRatio`는 일부러 빠져 있습니다 — 백엔드 요청 본문에 성별 필드가 없어
- * 보낼 곳이 없습니다 (checklist/team-review-pending.md T-4).
- */
-export interface WorkshopSearchCondition {
-  /** `YYYY-MM` (예: `2026-08`). */
-  month: string | null;
-  stayType: PlanStayType | null;
-  peopleCount: number | null;
-  /** 프론트 옵션 값 (`20s`, `50s-plus`, ...). 백엔드 코드로는 매퍼가 변환합니다. */
-  ageGroups: string[];
-}
+// 검색 조건 타입(`WorkshopSearchCondition`, `StayType`)은 `entities/plan-draft`에 있습니다.
 
 /** `POST /api/v1/plans/generate` 요청 본문. */
 export interface GeneratePlanRequest {

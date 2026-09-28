@@ -99,7 +99,7 @@
 
 - `features/generate-plan/model/types.ts` — 응답 타입(`EstimatedBudget`/`PlanContent`/
   `PlanDay`/`GeneratePlanResponse`)을 `entities/plan`으로 이관, 여기서는 re-export만 함
-- `entities/tourism-content/model/plan-cart-store.ts`(2026-09-07 `widgets/plan-design`에서 이동) — `clearAll()` 추가
+- `entities/plan-draft/model/plan-cart-store.ts`(2026-09-07 `widgets/plan-design` → `entities/tourism-content`, 2026-09-28 `entities/plan-draft`로 이동) — `clearAll()` 추가
 - `widgets/plan-design/ui/plan-cart-drawer.tsx` — 생성 성공 시 장바구니를 비우고
   `/plans/{planId}`로 이동(B-15 해결). drawer 안 "생성되었습니다" 안내 UI는 제거함
 - `entities/plan/api/plan-queries.ts`의 `useCreateProposal` — Phase 9에서 성공 시

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { usePlanCartStore } from "@/entities/tourism-content";
+import { usePlanCartStore } from "../model/plan-cart-store";
 
 /**
  * 앱 진입 시(RootLayout) 한 번 렌더링해서 localStorage에 저장된 장바구니를
