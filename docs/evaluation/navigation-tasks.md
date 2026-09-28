@@ -11,17 +11,17 @@
 
 ## 과제와 정답
 
-| #   | 과제                                                                  | 정답(핵심 파일)                                                                                            |
-| --- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| 1   | 일정 설계에 담을 수 있는 장소의 최대 개수는 어디서 바꾸나?            | `shared/config/plan-limits.ts`                                                                             |
-| 2   | 위시(찜) 추가/삭제 API는 어디서 호출하나?                             | `entities/wish/api/wish-api.ts` (훅: `features/toggle-wishlist/model/use-toggle-wishlist.ts`)              |
-| 3   | API가 401을 반환하면 어떻게 처리되나?                                 | `shared/api/instance.ts`                                                                                   |
-| 4   | 메인 화면의 "최근 담고 있던 일정" 배너는 어디서 렌더링하나?           | `app/(routes)/(main)/page.tsx` (`CartShortcutBanner`)                                                      |
-| 5   | 메인에서 고른 검색조건(월·인원)은 일정설계 화면에 어떻게 전달되나?    | `widgets/workshop-search-bar/model/workshop-search-store.ts` → `app/(routes)/plan/page.tsx`                |
-| 6   | 관광지 상세의 "이 장소로 일정 설계하기" 버튼은 무엇을 하나?           | `app/(routes)/contents/[contentId]/page.tsx` (장바구니 추가 후 `/plan` 이동), 스토어: `plan-cart-store.ts` |
-| 7   | 회원탈퇴 성공 후 로그아웃은 어디서 처리하나?                          | `widgets/account-overview/model/use-withdraw-account.ts`                                                   |
-| 8   | 일정 상세 지도의 날씨 배지는 어디서 데이터를 가져오나?                | `widgets/plan-detail/ui/plan-detail-map-weather-badge.tsx` + `entities/weather/api/`                       |
-| 9   | 목(mock) 모드는 어떻게 켜고, 목 모드에서 만든 일정은 어디에 저장되나? | `shared/config/env.ts`(`useMockApi`), `shared/api/mock/plan-store.ts`                                      |
-| 10  | 헤더 안의 축소 검색바는 어디서 헤더에 끼워 넣나?                      | `app/layout.tsx` (`searchSlot`)                                                                            |
+| #   | 과제                                                                  | 정답(핵심 파일)                                                                                                                             |
+| --- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | 일정 설계에 담을 수 있는 장소의 최대 개수는 어디서 바꾸나?            | `entities/plan-draft/model/plan-limits.ts` (기준선: `shared/config/plan-limits.ts`)                                                         |
+| 2   | 위시(찜) 추가/삭제 API는 어디서 호출하나?                             | `entities/wish/api/wish-api.ts` (훅: `features/toggle-wishlist/model/use-toggle-wishlist.ts`)                                               |
+| 3   | API가 401을 반환하면 어떻게 처리되나?                                 | `shared/api/instance.ts`                                                                                                                    |
+| 4   | 메인 화면의 "최근 담고 있던 일정" 배너는 어디서 렌더링하나?           | `entities/plan-draft/ui/plan-draft-shortcut-banner.tsx` (기준선: `app/(routes)/(main)/page.tsx`의 `CartShortcutBanner`)                     |
+| 5   | 메인에서 고른 검색조건(월·인원)은 일정설계 화면에 어떻게 전달되나?    | `entities/plan-draft/model/workshop-search-store.ts` → `app/(routes)/plan/page.tsx` (기준선: 스토어가 `widgets/workshop-search-bar/model/`) |
+| 6   | 관광지 상세의 "이 장소로 일정 설계하기" 버튼은 무엇을 하나?           | `app/(routes)/contents/[contentId]/content-detail-page.tsx` (장바구니 추가 후 `/plan` 이동), 스토어: `plan-cart-store.ts`                   |
+| 7   | 회원탈퇴 성공 후 로그아웃은 어디서 처리하나?                          | `widgets/account-overview/model/use-withdraw-account.ts`                                                                                    |
+| 8   | 일정 상세 지도의 날씨 배지는 어디서 데이터를 가져오나?                | `widgets/plan-detail/ui/plan-detail-map-weather-badge.tsx` + `entities/weather/api/`                                                        |
+| 9   | 목(mock) 모드는 어떻게 켜고, 목 모드에서 만든 일정은 어디에 저장되나? | `shared/config/env.ts`(`useMockApi`), `shared/api/mock/plan-store.ts`                                                                       |
+| 10  | 헤더 안의 축소 검색바는 어디서 헤더에 끼워 넣나?                      | `app/layout.tsx` (`searchSlot`)                                                                                                             |
 
-> 정답 경로는 기준선(2026-09-28, 커밋 `7c279d0`) 기준입니다. 파일을 옮기면 이 표도 함께 고칩니다.
+> 정답 경로는 개선 후(2026-09-28, 커밋 `758e552`) 기준이고, 괄호 안은 기준선(`7c279d0`) 경로입니다. 파일을 옮기면 이 표도 함께 고칩니다.
