@@ -7,7 +7,7 @@ import { NextResponse } from "next/server";
  * 읽습니다 — 비밀번호라 `NEXT_PUBLIC_` 접두어를 붙이면 안 되고(클라이언트 번들에
  * 그대로 노출됨), env.ts는 클라이언트에서도 안전하게 쓰는 공개 값만 모아두는
  * 곳이라 섞지 않습니다. 두 값을 Vercel에 설정하지 않으면(로컬 개발 포함)
- * 이 미들웨어는 아무것도 하지 않습니다.
+ * 이 프록시(Next 16에서 middleware가 proxy로 이름이 바뀜)는 아무것도 하지 않습니다.
  */
 const BASIC_AUTH_USER = process.env.MOCK_SITE_BASIC_AUTH_USER;
 const BASIC_AUTH_PASSWORD = process.env.MOCK_SITE_BASIC_AUTH_PASSWORD;
@@ -25,7 +25,7 @@ function isAuthorized(authHeader: string | null): boolean {
   return user === BASIC_AUTH_USER && password === BASIC_AUTH_PASSWORD;
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   if (!BASIC_AUTH_USER || !BASIC_AUTH_PASSWORD) {
     return NextResponse.next();
   }
