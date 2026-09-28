@@ -29,7 +29,7 @@ interface Props {
  * 작업.txt "장소 추가 모달에서 관광지 클릭 시" — "/plan 페이지에서 콘텐츠 클릭
  * 시 나타나는 모달과 동일하니 그대로 가져와 사용"). 화면 뼈대는 일정설계
  * 장바구니 모달과 같은 `TourismContentDetailPanel`을 재사용하고, CTA만 이
- * 화면 전용 로직(1일차부터 채우기 + 8·25개 상한 초과 시 문구 변경)으로
+ * 화면 전용 로직(1일차부터 채우기 + 모든 일자가 일자별 상한에 닿으면 문구 변경)으로
  * 바꿔 조립합니다.
  */
 export function PlanDetailContentDetailModal({
@@ -55,7 +55,7 @@ export function PlanDetailContentDetailModal({
       onClick={() => onAdd(content)}
     >
       <Plus className="size-4.5" />
-      {isFull ? "최대 일정 개수(25개)를 초과했습니다." : "일정에 장소 담기"}
+      {isFull ? "일정이 가득 찼습니다." : "일정에 장소 담기"}
     </Button>
   );
 

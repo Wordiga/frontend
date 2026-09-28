@@ -3,13 +3,13 @@ import { persist } from "zustand/middleware";
 
 import type { TourismContentSummary } from "@/entities/tourism-content/@x/plan-draft";
 
-import { MAX_SELECTED_CONTENT_COUNT } from "./plan-limits";
+import { MAX_CART_CONTENT_COUNT } from "./plan-limits";
 
 interface PlanCartState {
   items: TourismContentSummary[];
   /**
    * 장바구니에 담습니다. 이미 담겨 있으면 아무것도 하지 않고, 최대 개수
-   * (`MAX_SELECTED_CONTENT_COUNT`)에 닿아 있으면 담지 않습니다.
+   * (`MAX_CART_CONTENT_COUNT`)에 닿아 있으면 담지 않습니다.
    * 담았는지 여부를 그대로 반환합니다 — 호출부가 실패 사유를 안내할 때 씁니다.
    */
   addItem: (content: TourismContentSummary) => boolean;
@@ -52,7 +52,7 @@ export const usePlanCartStore = create<PlanCartState>()(
         if (items.some((item) => item.contentId === content.contentId)) {
           return true;
         }
-        if (items.length >= MAX_SELECTED_CONTENT_COUNT) {
+        if (items.length >= MAX_CART_CONTENT_COUNT) {
           return false;
         }
 

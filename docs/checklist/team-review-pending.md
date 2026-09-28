@@ -86,7 +86,7 @@
 
 ## ~~T-7. 장바구니 최대 개수를 25개로 둔 것 (백엔드 문서는 10개)~~ — 해결됨 (2026-09-13)
 
-기획 지시(2026-09-06)로 장바구니(`MAX_SELECTED_CONTENT_COUNT`) 상한을 25개로 구현했었는데,
+기획 지시(2026-09-06)로 장바구니(`MAX_CART_CONTENT_COUNT`) 상한을 25개로 구현했었는데,
 `api-spec.md` 1132행은 `POST /api/v1/plans/generate`의 `selectedContentIds`가 **"중복 없이
 1~10개"**라고 적혀 있어 어긋났습니다.
 
@@ -94,12 +94,12 @@
 보여주도록 했습니다(디자이너 UI 전달 전까지 임시 구현).
 
 - **고친 곳**: [plan-limits.ts](../../src/entities/plan-draft/model/plan-limits.ts)의
-  `MAX_SELECTED_CONTENT_COUNT`(25→10)
+  `MAX_CART_CONTENT_COUNT`(25→10)
 
 ## ~~T-9. 일정생성 결과 화면 "장소 추가"의 8개/일·25개/총 상한도 T-7과 같은 25 사용~~ — 해결됨 (2026-09-13)
 
 일정생성 결과 화면(`/plans/[planId]`) 편집 모드의 "장소 추가" 모달도 T-7과 **같은 상수**
-(`MAX_SELECTED_CONTENT_COUNT`)를 재사용하므로 T-7 해결로 자동으로 10개가 됐습니다.
+(`MAX_CART_CONTENT_COUNT`)를 재사용하므로 T-7 해결로 자동으로 10개가 됐습니다.
 이 모달은 기존에 상한 도달 시 행이 `disabled`될 뿐 안내 문구가 없었는데, T-7과 같은
 스타일의 안내 문구를 추가했습니다. 하루 8개 상한(`MAX_CONTENTS_PER_DAY`)은 지시서에
 명시된 값이라 이번 변경 대상이 아닙니다.

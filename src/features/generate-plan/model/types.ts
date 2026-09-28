@@ -32,7 +32,7 @@ export interface GeneratePlanRequest {
   /** `10S`~`70S`. */
   ageGroups?: string[];
   /**
-   * 중복 없이 1~`MAX_SELECTED_CONTENT_COUNT`개(`search-condition-mapper.ts`).
+   * 중복 없이 1~`MAX_CART_CONTENT_COUNT`개(`search-condition-mapper.ts`).
    * **배열 순서가 사용자 우선순위입니다.** (백엔드 문서는 1~10개라고 적혀 있음 —
    * checklist/team-review-pending.md T-7)
    */

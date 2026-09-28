@@ -79,8 +79,8 @@ Figma 목업(node-id=1487-9828 담김/1487-9776 빈 상태/1655-18723·18881 스
   `plan-cart-storage`). **로그인/비로그인 서버 장바구니로 전환 예정** →
   [todo/cart-storage-migration.md](todo/cart-storage-migration.md) (기획이 준 계획을
   그대로 기록해 둠. 백엔드 반영 후 이 문서 보고 스토어 내부만 바꾸면 됨)
-- **최대 개수**: 25개 (`MAX_SELECTED_CONTENT_COUNT`, `features/generate-plan/lib/search-condition-mapper.ts`).
-  **백엔드 문서는 1~10개라고 되어 있어 불일치** → [team-review-pending.md](checklist/team-review-pending.md) T-7
+- **최대 개수**: 10개 (`MAX_CART_CONTENT_COUNT`, `entities/plan-draft/model/plan-limits.ts`).
+  2026-09-13 백엔드 문서(1~10개)에 맞춰 25 → 10으로 확정 → [team-review-pending.md](checklist/team-review-pending.md) T-7
 - **담기/빼기**: 상세 모달의 "일정에 장소 담기" 버튼(`plan-design-detail-modal.tsx`)이 토글.
   이미 담은 상태의 버튼 모양은 목업에 없어 임의로 정함 → [planning-design-pending.md](checklist/planning-design-pending.md) B-16
 - **생성 연결**: `toGeneratePlanRequest` + `useGeneratePlan()` 연결 완료. 비로그인 시 로그인

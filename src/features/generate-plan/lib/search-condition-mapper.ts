@@ -56,7 +56,7 @@ export const MAX_PARTICIPANT_COUNT = 50;
  */
 export const MIN_PARTICIPANT_COUNT = 10;
 
-// MAX_SELECTED_CONTENT_COUNT는 `entities/plan-draft/model/plan-limits.ts`에 있습니다.
+// MAX_CART_CONTENT_COUNT는 `entities/plan-draft/model/plan-limits.ts`에 있습니다.
 
 /** 검색바 연령대 옵션 배열 → 백엔드 코드 배열. 중복은 제거합니다. */
 export function toAgeGroupCodes(ageGroups: string[]): string[] {
@@ -89,7 +89,7 @@ export function hasRequiredSearchCondition(
  * - `title` — 생략하면 백엔드가 `{시군구} {yy년 MM월}`로 자동 생성합니다
  *
  * @param selectedContentIds 배열 순서가 그대로 사용자 우선순위로 전달됩니다.
- *   개수 제한(`MAX_SELECTED_CONTENT_COUNT`)은 여기서 자르지 않습니다 —
+ *   개수 제한(`MAX_CART_CONTENT_COUNT`)은 여기서 자르지 않습니다 —
  *   선택을 임의로 버리지 않고 장바구니 UI에서 막습니다.
  */
 export function toGeneratePlanRequest(

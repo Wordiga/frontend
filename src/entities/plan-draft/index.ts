@@ -1,5 +1,5 @@
 export { usePlanCartStore } from "./model/plan-cart-store";
-export { MAX_SELECTED_CONTENT_COUNT } from "./model/plan-limits";
+export { MAX_CART_CONTENT_COUNT } from "./model/plan-limits";
 export {
   formatMonthLabel,
   getDateLabel,

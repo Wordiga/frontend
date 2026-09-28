@@ -20,7 +20,6 @@ import {
 } from "@/entities/tourism-content";
 
 import { ACCOMMODATION_CONTENT_TYPE_ID } from "../model/plan-detail-helpers";
-import { MAX_CONTENTS_PER_DAY } from "../model/use-plan-edit";
 
 import {
   PlanDetailAddContentRegionSelect,

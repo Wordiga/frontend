@@ -171,7 +171,7 @@ Figma 목업(node-id=1861-17359 등)에는 "일정에 장소 담기" 버튼의 *
 있고, 이미 담은 상태의 버튼 모양(라벨·색)은 없습니다.
 
 - **현재 프론트 동작**: 이미 담겨 있으면 `secondary` variant + "담았어요"로 바뀌고,
-  다시 누르면 장바구니에서 뺍니다(토글). 최대 개수(`MAX_SELECTED_CONTENT_COUNT`)에
+  다시 누르면 장바구니에서 뺍니다(토글). 최대 개수(`MAX_CART_CONTENT_COUNT`)에
   닿으면 새로 담는 것만 버튼을 비활성화하고 안내 문구를 보여줍니다
 - **관련 코드**: [plan-design-detail-modal.tsx](../../src/widgets/plan-design/ui/plan-design-detail-modal.tsx)의 `addToPlanButton`
 

@@ -9,16 +9,13 @@ import type {
   PlanContentsUpdateRequest,
   PlanDay,
 } from "@/entities/plan";
-import { usePutPlanContents } from "@/entities/plan";
+import { MAX_CONTENTS_PER_DAY, usePutPlanContents } from "@/entities/plan";
 import type { TourismContentSummary } from "@/entities/tourism-content";
 
 export interface EditableDay {
   dayNumber: number;
   contents: PlanContent[];
 }
-
-/** 하루 당 콘텐츠 최대 개수(일정생성 페이지 작업.txt 명시). */
-export const MAX_CONTENTS_PER_DAY = 8;
 
 /**
  * 백엔드 `PlanContentsUpdateRequest.Day.contentIds`는 `@NotEmpty`라 일자를
