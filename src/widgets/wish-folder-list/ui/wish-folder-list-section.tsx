@@ -2,7 +2,7 @@
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
 
-import { useWishFolders } from "@/entities/wish/api/wish-queries";
+import { useWishFolders } from "@/entities/wish";
 
 import { WishFolderList } from "./wish-folder-list";
 

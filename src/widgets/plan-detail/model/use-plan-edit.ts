@@ -4,13 +4,13 @@ import { useState } from "react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
 
-import { usePutPlanContents } from "@/entities/plan/api/plan-queries";
 import type {
   PlanContent,
   PlanContentsUpdateRequest,
   PlanDay,
-} from "@/entities/plan/model/types";
-import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
+} from "@/entities/plan";
+import { usePutPlanContents } from "@/entities/plan";
+import type { TourismContentSummary } from "@/entities/tourism-content";
 
 export interface EditableDay {
   dayNumber: number;

@@ -5,12 +5,14 @@ import { Check, Plus } from "lucide-react";
 import { MAX_SELECTED_CONTENT_COUNT } from "@/shared/config/plan-limits";
 import { Button } from "@/shared/ui/button";
 
-import { useAuthStore } from "@/entities/auth/model/auth-store";
-import { usePlanCartStore } from "@/entities/tourism-content/model/plan-cart-store";
-import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
-import { TourismContentDetailPanel } from "@/entities/tourism-content/ui/tourism-content-detail-panel";
+import { useAuthStore } from "@/entities/auth";
+import type { TourismContentSummary } from "@/entities/tourism-content";
+import {
+  TourismContentDetailPanel,
+  usePlanCartStore,
+} from "@/entities/tourism-content";
 
-import { WishlistButton } from "@/features/toggle-wishlist/ui/wishlist-button";
+import { WishlistButton } from "@/features/toggle-wishlist";
 
 interface Props {
   content: TourismContentSummary;

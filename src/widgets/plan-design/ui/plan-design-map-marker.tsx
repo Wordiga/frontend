@@ -9,7 +9,7 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
-import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
+import type { TourismContentSummary } from "@/entities/tourism-content";
 
 /** 맛집/카페(39) 안에서 카페만 따로 구분하는 세부 카테고리 코드. */
 const CAFE_CATEGORY_CODE = "FD05";

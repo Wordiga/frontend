@@ -12,13 +12,13 @@ import {
   useCreateProposal,
   usePlan,
   useRainAlternatives,
-} from "@/entities/plan/api/plan-queries";
-import { useSigunguList } from "@/entities/tourism-content/api/tourism-content-queries";
+} from "@/entities/plan";
+import type { TourismContentSummary } from "@/entities/tourism-content";
 import {
   resolveRegionCode,
   resolveRegionName,
-} from "@/entities/tourism-content/lib/region-name";
-import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
+  useSigunguList,
+} from "@/entities/tourism-content";
 
 import { useActiveDay } from "../model/use-active-day";
 import { usePlanEdit } from "../model/use-plan-edit";

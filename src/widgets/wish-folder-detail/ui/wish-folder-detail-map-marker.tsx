@@ -1,10 +1,10 @@
 import { cn } from "@/shared/lib/utils";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
-import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content/model/types";
-import type { Wish } from "@/entities/wish/model/types";
+import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content";
+import type { Wish } from "@/entities/wish";
 
-import { WishlistButton } from "@/features/toggle-wishlist/ui/wishlist-button";
+import { WishlistButton } from "@/features/toggle-wishlist";
 
 interface MarkerProps {
   wish: Wish;

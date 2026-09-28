@@ -5,23 +5,19 @@ import { AnimatePresence } from "motion/react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
 
-import { useMyProfile } from "@/entities/auth/api/auth-queries";
-import { useAuthStore } from "@/entities/auth/model/auth-store";
+import { useAuthStore, useMyProfile } from "@/entities/auth";
+import type { TourismContentSummary } from "@/entities/tourism-content";
 import {
+  resolveRegionName,
+  resolveVisitMonth,
   useSigunguList,
   useTourismCategories,
   useTourismContentList,
   useTourismContentSection,
-} from "@/entities/tourism-content/api/tourism-content-queries";
-import { resolveRegionName } from "@/entities/tourism-content/lib/region-name";
-import { resolveVisitMonth } from "@/entities/tourism-content/lib/visit-month";
-import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
+} from "@/entities/tourism-content";
 
-import {
-  toAgeGroupCodes,
-  toStayDays,
-} from "@/features/generate-plan/lib/search-condition-mapper";
-import type { WorkshopSearchCondition } from "@/features/generate-plan/model/types";
+import type { WorkshopSearchCondition } from "@/features/generate-plan";
+import { toAgeGroupCodes, toStayDays } from "@/features/generate-plan";
 
 import {
   DEFAULT_PLAN_TAB,

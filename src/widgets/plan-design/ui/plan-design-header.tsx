@@ -10,10 +10,7 @@ import { Button } from "@/shared/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Separator } from "@/shared/ui/separator";
 
-import type {
-  CodeName,
-  SigunguArea,
-} from "@/entities/tourism-content/model/types";
+import type { CodeName, SigunguArea } from "@/entities/tourism-content";
 
 import { PLAN_TABS, type PlanTabId } from "../model/plan-tabs";
 

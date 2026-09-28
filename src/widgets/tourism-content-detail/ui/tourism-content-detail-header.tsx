@@ -5,13 +5,10 @@ import { AnimatePresence, motion } from "motion/react";
 
 import { cn } from "@/shared/lib/utils";
 
-import { useSigunguList } from "@/entities/tourism-content/api/tourism-content-queries";
-import {
-  type CommonDetail,
-  CONTENT_TYPE_LABEL,
-} from "@/entities/tourism-content/model/types";
+import type { CommonDetail } from "@/entities/tourism-content";
+import { CONTENT_TYPE_LABEL, useSigunguList } from "@/entities/tourism-content";
 
-import { WishlistButton } from "@/features/toggle-wishlist/ui/wishlist-button";
+import { WishlistButton } from "@/features/toggle-wishlist";
 
 interface TourismContentDetailHeaderProps {
   common: CommonDetail;

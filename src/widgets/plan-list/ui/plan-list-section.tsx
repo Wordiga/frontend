@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 import { getApiErrorMessage } from "@/shared/api/api-error";
 import { buttonVariants } from "@/shared/ui/button";
 
-import { usePlanList } from "@/entities/plan/api/plan-queries";
+import { usePlanList } from "@/entities/plan";
 
 import { PlanList } from "./plan-list";
 

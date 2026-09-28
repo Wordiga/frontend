@@ -1,7 +1,7 @@
 import { Button } from "@/shared/ui/button";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
-import type { MemberProfile } from "@/entities/auth/model/types";
+import type { MemberProfile } from "@/entities/auth";
 
 interface Props {
   profile: MemberProfile;

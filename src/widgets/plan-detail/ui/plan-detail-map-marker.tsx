@@ -3,7 +3,7 @@
 import { cn } from "@/shared/lib/utils";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
-import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content/model/types";
+import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content";
 
 interface MarkerProps {
   label: number;

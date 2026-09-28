@@ -2,8 +2,8 @@
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
 
-import { useTourismContentList } from "@/entities/tourism-content/api/tourism-content-queries";
-import type { TourismListType } from "@/entities/tourism-content/model/types";
+import type { TourismListType } from "@/entities/tourism-content";
+import { useTourismContentList } from "@/entities/tourism-content";
 
 import { TourismContentCarousel } from "./tourism-content-carousel";
 

@@ -10,10 +10,10 @@ import {
   PaginationItem,
 } from "@/shared/ui/pagination";
 
-import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
-import { TourismContentCard } from "@/entities/tourism-content/ui/tourism-content-card";
+import type { TourismContentSummary } from "@/entities/tourism-content";
+import { TourismContentCard } from "@/entities/tourism-content";
 
-import { WishlistButton } from "@/features/toggle-wishlist/ui/wishlist-button";
+import { WishlistButton } from "@/features/toggle-wishlist";
 
 interface Props {
   contents: TourismContentSummary[];

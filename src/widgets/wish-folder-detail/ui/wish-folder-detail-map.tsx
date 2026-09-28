@@ -11,7 +11,7 @@ import {
 import { useMapAnchorPosition } from "@/shared/lib/use-map-anchor-position";
 import { MapZoomControls } from "@/shared/ui/map-zoom-controls";
 
-import type { Wish } from "@/entities/wish/model/types";
+import type { Wish } from "@/entities/wish";
 
 import {
   WishFolderDetailMapMarker,

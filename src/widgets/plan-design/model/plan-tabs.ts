@@ -1,4 +1,4 @@
-import type { TourismThemeCode } from "@/entities/tourism-content/model/types";
+import type { TourismThemeCode } from "@/entities/tourism-content";
 
 /**
  * 일정설계 화면 상단 탭.

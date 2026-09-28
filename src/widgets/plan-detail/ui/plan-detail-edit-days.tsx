@@ -23,7 +23,7 @@ import {
 
 import { cn } from "@/shared/lib/utils";
 
-import type { PlanContent } from "@/entities/plan/model/types";
+import type { PlanContent } from "@/entities/plan";
 
 import { ACCOMMODATION_CONTENT_TYPE_ID } from "../model/plan-detail-helpers";
 import {
