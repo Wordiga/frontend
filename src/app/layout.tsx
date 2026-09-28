@@ -5,7 +5,7 @@ import { env } from "@/shared/config/env";
 import { Button } from "@/shared/ui/button";
 import { TooltipProvider } from "@/shared/ui/tooltip";
 
-import { AuthHydrator } from "@/entities/auth/ui/auth-hydrator";
+import { AuthHydrator } from "@/entities/auth";
 
 import { LoginModal } from "@/widgets/auth-modal";
 import { MainFooter } from "@/widgets/main-footer";

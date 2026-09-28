@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { loginReturnPath } from "@/shared/lib/login-return-path";
 
-import type { WorkshopSearchCondition } from "@/features/generate-plan/model/types";
+import type { WorkshopSearchCondition } from "@/features/generate-plan";
 
 import { LoginModal } from "@/widgets/auth-modal";
 import { PlanDesignSection } from "@/widgets/plan-design";

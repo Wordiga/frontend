@@ -1,4 +1,4 @@
-import { AuthGuard } from "@/entities/auth/ui/auth-guard";
+import { AuthGuard } from "@/entities/auth";
 
 import { AccountOverviewSection } from "@/widgets/account-overview";
 

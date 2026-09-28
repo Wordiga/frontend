@@ -49,10 +49,19 @@ const eslintConfig = defineConfig([
               from: { element: { type: "entities" } },
               allow: { to: { element: { type: "shared" } } },
             },
+            // 다른 슬라이스(entities/features/widgets)는 공개 API(index.ts)로만 import한다.
+            // 슬라이스 내부 파일 경로에 직접 기대면 내부 구조를 바꿀 때 소비처가 전부 깨진다.
+            // shared는 세그먼트 단위(shared/ui/button 등)로 import하는 게 관례라 제외한다.
+            {
+              from: { element: { types: { anyOf: ["features", "widgets"] } } },
+              allow: { to: { element: { type: "shared" } } },
+            },
             {
               from: { element: { type: "features" } },
               allow: {
-                to: { element: { types: { anyOf: ["shared", "entities"] } } },
+                to: {
+                  element: { type: "entities", fileInternalPath: "index.ts" },
+                },
               },
             },
             {
@@ -60,7 +69,8 @@ const eslintConfig = defineConfig([
               allow: {
                 to: {
                   element: {
-                    types: { anyOf: ["shared", "entities", "features"] },
+                    types: { anyOf: ["entities", "features"] },
+                    fileInternalPath: "index.ts",
                   },
                 },
               },
@@ -68,17 +78,16 @@ const eslintConfig = defineConfig([
             {
               from: { element: { type: "app" } },
               allow: {
+                to: { element: { types: { anyOf: ["shared", "app"] } } },
+              },
+            },
+            {
+              from: { element: { type: "app" } },
+              allow: {
                 to: {
                   element: {
-                    types: {
-                      anyOf: [
-                        "shared",
-                        "entities",
-                        "features",
-                        "widgets",
-                        "app",
-                      ],
-                    },
+                    types: { anyOf: ["entities", "features", "widgets"] },
+                    fileInternalPath: "index.ts",
                   },
                 },
               },

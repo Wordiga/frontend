@@ -5,11 +5,13 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 
 import { loginReturnPath } from "@/shared/lib/login-return-path";
 
-import { useAuthStore } from "@/entities/auth/model/auth-store";
-import { useTourismContentDetail } from "@/entities/tourism-content/api/tourism-content-queries";
-import { usePlanCartStore } from "@/entities/tourism-content/model/plan-cart-store";
-import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
-import { TourismContentSatisfactionNotice } from "@/entities/tourism-content/ui/tourism-content-satisfaction-notice";
+import { useAuthStore } from "@/entities/auth";
+import type { TourismContentSummary } from "@/entities/tourism-content";
+import {
+  TourismContentSatisfactionNotice,
+  usePlanCartStore,
+  useTourismContentDetail,
+} from "@/entities/tourism-content";
 
 import { LoginModal } from "@/widgets/auth-modal";
 import { TourismContentCarouselSection } from "@/widgets/tourism-content-carousel";

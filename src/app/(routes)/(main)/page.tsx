@@ -7,10 +7,10 @@ import { LOGIN_QUERY_PARAM } from "@/shared/config/routes";
 import { loginReturnPath } from "@/shared/lib/login-return-path";
 import { Button } from "@/shared/ui/button";
 
-import { useAuthStore } from "@/entities/auth/model/auth-store";
-import { usePlanCartStore } from "@/entities/tourism-content/model/plan-cart-store";
+import { useAuthStore } from "@/entities/auth";
+import { usePlanCartStore } from "@/entities/tourism-content";
 
-import { toAgeGroupCodes } from "@/features/generate-plan/lib/search-condition-mapper";
+import { toAgeGroupCodes } from "@/features/generate-plan";
 
 import { LoginModal } from "@/widgets/auth-modal";
 import { TourismContentCarouselSection } from "@/widgets/tourism-content-carousel";

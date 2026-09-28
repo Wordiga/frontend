@@ -46,7 +46,9 @@ src/
 
 **No cross-slice imports within the same layer.** `entities/*`, `features/*`, and `widgets/*` slices must not import sibling slices in the same layer (e.g. `entities/auth` importing `entities/tourism-content`, or `features/auth-login` importing `features/auth-logout`). If two slices need to be combined, the composition belongs one layer up (two entities combined → in a feature; two features combined → in a widget). The `shared` layer is the exception — it's organized by segment (`api`, `lib`, `config`), not by slice, so internal cross-references there (e.g. `shared/api/instance.ts` importing `shared/lib/token-storage.ts`) are fine.
 
-Both rules above are enforced by `eslint-plugin-boundaries` in `eslint.config.mjs` (`boundaries/dependencies`), not just documented — a violation fails `pnpm lint` and the pre-commit hook.
+**Import other slices only through their public API.** Every `entities/*`, `features/*`, and `widgets/*` slice has an `index.ts`; code outside a slice imports `@/entities/plan`, never `@/entities/plan/model/types`. When another layer needs something new from a slice, add it to that slice's `index.ts`. Inside a slice, keep using relative paths. `shared` is imported by segment (`@/shared/ui/button`), as before.
+
+All three rules above are enforced by `eslint-plugin-boundaries` in `eslint.config.mjs` (`boundaries/dependencies`), not just documented — a violation fails `pnpm lint` and the pre-commit hook.
 
 ### API calls
 
