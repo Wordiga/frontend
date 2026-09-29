@@ -122,6 +122,10 @@ Enforced by `eslint-plugin-check-file` (files/folders) and `@typescript-eslint/n
 - **변경 내용**: 컴팩트한 불릿 나열 — 긴 문단 설명 금지.
 - **테스트/검증 결과는 커밋 메시지에 쓰지 않는다.** 대화 응답으로 이미 전달했으면
   그걸로 충분하고, 꼭 기록이 필요하면 관련 `docs/` 파일에만 남긴다.
+- **Windows에서는 한 커밋에 JS/TS 파일이 약 80개를 넘으면 pre-commit 훅(lint-staged → `eslint --fix`)이
+  명령줄 길이 제한으로 실패한다**(깨진 한글로 "명령줄이 너무 깁니다" 출력). `--no-verify`로 건너뛰지 말고,
+  레이어별로 나눠 커밋한다. 각 커밋 시점에도 빌드가 깨지지 않는 순서로 나눈다(예: `index.ts` 추가를 먼저,
+  린트 규칙 강제를 마지막에).
 
 ## Priorities when working here
 
