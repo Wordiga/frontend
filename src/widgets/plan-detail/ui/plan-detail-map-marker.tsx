@@ -3,7 +3,7 @@
 import { cn } from "@/shared/lib/utils";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
-import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content/model/types";
+import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content";
 
 interface MarkerProps {
   label: number;
@@ -69,7 +69,7 @@ export function PlanDetailMapPreviewCard({
       className="flex w-[274px] flex-col gap-3 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-lg"
     >
       <div className="relative aspect-3/2 w-full shrink-0">
-        <ImageWithFallback src={thumbnailUrl} alt={title} />
+        <ImageWithFallback sizes="274px" src={thumbnailUrl} alt={title} />
       </div>
       <div className="flex min-w-0 flex-col px-4 pb-3">
         <p className="text-body-small w-full min-w-0 truncate text-zinc-500">

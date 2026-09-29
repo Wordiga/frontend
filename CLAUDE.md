@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-- Next.js 16.2 (App Router), React 19, TypeScript, Tailwind CSS v4
+- Next.js 16.3 (App Router), React 19, TypeScript, Tailwind CSS v4
 - Architecture: Feature-Sliced Design (FSD)
 - Server state: TanStack Query · Client state: Zustand
 - Backend: separate Spring REST API; endpoint specs arrive as markdown docs from the backend developer
@@ -19,6 +19,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `pnpm lint` — ESLint (flat config: `eslint-config-next` core-web-vitals + typescript, `eslint-plugin-storybook`, plus project-specific rules — see "FSD architecture" and "Naming conventions" below). Runs automatically on staged files via husky + lint-staged on every commit.
 - `pnpm storybook` / `pnpm build-storybook` — Storybook 10 (Vite builder) on port 6006
 - `pnpm chromatic` — visual regression via Chromatic (`pnpm dlx chromatic`)
+- `node scripts/vendor-pretendard-font.mjs <extracted npm pretendard package dir> [LICENSE.txt]` — refresh the Pretendard Variable **dynamic subset** (92 `unicode-range` woff2 pieces in `src/shared/assets/fonts/pretendard-dynamic-subset/`) and regenerate `src/shared/styles/pretendard.css` with the project's `ascent-override`/`descent-override`. Never hand-edit that CSS. Don't swap in static-weight Pretendard files: the design tokens use weight 550, which only the variable font renders.
 - `pnpm build:tokens` — regenerate design tokens: `scripts/split-tokens.mjs` then `scripts/sd-tokens-config.mjs --verbose` (Style Dictionary, reads `tokens/sd-*.json`, writes Tailwind v4 `@theme inline` CSS variables into `src/shared/styles/globals.css`)
 - Tests run through Storybook's Vitest addon (`vitest.config.ts` wires `storybookTest` + Playwright/Chromium as a browser project) — there is no separate unit-test script; story files under `src/**/*.stories.tsx` are the tests. To run a single story's tests, target it via Vitest's `--project storybook` / filename filtering rather than a package.json script.
 
@@ -46,7 +47,11 @@ src/
 
 **No cross-slice imports within the same layer.** `entities/*`, `features/*`, and `widgets/*` slices must not import sibling slices in the same layer (e.g. `entities/auth` importing `entities/tourism-content`, or `features/auth-login` importing `features/auth-logout`). If two slices need to be combined, the composition belongs one layer up (two entities combined → in a feature; two features combined → in a widget). The `shared` layer is the exception — it's organized by segment (`api`, `lib`, `config`), not by slice, so internal cross-references there (e.g. `shared/api/instance.ts` importing `shared/lib/token-storage.ts`) are fine.
 
-Both rules above are enforced by `eslint-plugin-boundaries` in `eslint.config.mjs` (`boundaries/dependencies`), not just documented — a violation fails `pnpm lint` and the pre-commit hook.
+**Import other slices only through their public API.** Every `entities/*`, `features/*`, and `widgets/*` slice has an `index.ts`; code outside a slice imports `@/entities/plan`, never `@/entities/plan/model/types`. When another layer needs something new from a slice, add it to that slice's `index.ts`. Inside a slice, keep using relative paths. `shared` is imported by segment (`@/shared/ui/button`), as before.
+
+**Entity-to-entity exception: `@x` files.** When an entity genuinely needs another entity's _type_ (e.g. `entities/plan-draft`'s cart holds `TourismContentSummary`), the owning slice exposes it in `@x/{consumer-slice}.ts` (`entities/tourism-content/@x/plan-draft.ts`) and the consumer imports that exact file. ESLint allows only the consumer named in the filename. Keep `@x` files type-only; if you need more than types, the two entities probably belong together or the logic belongs in a feature.
+
+All of the rules above are enforced by `eslint-plugin-boundaries` in `eslint.config.mjs` (`boundaries/dependencies`), not just documented — a violation fails `pnpm lint` and the pre-commit hook.
 
 ### API calls
 

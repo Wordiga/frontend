@@ -1,35 +1,22 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 
 import { QueryProvider } from "@/shared/api/query-provider";
 import { env } from "@/shared/config/env";
-import { cn } from "@/shared/lib/utils";
-import { pretendard } from "@/shared/styles/fonts";
 import { Button } from "@/shared/ui/button";
 import { TooltipProvider } from "@/shared/ui/tooltip";
 
-import { AuthHydrator } from "@/entities/auth/ui/auth-hydrator";
+import { AuthHydrator } from "@/entities/auth";
+import {
+  PlanCartHydrator,
+  WorkshopSearchHydrator,
+} from "@/entities/plan-draft";
 
 import { LoginModal } from "@/widgets/auth-modal";
 import { MainFooter } from "@/widgets/main-footer";
 import { MainHeader } from "@/widgets/main-header";
-import { PlanCartHydrator } from "@/widgets/plan-design";
-import {
-  HeaderWorkshopSearchBar,
-  WorkshopSearchHydrator,
-} from "@/widgets/workshop-search-bar";
+import { HeaderWorkshopSearchBar } from "@/widgets/workshop-search-bar";
 
 import "@/shared/styles/globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Wordiga",
@@ -49,10 +36,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={cn("h-full", "antialiased", pretendard.variable)}
-    >
+    // 폰트는 globals.css의 @font-face("Pretendard Variable")로만 로드합니다 — 디자인 토큰이
+    // 이 패밀리명을 직접 참조하므로, next/font를 함께 쓰면 같은 2MB 파일을 두 번 받습니다.
+    <html lang="ko" className="h-full antialiased">
       <body className="flex min-h-full flex-col">
         <QueryProvider>
           <AuthHydrator />

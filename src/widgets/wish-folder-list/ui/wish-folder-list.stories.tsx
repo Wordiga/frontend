@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import type { WishFolder } from "@/entities/wish/model/types";
+import type { WishFolder } from "@/entities/wish";
 
 import { WishFolderList } from "./wish-folder-list";
 

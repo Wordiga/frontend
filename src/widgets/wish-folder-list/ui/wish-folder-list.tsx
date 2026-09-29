@@ -1,4 +1,4 @@
-import type { WishFolder } from "@/entities/wish/model/types";
+import type { WishFolder } from "@/entities/wish";
 
 import { WishFolderCard } from "./wish-folder-card";
 

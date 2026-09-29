@@ -6,11 +6,8 @@ import TimeIcon from "@/shared/assets/icons/time.svg?react";
 import { cn } from "@/shared/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 
-import type {
-  PlanContent,
-  RainAlternativeCandidate,
-} from "@/entities/plan/model/types";
-import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content/model/types";
+import type { PlanContent, RainAlternativeCandidate } from "@/entities/plan";
+import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content";
 
 import {
   formatContentCost,

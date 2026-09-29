@@ -2,7 +2,7 @@
 
 - **작성**: 2026-09-06 (기획 지시를 그대로 기록. 세부·예외상황은 구현 시 논의 예정)
 - **전제**: 백엔드에 아래 API/식별 방식이 반영된 후에 시작합니다. 그 전까지 장바구니는
-  `zustand persist`(localStorage)만 씁니다 → [plan-cart-store.ts](../../src/entities/tourism-content/model/plan-cart-store.ts)
+  `zustand persist`(localStorage)만 씁니다 → [plan-cart-store.ts](../../src/entities/plan-draft/model/plan-cart-store.ts)
   (2026-09-07, `widgets/plan-design`에서 `entities/tourism-content`로 이동 — 장바구니
   바로가기를 읽어야 하는 `widgets/main-header`·콘텐츠 상세 페이지가 형제 widgets
   슬라이스를 직접 import할 수 없어서. 아래 호출부 경로는 이 이동 이전 기준입니다.)
@@ -38,7 +38,7 @@
 
 ## 아직 논의되지 않은 예외상황
 
-- 서버 장바구니가 가득 찬 상태(`MAX_SELECTED_CONTENT_COUNT`)에서 다른 기기로 로그인하면?
+- 서버 장바구니가 가득 찬 상태(`MAX_CART_CONTENT_COUNT`)에서 다른 기기로 로그인하면?
 - 비회원 장바구니의 만료(TTL)가 있는지
 - `sid` 병합 시 로그인 계정에 이미 담긴 장소와 겹치면 어떻게 되는지 (합집합/덮어쓰기)
 

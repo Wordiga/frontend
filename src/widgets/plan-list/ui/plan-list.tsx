@@ -1,4 +1,4 @@
-import type { PlanSummary } from "@/entities/plan/model/types";
+import type { PlanSummary } from "@/entities/plan";
 
 import { PlanCard } from "./plan-card";
 

@@ -9,7 +9,7 @@ import {
   PaginationItem,
 } from "@/shared/ui/pagination";
 
-import type { Wish } from "@/entities/wish/model/types";
+import type { Wish } from "@/entities/wish";
 
 import { WishFolderDetailCard } from "./wish-folder-detail-card";
 

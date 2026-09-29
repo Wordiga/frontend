@@ -1,0 +1,410 @@
+{
+  "generatedAt": "2026-09-28T07:13:49.599Z",
+  "headCommit": "7c279d0",
+  "structure": {
+    "byLayer": {
+      "app": {
+        "files": 15,
+        "lines": 998
+      },
+      "widgets": {
+        "files": 95,
+        "lines": 9150
+      },
+      "features": {
+        "files": 15,
+        "lines": 807
+      },
+      "entities": {
+        "files": 40,
+        "lines": 4858
+      },
+      "shared": {
+        "files": 44,
+        "lines": 4406
+      }
+    },
+    "slicesPerLayer": {
+      "widgets": 13,
+      "features": 5,
+      "entities": 5
+    },
+    "sliceConsumers": {
+      "widgets/tourism-content-detail": 1,
+      "widgets/account-overview": 1,
+      "widgets/plan-list": 1,
+      "widgets/plan-detail": 1,
+      "widgets/wish-folder-list": 1,
+      "widgets/wish-folder-detail": 1,
+      "widgets/main-footer": 1,
+      "widgets/main-header": 1,
+      "features/delete-account": 1,
+      "features/auth-login": 1,
+      "entities/weather": 1,
+      "widgets/tourism-content-carousel": 2,
+      "widgets/plan-design": 2,
+      "widgets/policy": 3,
+      "features/auth-logout": 3,
+      "features/generate-plan": 4,
+      "widgets/auth-modal": 4,
+      "widgets/workshop-search-bar": 4,
+      "features/toggle-wishlist": 8,
+      "entities/wish": 12,
+      "entities/plan": 19,
+      "entities/auth": 21,
+      "entities/tourism-content": 31
+    },
+    "layerInstability": {
+      "shared": 0.05,
+      "entities": 0.39,
+      "features": 0.58,
+      "widgets": 0.75
+    },
+    "instability": {
+      "entities/auth": {
+        "ca": 12,
+        "ce": 3,
+        "i": 0.2
+      },
+      "entities/plan": {
+        "ca": 5,
+        "ce": 2,
+        "i": 0.29
+      },
+      "entities/tourism-content": {
+        "ca": 8,
+        "ce": 5,
+        "i": 0.38
+      },
+      "entities/weather": {
+        "ca": 1,
+        "ce": 2,
+        "i": 0.67
+      },
+      "entities/wish": {
+        "ca": 3,
+        "ce": 2,
+        "i": 0.4
+      },
+      "features/auth-login": {
+        "ca": 1,
+        "ce": 5,
+        "i": 0.83
+      },
+      "features/auth-logout": {
+        "ca": 2,
+        "ce": 1,
+        "i": 0.33
+      },
+      "features/delete-account": {
+        "ca": 1,
+        "ce": 2,
+        "i": 0.67
+      },
+      "features/generate-plan": {
+        "ca": 3,
+        "ce": 3,
+        "i": 0.5
+      },
+      "features/toggle-wishlist": {
+        "ca": 5,
+        "ce": 6,
+        "i": 0.55
+      },
+      "shared/api": {
+        "ca": 17,
+        "ce": 3,
+        "i": 0.15
+      },
+      "shared/lib": {
+        "ca": 22,
+        "ce": 1,
+        "i": 0.04
+      },
+      "shared/ui": {
+        "ca": 15,
+        "ce": 2,
+        "i": 0.12
+      },
+      "widgets/account-overview": {
+        "ca": 1,
+        "ce": 7,
+        "i": 0.88
+      },
+      "widgets/auth-modal": {
+        "ca": 3,
+        "ce": 3,
+        "i": 0.5
+      },
+      "widgets/main-footer": {
+        "ca": 1,
+        "ce": 1,
+        "i": 0.5
+      },
+      "widgets/main-header": {
+        "ca": 1,
+        "ce": 6,
+        "i": 0.86
+      },
+      "widgets/plan-design": {
+        "ca": 2,
+        "ce": 9,
+        "i": 0.82
+      },
+      "widgets/plan-detail": {
+        "ca": 1,
+        "ce": 10,
+        "i": 0.91
+      },
+      "widgets/plan-list": {
+        "ca": 1,
+        "ce": 4,
+        "i": 0.8
+      },
+      "widgets/policy": {
+        "ca": 1,
+        "ce": 3,
+        "i": 0.75
+      },
+      "widgets/tourism-content-carousel": {
+        "ca": 2,
+        "ce": 6,
+        "i": 0.75
+      },
+      "widgets/tourism-content-detail": {
+        "ca": 1,
+        "ce": 4,
+        "i": 0.8
+      },
+      "widgets/wish-folder-detail": {
+        "ca": 1,
+        "ce": 7,
+        "i": 0.88
+      },
+      "widgets/wish-folder-list": {
+        "ca": 1,
+        "ce": 4,
+        "i": 0.8
+      },
+      "widgets/workshop-search-bar": {
+        "ca": 3,
+        "ce": 3,
+        "i": 0.5
+      },
+      "shared/config": {
+        "ca": 14,
+        "ce": 0,
+        "i": 0
+      },
+      "shared/styles": {
+        "ca": 1,
+        "ce": 0,
+        "i": 0
+      },
+      "shared/assets": {
+        "ca": 13,
+        "ce": 0,
+        "i": 0
+      }
+    },
+    "singleConsumerSlices": [
+      "widgets/tourism-content-detail",
+      "widgets/account-overview",
+      "widgets/plan-list",
+      "widgets/plan-detail",
+      "widgets/wish-folder-list",
+      "widgets/wish-folder-detail",
+      "widgets/main-footer",
+      "widgets/main-header",
+      "features/delete-account",
+      "features/auth-login",
+      "entities/weather"
+    ],
+    "workaroundComments": 37,
+    "workaroundCommentFiles": 26,
+    "boundaryDisables": 1,
+    "deepImports": 143
+  },
+  "comprehension": {
+    "codeFiles": 210,
+    "over200Lines": 23,
+    "over300Lines": [
+      "shared/api/mock/tourism-catalog.ts (1450)",
+      "entities/tourism-content/lib/intro-display.ts (718)",
+      "widgets/policy/model/policy-data.ts (480)",
+      "entities/plan/api/plan-mock.ts (441)",
+      "widgets/plan-design/ui/plan-design-section.tsx (438)",
+      "entities/tourism-content/model/types.ts (411)",
+      "widgets/plan-detail/ui/plan-detail-section.tsx (353)",
+      "app/(routes)/showcase/page.tsx (344)",
+      "widgets/plan-detail/ui/plan-detail-add-content-modal.tsx (332)",
+      "widgets/plan-detail/ui/plan-detail-header.tsx (317)"
+    ],
+    "lineStats": {
+      "avg": 96.5,
+      "p50": 55,
+      "p90": 227,
+      "max": 1450
+    }
+  },
+  "changeCost": {
+    "commitsAnalyzed": 173,
+    "filesPerCommit": {
+      "avg": 3.87,
+      "p50": 2,
+      "p90": 9,
+      "max": 40
+    },
+    "slicesPerCommit": {
+      "avg": 2.03,
+      "p50": 1,
+      "p90": 4,
+      "max": 9
+    },
+    "layersPerCommit": {
+      "avg": 1.69,
+      "p50": 1,
+      "p90": 3,
+      "max": 5
+    },
+    "multiLayerCommitRatio": 0.168,
+    "topCoupling": [
+      ["entities/tourism-content ↔ widgets/plan-design", 13],
+      ["entities/tourism-content ↔ widgets/plan-detail", 13],
+      ["widgets/plan-design ↔ widgets/plan-detail", 8],
+      ["entities/plan ↔ widgets/plan-detail", 7],
+      ["app/contents ↔ entities/tourism-content", 7],
+      ["entities/tourism-content ↔ widgets/tourism-content-detail", 6],
+      ["features/generate-plan ↔ widgets/plan-detail", 5],
+      ["entities/plan ↔ features/generate-plan", 5],
+      ["app/contents ↔ widgets/plan-detail", 5],
+      ["entities/tourism-content ↔ widgets/tourism-content-carousel", 5],
+      ["app/(root) ↔ widgets/tourism-content-carousel", 4],
+      ["app/(root) ↔ app/login", 4],
+      ["entities/tourism-content ↔ features/generate-plan", 4],
+      ["features/generate-plan ↔ widgets/plan-design", 3],
+      ["app/(root) ↔ widgets/plan-design", 3]
+    ],
+    "crossLayerMoves": 9,
+    "crossLayerMoveList": [
+      {
+        "hash": "dc5e16b",
+        "from": "shared/api",
+        "to": "entities/weather",
+        "file": "weather-mock.ts"
+      },
+      {
+        "hash": "7f95778",
+        "from": "widgets/plan-design",
+        "to": "entities/tourism-content",
+        "file": "plan-cart-store.ts"
+      },
+      {
+        "hash": "e0d5ccf",
+        "from": "shared/api",
+        "to": "entities/plan",
+        "file": "plan-mock.ts"
+      },
+      {
+        "hash": "e0d5ccf",
+        "from": "widgets/plan-design",
+        "to": "entities/tourism-content",
+        "file": "tourism-content-detail-gallery.tsx"
+      },
+      {
+        "hash": "e0d5ccf",
+        "from": "widgets/plan-design",
+        "to": "entities/tourism-content",
+        "file": "tourism-content-detail-info.tsx"
+      },
+      {
+        "hash": "e0d5ccf",
+        "from": "widgets/plan-design",
+        "to": "entities/tourism-content",
+        "file": "tourism-content-fit-score.tsx"
+      },
+      {
+        "hash": "7524223",
+        "from": "widgets/tourism-content-detail",
+        "to": "entities/tourism-content",
+        "file": "tourism-content-gallery-lightbox.tsx"
+      },
+      {
+        "hash": "adb9242",
+        "from": "shared/providers",
+        "to": "shared/api",
+        "file": "query-provider.tsx"
+      },
+      {
+        "hash": "14f71dd",
+        "from": "shared/lib",
+        "to": "shared/ui",
+        "file": "index.ts"
+      }
+    ]
+  },
+  "tokens": {
+    "tokenColorFamilies": ["zinc", "black", "white", "red", "brand"],
+    "offTokenColors": 10,
+    "offTokenColorList": [
+      "app/(routes)/showcase/page.tsx: text-blue-500",
+      "app/(routes)/showcase/page.tsx: text-blue-500",
+      "app/(routes)/showcase/page.tsx: bg-indigo-500",
+      "app/(routes)/showcase/page.tsx: bg-emerald-500",
+      "app/(routes)/showcase/page.tsx: bg-blue-100",
+      "app/(routes)/showcase/page.tsx: bg-blue-50",
+      "app/(routes)/showcase/page.tsx: text-blue-600",
+      "app/(routes)/showcase/page.tsx: bg-blue-500",
+      "entities/tourism-content/ui/tourism-content-detail-info.tsx: text-blue-600",
+      "widgets/plan-detail/ui/plan-detail-map-weather-badge.tsx: text-blue-600"
+    ],
+    "arbitraryValues": 45,
+    "arbitraryValueList": [
+      "app/(routes)/showcase/page.tsx: text-[10px]",
+      "app/(routes)/showcase/page.tsx: text-[10px]",
+      "app/(routes)/showcase/page.tsx: text-[10px]",
+      "entities/tourism-content/ui/tourism-content-card.tsx: max-w-[291px]",
+      "entities/tourism-content/ui/tourism-content-card.tsx: border-[1.5px]",
+      "entities/tourism-content/ui/tourism-content-detail-panel.tsx: w-[486px]",
+      "entities/tourism-content/ui/tourism-content-gallery-lightbox.tsx: h-[624px]",
+      "entities/tourism-content/ui/tourism-content-gallery-lightbox.tsx: w-[937px]",
+      "features/auth-login/ui/kakao-auth-button.tsx: bg-[#fee500]",
+      "widgets/account-overview/ui/account-overview-section.tsx: w-[180px]",
+      "widgets/account-overview/ui/account-social-login-section.tsx: bg-[#FEE500]",
+      "widgets/auth-modal/ui/login-modal.tsx: w-[480px]",
+      "widgets/main-footer/ui/main-footer.tsx: h-[26px]",
+      "widgets/main-footer/ui/main-footer.tsx: w-[117px]",
+      "widgets/plan-design/ui/plan-cart-drawer.tsx: bg-[#E4F5FD]",
+      "widgets/plan-design/ui/plan-cart-drawer.tsx: text-[#3193CD]",
+      "widgets/plan-design/ui/plan-cart-drawer.tsx: fill-[#3193CD]",
+      "widgets/plan-design/ui/plan-cart-drawer.tsx: text-[#3193CD]",
+      "widgets/plan-design/ui/plan-design-map-marker.tsx: w-[274px]",
+      "widgets/plan-design/ui/plan-design-section.tsx: w-[594px]",
+      "widgets/plan-detail/ui/plan-detail-add-content-modal.tsx: w-[486px]",
+      "widgets/plan-detail/ui/plan-detail-map-marker.tsx: w-[274px]",
+      "widgets/plan-detail/ui/plan-detail-proposal-viewer.tsx: bg-[#E4F5FD]",
+      "widgets/plan-detail/ui/plan-detail-proposal-viewer.tsx: fill-[#3193CD]",
+      "widgets/plan-detail/ui/plan-detail-proposal-viewer.tsx: text-[#3193CD]",
+      "widgets/plan-detail/ui/plan-detail-proposal-viewer.tsx: bg-[#3193CD]",
+      "widgets/plan-detail/ui/plan-detail-proposal-viewer.tsx: fill-[#3193CD]",
+      "widgets/plan-detail/ui/plan-detail-rail-badge.tsx: w-[2px]",
+      "widgets/plan-detail/ui/plan-detail-rail-badge.tsx: w-[2px]",
+      "widgets/plan-detail/ui/plan-detail-section.tsx: h-[74px]",
+      "widgets/plan-detail/ui/plan-detail-section.tsx: w-[468px]",
+      "widgets/plan-list/ui/plan-card.tsx: border-[1.5px]",
+      "widgets/plan-list/ui/plan-list-section.tsx: size-[72px]",
+      "widgets/tourism-content-detail/ui/tourism-content-detail-section.tsx: w-[340px]",
+      "widgets/tourism-content-detail/ui/tourism-content-detail-section.tsx: w-[340px]",
+      "widgets/wish-folder-detail/ui/wish-folder-detail-card.tsx: border-[1.5px]",
+      "widgets/wish-folder-detail/ui/wish-folder-detail-map-marker.tsx: p-[3px]",
+      "widgets/wish-folder-detail/ui/wish-folder-detail-map-marker.tsx: rounded-[2px]",
+      "widgets/wish-folder-detail/ui/wish-folder-detail-map-marker.tsx: w-[274px]",
+      "widgets/wish-folder-detail/ui/wish-folder-detail-section.tsx: w-[512px]",
+      "widgets/wish-folder-list/ui/wish-folder-card.tsx: border-[1.5px]",
+      "widgets/wish-folder-list/ui/wish-folder-list-section.tsx: size-[72px]",
+      "widgets/workshop-search-bar/ui/date-select-panel.tsx: w-[720px]",
+      "widgets/workshop-search-bar/ui/people-select-panel.tsx: w-[418px]",
+      "widgets/workshop-search-bar/ui/workshop-search-card.tsx: w-[340px]"
+    ]
+  }
+}

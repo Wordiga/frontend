@@ -7,10 +7,7 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 
-import type {
-  SigunguArea,
-  TourismListType,
-} from "@/entities/tourism-content/model/types";
+import type { SigunguArea, TourismListType } from "@/entities/tourism-content";
 
 const ALL_REGION_LABEL = "전체";
 

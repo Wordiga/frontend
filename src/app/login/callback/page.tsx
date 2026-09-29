@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { LOGIN_REQUIRED_PATH } from "@/shared/config/routes";
 import { loginReturnPath } from "@/shared/lib/login-return-path";
 
-import { useAuthStore } from "@/entities/auth/model/auth-store";
+import { useAuthStore } from "@/entities/auth";
 
 /**
  * 문서 2단계: {FRONTEND_URL}/login/callback?token={JWT}

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { cn } from "@/shared/lib/utils";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
-import { formatPeriodLabel } from "@/entities/plan/lib/format-period-label";
-import type { PlanSummary } from "@/entities/plan/model/types";
+import type { PlanSummary } from "@/entities/plan";
+import { formatPeriodLabel } from "@/entities/plan";
 
 interface Props {
   plan: PlanSummary;
@@ -19,6 +19,7 @@ export function PlanCard({ plan, className }: Props) {
     >
       <div className="relative aspect-square w-full shrink-0">
         <ImageWithFallback
+          sizes="25vw"
           src={plan.thumbnailUrl}
           alt={plan.title}
           className="box-border rounded-2xl border-[1.5px] border-black-6"

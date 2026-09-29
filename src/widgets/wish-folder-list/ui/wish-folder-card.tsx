@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cn } from "@/shared/lib/utils";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
-import type { WishFolder } from "@/entities/wish/model/types";
+import type { WishFolder } from "@/entities/wish";
 
 interface Props {
   folder: WishFolder;
@@ -18,6 +18,7 @@ export function WishFolderCard({ folder, className }: Props) {
     >
       <div className="relative aspect-square w-full shrink-0">
         <ImageWithFallback
+          sizes="25vw"
           src={folder.thumbnailUrl}
           alt={folder.folderName}
           className="box-border rounded-2xl border-[1.5px] border-black-6"

@@ -3,9 +3,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { Button } from "@/shared/ui/button";
 
-import { authKeys } from "@/entities/auth/api/auth-queries";
-import { useAuthStore } from "@/entities/auth/model/auth-store";
-import type { MemberProfile } from "@/entities/auth/model/types";
+import type { MemberProfile } from "@/entities/auth";
+import { authKeys, useAuthStore } from "@/entities/auth";
 
 import { MainHeader } from "./main-header";
 

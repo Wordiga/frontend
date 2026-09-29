@@ -9,7 +9,7 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
-import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
+import type { TourismContentSummary } from "@/entities/tourism-content";
 
 /** 맛집/카페(39) 안에서 카페만 따로 구분하는 세부 카테고리 코드. */
 const CAFE_CATEGORY_CODE = "FD05";
@@ -114,7 +114,11 @@ export function PlanDesignMapPreviewCard({
       className="h-auto w-[274px] flex-col items-stretch gap-0 overflow-hidden rounded-2xl border border-zinc-200 bg-white p-0 text-left whitespace-normal shadow-lg hover:bg-white"
     >
       <div className="relative aspect-3/2 w-full shrink-0">
-        <ImageWithFallback src={content.firstImage} alt={content.title} />
+        <ImageWithFallback
+          sizes="274px"
+          src={content.firstImage}
+          alt={content.title}
+        />
       </div>
       <div className="flex min-w-0 flex-col px-4 py-3">
         <p className="text-body-small w-full min-w-0 truncate text-zinc-500">

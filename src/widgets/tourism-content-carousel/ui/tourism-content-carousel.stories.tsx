@@ -12,8 +12,8 @@ import {
   CarouselPrevious,
 } from "@/shared/ui/carousel"; // 캐러셀은 기능확장이 되므로 레이아웃만 동일하게 재현
 
-import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
-import { TourismContentCard } from "@/entities/tourism-content/ui/tourism-content-card";
+import type { TourismContentSummary } from "@/entities/tourism-content";
+import { TourismContentCard } from "@/entities/tourism-content";
 
 const mockContents: TourismContentSummary[] = Array.from(
   { length: 10 },

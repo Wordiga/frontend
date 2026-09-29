@@ -19,16 +19,16 @@ import {
 } from "@/shared/ui/drawer";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 
-import { useAuthStore } from "@/entities/auth/model/auth-store";
-import { usePlanCartStore } from "@/entities/tourism-content/model/plan-cart-store";
-import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
+import { useAuthStore } from "@/entities/auth";
+import type { WorkshopSearchCondition } from "@/entities/plan-draft";
+import { usePlanCartStore } from "@/entities/plan-draft";
+import type { TourismContentSummary } from "@/entities/tourism-content";
 
 import {
   hasRequiredSearchCondition,
   toGeneratePlanRequest,
-} from "@/features/generate-plan/lib/search-condition-mapper";
-import type { WorkshopSearchCondition } from "@/features/generate-plan/model/types";
-import { useGeneratePlan } from "@/features/generate-plan/model/use-generate-plan";
+  useGeneratePlan,
+} from "@/features/generate-plan";
 
 import { getPlanTabForTheme, PLAN_TABS } from "../model/plan-tabs";
 

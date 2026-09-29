@@ -171,7 +171,7 @@ Figma 목업(node-id=1861-17359 등)에는 "일정에 장소 담기" 버튼의 *
 있고, 이미 담은 상태의 버튼 모양(라벨·색)은 없습니다.
 
 - **현재 프론트 동작**: 이미 담겨 있으면 `secondary` variant + "담았어요"로 바뀌고,
-  다시 누르면 장바구니에서 뺍니다(토글). 최대 개수(`MAX_SELECTED_CONTENT_COUNT`)에
+  다시 누르면 장바구니에서 뺍니다(토글). 최대 개수(`MAX_CART_CONTENT_COUNT`)에
   닿으면 새로 담는 것만 버튼을 비활성화하고 안내 문구를 보여줍니다
 - **관련 코드**: [plan-design-detail-modal.tsx](../../src/widgets/plan-design/ui/plan-design-detail-modal.tsx)의 `addToPlanButton`
 
@@ -197,3 +197,18 @@ Phase 6~7(편집 모드·드래그 순서 변경) 작업 중 Figma 주석에서 
   `startTime` 그대로 표시만 합니다
 - **관련 코드**: [plan-detail-edit-card.tsx](../../src/widgets/plan-detail/ui/plan-detail-edit-card.tsx),
   [use-plan-edit.ts](../../src/widgets/plan-detail/model/use-plan-edit.ts)
+
+## ☐ B-19. 토큰에 없는 색과 대비 부족 (2026-09-28 평가에서 발견)
+
+[프로젝트 평가 기준선](../evaluation/2026-09-28-baseline.md)의 토큰 준수·접근성 측정에서 나온 항목입니다.
+코드는 디자인을 임의로 바꾸지 않도록 그대로 두었습니다. 디자이너가 토큰을 정해주면 교체합니다.
+
+| 항목                      | 현재 값                                                                                       | 쓰는 곳                                                                                                                                                                                                                                | 정해야 할 것                              |
+| ------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| 안내(info) 박스 배경·글자 | `#E4F5FD` / `#3193CD` (하드코딩)                                                              | [plan-cart-drawer.tsx](../../src/widgets/plan-design/ui/plan-cart-drawer.tsx), [plan-detail-proposal-viewer.tsx](../../src/widgets/plan-detail/ui/plan-detail-proposal-viewer.tsx)                                                     | `info` 계열 색 토큰 추가 여부             |
+| 링크·강조 파랑            | Tailwind 기본 `text-blue-600`                                                                 | [tourism-content-detail-info.tsx](../../src/entities/tourism-content/ui/tourism-content-detail-info.tsx)(홈페이지 링크), [plan-detail-map-weather-badge.tsx](../../src/widgets/plan-detail/ui/plan-detail-map-weather-badge.tsx)(강수) | 위 `info` 토큰과 같은 색을 쓸지           |
+| 카카오 노랑               | `#FEE500` (하드코딩)                                                                          | [kakao-auth-button.tsx](../../src/features/auth-login/ui/kakao-auth-button.tsx), [account-social-login-section.tsx](../../src/widgets/account-overview/ui/account-social-login-section.tsx)                                            | 외부 브랜드 색이라 토큰화할지 예외로 둘지 |
+| **푸터 문구 대비**        | `zinc-400` on `zinc-50` = **2.45:1** (WCAG AA 기준 4.5:1 미달, Lighthouse 유일한 접근성 실패) | [main-footer.tsx](../../src/widgets/main-footer/ui/main-footer.tsx)                                                                                                                                                                    | 더 진한 글자색(`zinc-500` 이상) 사용 여부 |
+
+그 밖에 `[Npx]` 임의값이 약 40곳 있습니다(대부분 Figma 수치 그대로). 간격 토큰에 없는 값인지 한 번 대조가 필요합니다.
+전체 목록은 `node scripts/metrics/structure-metrics.mjs`의 `tokens.arbitraryValueList`로 볼 수 있습니다.

@@ -99,7 +99,7 @@
 
 - `features/generate-plan/model/types.ts` — 응답 타입(`EstimatedBudget`/`PlanContent`/
   `PlanDay`/`GeneratePlanResponse`)을 `entities/plan`으로 이관, 여기서는 re-export만 함
-- `entities/tourism-content/model/plan-cart-store.ts`(2026-09-07 `widgets/plan-design`에서 이동) — `clearAll()` 추가
+- `entities/plan-draft/model/plan-cart-store.ts`(2026-09-07 `widgets/plan-design` → `entities/tourism-content`, 2026-09-28 `entities/plan-draft`로 이동) — `clearAll()` 추가
 - `widgets/plan-design/ui/plan-cart-drawer.tsx` — 생성 성공 시 장바구니를 비우고
   `/plans/{planId}`로 이동(B-15 해결). drawer 안 "생성되었습니다" 안내 UI는 제거함
 - `entities/plan/api/plan-queries.ts`의 `useCreateProposal` — Phase 9에서 성공 시
@@ -170,7 +170,7 @@
   `entities/tourism-content/ui/tourism-content-detail-gallery.tsx` 등으로 이름을
   바꿨습니다(원래 이름의 "plan-design" 접두어가 더 이상 맞지 않아서). 다음에 또 다른
   화면이 이 상세 모달을 재사용해야 하면 그 화면의 CTA만 추가로 얇은 래퍼를 만들면 됩니다
-- **"일정에 장소 담기" 8·25개 상한 로직은 `use-plan-edit.ts`의 `addContent`/
+- **"일정에 장소 담기" 일자별 8개 상한(`MAX_CONTENTS_PER_DAY`, `entities/plan/model/plan-limits.ts`; 총 25개 상한은 PR #51로 제거) 로직은 `use-plan-edit.ts`의 `addContent`/
   `isAddContentFull`에 있고, 목록 행의 "담기" 버튼과 상세 모달의 CTA가 똑같이 씀**:
   지시서는 "버튼 문구가... 로 표시. 해당 변경사항은 기존 모달에 적용함"이라고 상세
   모달 쪽만 명시하지만, 목록 행에도 같은 "담기" 버튼이 있어 일관성을 위해 똑같은
@@ -307,7 +307,7 @@ target="_blank">`를 그림**: `shared/ui/pagination.tsx`의 `PaginationLink`가
   잔상이라 코드 수정은 하지 않았습니다
 - **(Phase 8 완료됨) 8개/일·25개/총 상한은 백엔드 `PUT .../contents` 실제 검증(1~10개,
   api-spec.md 11)과 다릅니다** — 기존 장바구니 25개 상한(T-7)과 같은 선례로 그대로
-  구현했고, 같은 상수(`MAX_SELECTED_CONTENT_COUNT`)를 재사용해 `checklist/
+  구현했고, 같은 상수(`MAX_CART_CONTENT_COUNT`)를 재사용해 `checklist/
 team-review-pending.md` T-9로 기록했습니다(T-7 결정에 연동)
 - **(Phase 8 완료됨) 상세 모달 재사용은 코드 이동(entities 레이어)으로 해결했습니다** —
   위 "확정한 것"의 FSD 리팩터링 항목 참고. 다음에 이 상세 모달을 세 번째 화면에서도
@@ -570,7 +570,7 @@ PC에서 이틀간 진행한 37커밋(`39b3b8b`~`d649da4`)을 화면별로 묶�
   (`53051ce`)이 `PUT /plans/{planId}/contents` 검증을 일자별 `contentIds` 최대 8개로
   바꾸고 전체 총합 상한을 없앴기 때문(자연 상한 = `stayDays × 8`). §5의 "8개/일·25개/총
   상한은 백엔드와 다름" 메모는 이제 절반만 유효 — 25는 사라졌고 8개/일은 백엔드와 일치.
-  `MAX_SELECTED_CONTENT_COUNT`는 장바구니(`/plan`)에서만 쓰입니다
+  `MAX_CART_CONTENT_COUNT`는 장바구니(`/plan`)에서만 쓰입니다
 - **숙소 변경 대상 버그 수정**(`3ae6818`) — "변경" 버튼을 누른 카드가 아니라 항상
   `findAccommodation(editDays)`의 첫 번째 숙소가 바뀌던 문제. 클릭 시점의 `contentId`를
   `changeTargetAccommodationId` state로 고정해 모달에 넘기도록 변경

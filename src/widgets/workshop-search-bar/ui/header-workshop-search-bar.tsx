@@ -9,9 +9,13 @@ import UserIcon from "@/shared/assets/icons/user.svg?react";
 import { Button } from "@/shared/ui/button";
 import { Separator } from "@/shared/ui/separator";
 
-import { getDateLabel, getPeopleLabel } from "../model/labels";
+import {
+  getDateLabel,
+  getPeopleLabel,
+  useWorkshopSearchStore,
+} from "@/entities/plan-draft";
+
 import { useSearchBarCollapseStore } from "../model/search-bar-collapse-store";
-import { useWorkshopSearchStore } from "../model/workshop-search-store";
 
 import { WorkshopSearchBar } from "./workshop-search-bar";
 

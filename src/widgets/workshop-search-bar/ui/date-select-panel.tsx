@@ -11,9 +11,11 @@ import {
 } from "@/shared/ui/carousel";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/ui/toggle-group";
 
-import { STAY_TYPE_OPTIONS } from "../model/options";
-import type { StayType } from "../model/types";
-import { useWorkshopSearchStore } from "../model/workshop-search-store";
+import type { StayType } from "@/entities/plan-draft";
+import {
+  STAY_TYPE_OPTIONS,
+  useWorkshopSearchStore,
+} from "@/entities/plan-draft";
 
 import { MonthOptionCard } from "./month-option-card";
 

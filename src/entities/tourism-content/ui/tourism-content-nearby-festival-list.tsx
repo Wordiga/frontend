@@ -107,7 +107,11 @@ export function TourismContentNearbyFestivalList({
             </div>
 
             <div className="h-20 w-27 shrink-0 overflow-hidden rounded-lg">
-              <ImageWithFallback src={card.firstImage} alt={card.title} />
+              <ImageWithFallback
+                sizes="108px"
+                src={card.firstImage}
+                alt={card.title}
+              />
             </div>
           </div>
         ))}

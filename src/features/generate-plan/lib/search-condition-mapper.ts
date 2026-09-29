@@ -6,14 +6,12 @@
  * 결정 배경과 재논의가 필요한 항목: docs/checklist/team-review-pending.md
  */
 
-import type {
-  GeneratePlanRequest,
-  PlanStayType,
-  WorkshopSearchCondition,
-} from "../model/types";
+import type { StayType, WorkshopSearchCondition } from "@/entities/plan-draft";
+
+import type { GeneratePlanRequest } from "../model/types";
 
 /** 숙박 유형 → 숙박 수(박). `stayDays`(체류 일수) = 이 값 + 1. */
-const STAY_NIGHTS_BY_TYPE: Record<PlanStayType, number> = {
+const STAY_NIGHTS_BY_TYPE: Record<StayType, number> = {
   "day-trip": 0,
   "1n2d": 1,
   "2n3d": 2,
@@ -24,7 +22,7 @@ const STAY_NIGHTS_BY_TYPE: Record<PlanStayType, number> = {
  * 관광 콘텐츠 목록 조회(`TourismContentListParams.stayDays`, 백엔드 PR #54)에도
  * 같은 규칙으로 씁니다 — `checklist/backend-pending.md` C-2.
  */
-export function toStayDays(stayType: PlanStayType): number {
+export function toStayDays(stayType: StayType): number {
   return STAY_NIGHTS_BY_TYPE[stayType] + 1;
 }
 
@@ -58,9 +56,7 @@ export const MAX_PARTICIPANT_COUNT = 50;
  */
 export const MIN_PARTICIPANT_COUNT = 10;
 
-// MAX_SELECTED_CONTENT_COUNT는 `shared/config/plan-limits.ts`로 옮겼습니다 —
-// entities/tourism-content/model/plan-cart-store.ts(entities)가 이 값을 읽어야 하는데
-// entities는 features를 참조할 수 없어(FSD 레이어 규칙) 여기 둘 수 없었습니다.
+// MAX_CART_CONTENT_COUNT는 `entities/plan-draft/model/plan-limits.ts`에 있습니다.
 
 /** 검색바 연령대 옵션 배열 → 백엔드 코드 배열. 중복은 제거합니다. */
 export function toAgeGroupCodes(ageGroups: string[]): string[] {
@@ -93,7 +89,7 @@ export function hasRequiredSearchCondition(
  * - `title` — 생략하면 백엔드가 `{시군구} {yy년 MM월}`로 자동 생성합니다
  *
  * @param selectedContentIds 배열 순서가 그대로 사용자 우선순위로 전달됩니다.
- *   개수 제한(`MAX_SELECTED_CONTENT_COUNT`)은 여기서 자르지 않습니다 —
+ *   개수 제한(`MAX_CART_CONTENT_COUNT`)은 여기서 자르지 않습니다 —
  *   선택을 임의로 버리지 않고 장바구니 UI에서 막습니다.
  */
 export function toGeneratePlanRequest(

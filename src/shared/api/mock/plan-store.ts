@@ -1,6 +1,3 @@
-// eslint-disable-next-line boundaries/dependencies
-import { Proposal } from "@/entities/plan/model/types";
-
 import { readMockStorage, writeMockStorage } from "./mock-storage";
 import type { MockContentCost } from "./tourism-catalog";
 
@@ -47,13 +44,25 @@ export interface MockEstimatedBudget {
   breakdown: Record<string, number> | null;
 }
 
+/** `entities/plan`의 `Proposal`과 같은 모양(AI 제안서 메타데이터). */
+export interface MockProposal {
+  proposalId: number;
+  planId: number;
+  fileName: string;
+  fileSize: number;
+  docxUrl: string;
+  pdfUrl: string | null;
+  createdAt: string;
+  expiresAt: string;
+}
+
 export interface MockPlanRecord {
   planId: number;
   scheduleId: number | null;
   title: string;
   visitMonth: string;
   stayDays: number;
-  proposal: Proposal | null;
+  proposal: MockProposal | null;
   participantCount: number;
   estimatedBudget: MockEstimatedBudget | null;
   days: MockPlanDay[];

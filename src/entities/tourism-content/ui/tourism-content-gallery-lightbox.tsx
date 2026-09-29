@@ -92,6 +92,7 @@ export function TourismContentGalleryLightbox({
                   남지 않게 한다(hasError가 한 번 true가 되면 화살표를 눌러도
                   다음 사진으로 안 바뀌던 버그). */}
               <ImageWithFallback
+                sizes="(max-width: 1171px) 80vw, 937px"
                 key={index}
                 src={current.imageUrl}
                 alt={current.imageName ?? title}

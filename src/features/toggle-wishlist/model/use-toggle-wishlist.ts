@@ -3,12 +3,11 @@
 import type { InfiniteData } from "@tanstack/react-query";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { useAuthStore } from "@/entities/auth/model/auth-store";
-import { tourismContentKeys } from "@/entities/tourism-content/api/tourism-content-queries";
-import type { TourismContentListResponse } from "@/entities/tourism-content/model/types";
-import { addWish, removeWish } from "@/entities/wish/api/wish-api";
-import { wishKeys } from "@/entities/wish/api/wish-queries";
-import type { Wish } from "@/entities/wish/model/types";
+import { useAuthStore } from "@/entities/auth";
+import type { TourismContentListResponse } from "@/entities/tourism-content";
+import { tourismContentKeys } from "@/entities/tourism-content";
+import type { Wish } from "@/entities/wish";
+import { addWish, removeWish, wishKeys } from "@/entities/wish";
 
 interface UseToggleWishlistOptions {
   /** 비로그인 상태에서 하트를 눌렀을 때. 요청은 보내지 않습니다. */

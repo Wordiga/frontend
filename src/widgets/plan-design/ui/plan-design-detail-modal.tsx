@@ -2,15 +2,17 @@
 
 import { Check, Plus } from "lucide-react";
 
-import { MAX_SELECTED_CONTENT_COUNT } from "@/shared/config/plan-limits";
 import { Button } from "@/shared/ui/button";
 
-import { useAuthStore } from "@/entities/auth/model/auth-store";
-import { usePlanCartStore } from "@/entities/tourism-content/model/plan-cart-store";
-import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
-import { TourismContentDetailPanel } from "@/entities/tourism-content/ui/tourism-content-detail-panel";
+import { useAuthStore } from "@/entities/auth";
+import {
+  MAX_CART_CONTENT_COUNT,
+  usePlanCartStore,
+} from "@/entities/plan-draft";
+import type { TourismContentSummary } from "@/entities/tourism-content";
+import { TourismContentDetailPanel } from "@/entities/tourism-content";
 
-import { WishlistButton } from "@/features/toggle-wishlist/ui/wishlist-button";
+import { WishlistButton } from "@/features/toggle-wishlist";
 
 interface Props {
   content: TourismContentSummary;
@@ -43,12 +45,12 @@ export function PlanDesignDetailModal({
   const isInCart = cartItems.some(
     (item) => item.contentId === content.contentId,
   );
-  const isCartFull = cartItems.length >= MAX_SELECTED_CONTENT_COUNT;
+  const isCartFull = cartItems.length >= MAX_CART_CONTENT_COUNT;
 
   /**
    * 담김 상태의 버튼 모양(라벨·variant)은 목업에 없어 임의로 정했습니다 —
    * 다시 누르면 장바구니에서 뺍니다 → checklist/planning-design-pending.md B-16.
-   * 최대 개수(`MAX_SELECTED_CONTENT_COUNT`)에 닿으면 새로 담는 것만 막습니다.
+   * 최대 개수(`MAX_CART_CONTENT_COUNT`)에 닿으면 새로 담는 것만 막습니다.
    */
   const addToPlanButton = (
     <div className="flex w-full flex-col gap-1.5">
@@ -67,7 +69,7 @@ export function PlanDesignDetailModal({
       </Button>
       {!isInCart && isCartFull && (
         <p className="text-body-small text-center text-zinc-500">
-          최대 {MAX_SELECTED_CONTENT_COUNT}개까지 담을 수 있습니다.
+          최대 {MAX_CART_CONTENT_COUNT}개까지 담을 수 있습니다.
         </p>
       )}
     </div>
