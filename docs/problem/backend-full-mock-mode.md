@@ -2,7 +2,7 @@
 
 - **발생**: 2026-09-06 · **최종 확인**: 2026-09-21
 - **상태**: **현재 꺼져 있음** — `.env`가 `NEXT_PUBLIC_USE_MOCK_API=false`, 실 API는 개발 PC에서
-  로컬로 띄운 백엔드를 Tailscale(`https://my-window-desktop.tail50957e.ts.net`)로 가리킵니다.
+  로컬로 띄운 백엔드를 Tailscale(`https://<tailscale-host>.ts.net`, 실제 주소는 `.env` 참고)로 가리킵니다.
   목 모드 코드(`env.useMockApi` 분기, `shared/api/mock/*`)는 그대로 남겨 두고 필요할 때 한 줄로
   다시 켭니다(Figma 대조·QA 재현 시 계속 사용 중). 아래는 목 모드가 켜져 있던 시점의 기록
 - 이 문서는 관광 콘텐츠만 목으로 처리하던 [tourism-api-down-mock-mode.md](./tourism-api-down-mock-mode.md)를
