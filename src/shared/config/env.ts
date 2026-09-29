@@ -5,7 +5,11 @@
  */
 export const env = {
   apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080",
-  frontendUrl: process.env.NEXT_PUBLIC_FRONTEND_URL ?? "http://localhost:3000",
+  /**
+   * 사이트 주소(메타데이터·사이트맵의 절대 URL 기준). `??`가 아니라 `||`인 이유: CI가
+   * 설정 안 된 변수를 빈 문자열로 넘기면(`--build-arg X=`) `new URL("")`에서 빌드가 깨집니다.
+   */
+  frontendUrl: process.env.NEXT_PUBLIC_FRONTEND_URL || "http://localhost:3000",
   kakaoMapAppKey: process.env.NEXT_PUBLIC_KAKAO_MAP_APP_KEY ?? "",
   /**
    * ⚠️ [임시] 백엔드 전체 목 모드 스위치 (공공데이터포털 API 장애 + QA 대응).

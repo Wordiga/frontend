@@ -12,7 +12,7 @@ import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content";
 
 interface Props {
   content: TourismContentSummary;
-  /** "장소 추가"는 워크샵 적합도 + "추가"/"등록됨", "숙소 변경"은 "변경"만
+  /** "장소 추가"는 워크숍 적합도 + "추가"/"등록됨", "숙소 변경"은 "변경"만
    * 씁니다(일정생성 페이지 작업.txt "숙소 변경" — 문구·아이콘이 다름). */
   mode: "add" | "accommodation";
   /** 이미 일정에 담긴 콘텐츠인지(장소 추가 모드 전용). 버튼을 "등록됨"으로
@@ -69,7 +69,7 @@ export function PlanDetailAddContentRow({
           </p>
           {content.satisfactionScore != null && (
             <p className="text-body-small w-fit bg-gradient-to-r from-brand-lv2 to-brand-lv3 bg-clip-text text-transparent">
-              워크샵 적합도 {Math.round(content.satisfactionScore)}%
+              워크숍 적합도 {Math.round(content.satisfactionScore)}%
             </p>
           )}
         </div>
