@@ -87,7 +87,7 @@ export interface TourismContentSummary {
   category: CodeName | null;
   /**
    * 백엔드가 목록 정렬에 내부적으로 쓰는 값 — 화면 표시용이 아닙니다
-   * (2026-09-21 사용자 확인, checklist/backend-pending.md C-3). "워크샵 적합도 %"는
+   * (2026-09-21 사용자 확인, checklist/backend-pending.md C-3). "워크숍 적합도 %"는
    * `/plan` 카드·장소추가 row 모두 `satisfactionScore`를 씁니다.
    */
   recommendationScore: number;
