@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { env } from "@/shared/config/env";
+import { SITE_URL } from "@/shared/config/site";
 
 /**
  * 목 모드 배포(디자이너 검수용, docs/problem/backend-full-mock-mode.md)는
@@ -17,5 +18,6 @@ export default function robots(): MetadataRoute.Robots {
 
   return {
     rules: { userAgent: "*", allow: "/" },
+    sitemap: new URL("/sitemap.xml", SITE_URL).toString(),
   };
 }

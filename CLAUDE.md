@@ -90,6 +90,14 @@ Security hardening roadmap (drives where future backend changes land on the fron
   - `role="button"` + 수동 `onKeyDown`(Enter/Space) 조합으로 클릭 가능한 `<div>`/`Card`를 만드는 것도 피한다 — `Button`의 `render` prop이 이미 이 처리를 해준다.
   - `Button`처럼 상태(hover/active/disabled)에 따라 배경색이 JS로 조건부 적용되는 곳에 `variant="ghost"`(또는 다른 variant)를 쓸 때는, 실제 마우스 hover 시 variant의 기본 `hover:bg-*`가 조건부 배경과 충돌해 깜빡일 수 있다 — 조건부 클래스 쪽에도 명시적으로 `hover:bg-*`를 같이 지정해 무력화한다(`plan-design-map-marker.tsx`의 마커 버튼 참고).
 
+### SEO metadata
+
+- Site name, title, description, URL, and the shared OG image path live in `src/shared/config/site.ts`. Change wording there only; copy uses "워크숍" (not "워크샵").
+- The root layout sets a title template (`%s | 워디가`), so pages pass just the page name as `title`.
+- A page that defines `openGraph` **replaces** the parent's whole `openGraph` (no merge). Always spread `SITE_OPEN_GRAPH` and set `url`/`images` yourself (fall back to `SITE_OG_IMAGE`). Don't put `openGraph.url` in the root layout: every child would inherit the homepage URL.
+- Login-only or dev-only screens export `NO_INDEX_METADATA`. Mock-mode builds are noindex site-wide (root layout + `robots.ts`); keep that branch.
+- `sitemap.ts` lists static pages only. Don't add tourism-content detail URLs without a cached design (they cost KTO API quota).
+
 ### Design tokens
 
 - Designer delivers a `token.css`; only update the corresponding CSS variables in `src/shared/styles/globals.css` (also regenerable via `pnpm build:tokens` from `tokens/sd-*.json`) — don't touch the components that consume them.

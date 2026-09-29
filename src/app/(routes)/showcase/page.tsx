@@ -1,5 +1,11 @@
 import React from "react";
+import type { Metadata } from "next";
 import tokensRaw from "@tokens";
+
+import { NO_INDEX_METADATA } from "@/shared/config/site";
+
+// 디자인 토큰 확인용 개발 화면이라 검색에 노출하지 않습니다.
+export const metadata: Metadata = NO_INDEX_METADATA;
 
 // --- 타입 정의 ---
 // 1. 토큰 값은 문자열, 숫자, 혹은 타이포그래피 같은 객체일 수 있습니다.
