@@ -9,12 +9,13 @@ import { Separator } from "@/shared/ui/separator";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 
-import { AGE_GROUP_OPTIONS, GENDER_RATIO_OPTIONS } from "../model/options";
-import type { GenderRatio } from "../model/types";
+import type { GenderRatio } from "@/entities/plan-draft";
 import {
+  AGE_GROUP_OPTIONS,
+  GENDER_RATIO_OPTIONS,
   MIN_PEOPLE_COUNT,
   useWorkshopSearchStore,
-} from "../model/workshop-search-store";
+} from "@/entities/plan-draft";
 
 const MAX_DISPLAY_PEOPLE_COUNT = 50;
 

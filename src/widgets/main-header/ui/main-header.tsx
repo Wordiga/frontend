@@ -10,11 +10,10 @@ import LogoIcon from "@/shared/assets/logo/logo_color.svg?react";
 import { cn } from "@/shared/lib/utils";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
-import { useMyProfile } from "@/entities/auth/api/auth-queries";
-import { useAuthStore } from "@/entities/auth/model/auth-store";
-import { usePlanList } from "@/entities/plan/api/plan-queries";
+import { useAuthStore, useMyProfile } from "@/entities/auth";
+import { usePlanList } from "@/entities/plan";
 
-import { useLogout } from "@/features/auth-logout/model/use-logout";
+import { useLogout } from "@/features/auth-logout";
 
 /**
  * 헤더는 라우트가 바뀌어도 언마운트되지 않는 고정 레이아웃이라, 클릭한 링크의

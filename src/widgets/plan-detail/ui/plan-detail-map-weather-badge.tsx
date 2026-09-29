@@ -4,7 +4,7 @@ import InfoIcon from "@/shared/assets/icons/info.svg?react";
 import Umbrella from "@/shared/assets/icons/umbrella_1.svg?react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 
-import { useMonthlyWeather } from "@/entities/weather/api/weather-queries";
+import { useMonthlyWeather } from "@/entities/weather";
 
 interface Props {
   /** 일정 대표 시군구(1일차 첫 콘텐츠 기준). 없으면 조회하지 않습니다. */

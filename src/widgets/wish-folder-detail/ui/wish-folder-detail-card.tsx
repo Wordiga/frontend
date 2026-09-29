@@ -2,10 +2,10 @@ import { cn } from "@/shared/lib/utils";
 import { Card, CardContent } from "@/shared/ui/card";
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback";
 
-import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content/model/types";
-import type { Wish } from "@/entities/wish/model/types";
+import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content";
+import type { Wish } from "@/entities/wish";
 
-import { WishlistButton } from "@/features/toggle-wishlist/ui/wishlist-button";
+import { WishlistButton } from "@/features/toggle-wishlist";
 
 interface Props {
   wish: Wish;
@@ -30,6 +30,7 @@ export function WishFolderDetailCard({ wish, onCardClick }: Props) {
     >
       <div className="relative aspect-3/2 w-full shrink-0">
         <ImageWithFallback
+          sizes="33vw"
           src={wish.firstImage}
           alt={wish.title}
           className="box-border rounded-2xl border-[1.5px] border-black-6"

@@ -11,13 +11,15 @@ import {
 import { getApiErrorMessage } from "@/shared/api/api-error";
 import { cn } from "@/shared/lib/utils";
 
-import { useTourismContentDetail } from "@/entities/tourism-content/api/tourism-content-queries";
-import { getDetailGalleryImages } from "@/entities/tourism-content/lib/detail-gallery-images";
-import { buildDetailRows } from "@/entities/tourism-content/lib/intro-display";
-import { buildRoomCards } from "@/entities/tourism-content/lib/room-display";
-import { TourismContentDetailInfo } from "@/entities/tourism-content/ui/tourism-content-detail-info";
-import { TourismContentGalleryGrid } from "@/entities/tourism-content/ui/tourism-content-gallery-grid";
-import { TourismContentRoomList } from "@/entities/tourism-content/ui/tourism-content-room-list";
+import {
+  buildDetailRows,
+  buildRoomCards,
+  getDetailGalleryImages,
+  TourismContentDetailInfo,
+  TourismContentGalleryGrid,
+  TourismContentRoomList,
+  useTourismContentDetail,
+} from "@/entities/tourism-content";
 
 import { TourismContentDetailHeader } from "./tourism-content-detail-header";
 

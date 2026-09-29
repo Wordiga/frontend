@@ -23,14 +23,10 @@ import {
 
 import { cn } from "@/shared/lib/utils";
 
-import type { PlanContent } from "@/entities/plan/model/types";
+import { MAX_CONTENTS_PER_DAY, type PlanContent } from "@/entities/plan";
 
 import { ACCOMMODATION_CONTENT_TYPE_ID } from "../model/plan-detail-helpers";
-import {
-  type EditableDay,
-  MAX_CONTENTS_PER_DAY,
-  toSelectionKey,
-} from "../model/use-plan-edit";
+import { type EditableDay, toSelectionKey } from "../model/use-plan-edit";
 
 import { PlanDetailEditCard } from "./plan-detail-edit-card";
 import { PlanDetailEditSortableCard } from "./plan-detail-edit-sortable-card";

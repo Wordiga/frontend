@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 
-import { AuthGuard } from "@/entities/auth/ui/auth-guard";
+import { AuthGuard } from "@/entities/auth";
 
 import { PlanDetailSection } from "@/widgets/plan-detail";
 

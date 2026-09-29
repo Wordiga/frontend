@@ -5,21 +5,18 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { LOGIN_QUERY_PARAM } from "@/shared/config/routes";
 import { loginReturnPath } from "@/shared/lib/login-return-path";
-import { Button } from "@/shared/ui/button";
 
-import { useAuthStore } from "@/entities/auth/model/auth-store";
-import { usePlanCartStore } from "@/entities/tourism-content/model/plan-cart-store";
+import { useAuthStore } from "@/entities/auth";
+import {
+  PlanDraftShortcutBanner,
+  useWorkshopSearchStore,
+} from "@/entities/plan-draft";
 
-import { toAgeGroupCodes } from "@/features/generate-plan/lib/search-condition-mapper";
+import { toAgeGroupCodes } from "@/features/generate-plan";
 
 import { LoginModal } from "@/widgets/auth-modal";
 import { TourismContentCarouselSection } from "@/widgets/tourism-content-carousel";
-import {
-  getDateLabel,
-  getPeopleLabel,
-  HeroWorkshopSearchBar,
-  useWorkshopSearchStore,
-} from "@/widgets/workshop-search-bar";
+import { HeroWorkshopSearchBar } from "@/widgets/workshop-search-bar";
 
 /**
  * `?login=1` 쿼리를 감지해 로그인 모달을 자동으로 엽니다. `/login` 페이지가
@@ -43,53 +40,6 @@ function LoginQueryWatcher({
   }, [searchParams, onLoginRequested, router]);
 
   return null;
-}
-
-/**
- * 히어로 검색바 아래 "장바구니 바로가기" 배너 (Figma node-id=2073-13961).
- *
- * 장바구니(일정에 담을 장소)에 담긴 게 있을 때만 나타나고, 없으면 아예 렌더링하지
- * 않습니다 — 기획 지시("장바구니에 담긴 요소가 있으면 해당 요소가 나타남"). 문구는
- * 검색바 조건(날짜·인원)을 그대로 보여주는데, 아직 조건을 입력하지 않았으면(날짜·인원
- * 없이 장소만 먼저 담아둔 경우) 대신 담은 개수를 보여줍니다.
- *
- * 장바구니 스토어(`entities/tourism-content`)와 검색조건 스토어
- * (`widgets/workshop-search-bar`)를 함께 조립해야 해서, `SatisfactionNotice`
- * (`app/(routes)/contents/[contentId]/page.tsx`)와 같은 이유로 app 레이어에 둡니다.
- */
-function CartShortcutBanner({ onNavigate }: { onNavigate: () => void }) {
-  const items = usePlanCartStore((state) => state.items);
-  const month = useWorkshopSearchStore((state) => state.month);
-  const stayType = useWorkshopSearchStore((state) => state.stayType);
-  const peopleCount = useWorkshopSearchStore((state) => state.peopleCount);
-
-  if (items.length === 0) return null;
-
-  const hasSearchInput = month !== null && peopleCount !== null;
-  const summary = hasSearchInput
-    ? `${getDateLabel(month, stayType)} · ${getPeopleLabel(peopleCount)}`
-    : `담은 장소 ${items.length}개`;
-
-  return (
-    <div className="flex w-full items-center justify-between gap-6">
-      <span className="text-body-large-bold shrink-0 p-2 text-zinc-900">
-        최근 담고 있던 일정
-      </span>
-      <Button
-        type="button"
-        variant="secondary"
-        onClick={onNavigate}
-        className="h-auto min-w-0 flex-1 justify-between gap-3 rounded-xl px-3 py-2.5 text-left whitespace-normal"
-      >
-        <span className="text-body-medium-bold truncate text-zinc-800">
-          {summary}
-        </span>
-        <span className="text-body-xsmall shrink-0 text-zinc-400">
-          바로가기
-        </span>
-      </Button>
-    </div>
-  );
 }
 
 export default function Home() {
@@ -136,7 +86,7 @@ export default function Home() {
 
         <div className="grid gap-8">
           <HeroWorkshopSearchBar onSearch={handleSearch} />
-          <CartShortcutBanner onNavigate={() => router.push("/plan")} />
+          <PlanDraftShortcutBanner onNavigate={() => router.push("/plan")} />
         </div>
       </section>
 

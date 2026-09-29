@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { QueryProvider } from "@/shared/api/query-provider";
 
-import type { Wish } from "@/entities/wish/model/types";
+import type { Wish } from "@/entities/wish";
 
 import { WishFolderDetailMap } from "./wish-folder-detail-map";
 

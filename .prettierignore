@@ -7,3 +7,5 @@ build/
 public/
 *.min.js
 *.min.css
+# scripts/vendor-pretendard-font.mjs가 생성 — 재생성 시 diff가 원본과 1:1로 맞도록 포맷하지 않음
+src/shared/styles/pretendard.css

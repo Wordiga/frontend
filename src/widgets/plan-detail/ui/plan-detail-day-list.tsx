@@ -2,10 +2,7 @@ import { Fragment, type ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
 
-import type {
-  PlanDay,
-  RainAlternativeCandidate,
-} from "@/entities/plan/model/types";
+import type { PlanDay, RainAlternativeCandidate } from "@/entities/plan";
 
 import { PlanDetailCard } from "./plan-detail-card";
 import {

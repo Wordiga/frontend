@@ -9,12 +9,14 @@ import {
   CarouselPrevious,
 } from "@/shared/ui/carousel";
 
-import { useSigunguList } from "@/entities/tourism-content/api/tourism-content-queries";
-import { resolveRegionName } from "@/entities/tourism-content/lib/region-name";
-import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
-import { TourismContentCard } from "@/entities/tourism-content/ui/tourism-content-card";
+import type { TourismContentSummary } from "@/entities/tourism-content";
+import {
+  resolveRegionName,
+  TourismContentCard,
+  useSigunguList,
+} from "@/entities/tourism-content";
 
-import { WishlistButton } from "@/features/toggle-wishlist/ui/wishlist-button";
+import { WishlistButton } from "@/features/toggle-wishlist";
 
 interface TourismContentCarouselProps {
   contents: TourismContentSummary[];

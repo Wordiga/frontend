@@ -8,7 +8,7 @@ import Info from "@/shared/assets/icons/info_filled.svg?react";
 import { env } from "@/shared/config/env";
 import { Button } from "@/shared/ui/button";
 
-import type { Proposal } from "@/entities/plan/model/types";
+import type { Proposal } from "@/entities/plan";
 
 interface Props {
   proposal: Proposal;

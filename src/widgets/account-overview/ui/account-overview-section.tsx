@@ -3,7 +3,7 @@
 import { getApiErrorMessage } from "@/shared/api/api-error";
 import { Separator } from "@/shared/ui/separator";
 
-import { useMyProfile } from "@/entities/auth/api/auth-queries";
+import { useMyProfile } from "@/entities/auth";
 
 import { AccountContent } from "./account-content";
 import { AccountSidebar } from "./account-sidebar";

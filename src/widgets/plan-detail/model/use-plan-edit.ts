@@ -4,21 +4,18 @@ import { useState } from "react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
 
-import { usePutPlanContents } from "@/entities/plan/api/plan-queries";
 import type {
   PlanContent,
   PlanContentsUpdateRequest,
   PlanDay,
-} from "@/entities/plan/model/types";
-import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
+} from "@/entities/plan";
+import { MAX_CONTENTS_PER_DAY, usePutPlanContents } from "@/entities/plan";
+import type { TourismContentSummary } from "@/entities/tourism-content";
 
 export interface EditableDay {
   dayNumber: number;
   contents: PlanContent[];
 }
-
-/** 하루 당 콘텐츠 최대 개수(일정생성 페이지 작업.txt 명시). */
-export const MAX_CONTENTS_PER_DAY = 8;
 
 /**
  * 백엔드 `PlanContentsUpdateRequest.Day.contentIds`는 `@NotEmpty`라 일자를

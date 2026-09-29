@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { AuthGuard } from "@/entities/auth/ui/auth-guard";
+import { AuthGuard } from "@/entities/auth";
 
 import { WishFolderListSection } from "@/widgets/wish-folder-list";
 

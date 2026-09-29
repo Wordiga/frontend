@@ -9,18 +9,17 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 
+import type {
+  TourismContentSummary,
+  TourismListType,
+} from "@/entities/tourism-content";
 import {
   useSigunguList,
   useTourismContentList,
   useTourismPlaces,
-} from "@/entities/tourism-content/api/tourism-content-queries";
-import type {
-  TourismContentSummary,
-  TourismListType,
-} from "@/entities/tourism-content/model/types";
+} from "@/entities/tourism-content";
 
 import { ACCOMMODATION_CONTENT_TYPE_ID } from "../model/plan-detail-helpers";
-import { MAX_CONTENTS_PER_DAY } from "../model/use-plan-edit";
 
 import {
   PlanDetailAddContentRegionSelect,

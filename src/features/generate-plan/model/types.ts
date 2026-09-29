@@ -7,29 +7,9 @@
  * 옮겼습니다 — 일정 상세·편집 화면도 같은 모양을 쓰기 때문입니다
  * (features → entities는 허용 방향).
  */
-export type { PlanDetailResponse as GeneratePlanResponse } from "@/entities/plan/model/types";
+export type { PlanDetailResponse as GeneratePlanResponse } from "@/entities/plan";
 
-/** 숙박 유형. `widgets/workshop-search-bar`의 `StayType`과 같은 값입니다. */
-export type PlanStayType = "day-trip" | "1n2d" | "2n3d";
-
-/**
- * 일정 생성 요청으로 변환할 검색 조건.
- *
- * `widgets/workshop-search-bar`의 `workshop-search-store`가 들고 있는 값과
- * 같은 모양이지만, features는 widgets를 import할 수 없어(FSD 단방향) 여기서
- * 따로 선언합니다. 스토어 값을 넘기는 조립은 app 레이어에서 합니다.
- *
- * `genderRatio`는 일부러 빠져 있습니다 — 백엔드 요청 본문에 성별 필드가 없어
- * 보낼 곳이 없습니다 (checklist/team-review-pending.md T-4).
- */
-export interface WorkshopSearchCondition {
-  /** `YYYY-MM` (예: `2026-08`). */
-  month: string | null;
-  stayType: PlanStayType | null;
-  peopleCount: number | null;
-  /** 프론트 옵션 값 (`20s`, `50s-plus`, ...). 백엔드 코드로는 매퍼가 변환합니다. */
-  ageGroups: string[];
-}
+// 검색 조건 타입(`WorkshopSearchCondition`, `StayType`)은 `entities/plan-draft`에 있습니다.
 
 /** `POST /api/v1/plans/generate` 요청 본문. */
 export interface GeneratePlanRequest {
@@ -52,7 +32,7 @@ export interface GeneratePlanRequest {
   /** `10S`~`70S`. */
   ageGroups?: string[];
   /**
-   * 중복 없이 1~`MAX_SELECTED_CONTENT_COUNT`개(`search-condition-mapper.ts`).
+   * 중복 없이 1~`MAX_CART_CONTENT_COUNT`개(`search-condition-mapper.ts`).
    * **배열 순서가 사용자 우선순위입니다.** (백엔드 문서는 1~10개라고 적혀 있음 —
    * checklist/team-review-pending.md T-7)
    */

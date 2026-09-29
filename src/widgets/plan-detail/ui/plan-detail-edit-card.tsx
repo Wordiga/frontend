@@ -9,8 +9,8 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
 
-import type { PlanContent } from "@/entities/plan/model/types";
-import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content/model/types";
+import type { PlanContent } from "@/entities/plan";
+import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content";
 
 import {
   ACCOMMODATION_CONTENT_TYPE_ID,

@@ -2,7 +2,7 @@ import GoogleIcon from "@/shared/assets/icons/simbol/google.svg?react";
 import KakaoIcon from "@/shared/assets/icons/simbol/kakao.svg?react";
 import { Switch } from "@/shared/ui/switch";
 
-import type { MemberProfile } from "@/entities/auth/model/types";
+import type { MemberProfile } from "@/entities/auth";
 
 interface Props {
   provider: MemberProfile["provider"];

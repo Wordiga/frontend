@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
 
-import { useWishesByFolder } from "@/entities/wish/api/wish-queries";
+import { useWishesByFolder } from "@/entities/wish";
 
 import {
   matchesCategoryFilter,

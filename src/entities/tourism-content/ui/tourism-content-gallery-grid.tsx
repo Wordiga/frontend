@@ -47,6 +47,7 @@ function GalleryCell({
       )}
     >
       <ImageWithFallback
+        sizes="(max-width: 1296px) 50vw, 648px"
         src={image.imageUrl}
         alt={image.imageName ?? alt}
         className="h-full w-full"

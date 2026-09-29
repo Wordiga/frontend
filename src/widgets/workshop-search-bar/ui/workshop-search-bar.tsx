@@ -10,8 +10,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Separator } from "@/shared/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 
-import { getDateLabel, getPeopleLabel } from "../model/labels";
-import { useWorkshopSearchStore } from "../model/workshop-search-store";
+import {
+  getDateLabel,
+  getPeopleLabel,
+  useWorkshopSearchStore,
+} from "@/entities/plan-draft";
 
 import { DateSelectPanel } from "./date-select-panel";
 import { PeopleSelectPanel } from "./people-select-panel";

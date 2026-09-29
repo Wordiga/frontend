@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-import type { Wish } from "@/entities/wish/model/types";
+import type { Wish } from "@/entities/wish";
 
 import { WishFolderDetailList } from "./wish-folder-detail-list";
 

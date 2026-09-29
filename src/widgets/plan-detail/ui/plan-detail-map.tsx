@@ -10,7 +10,7 @@ import {
 import { useMapAnchorPosition } from "@/shared/lib/use-map-anchor-position";
 import { MapZoomControls } from "@/shared/ui/map-zoom-controls";
 
-import type { PlanDay } from "@/entities/plan/model/types";
+import type { PlanDay } from "@/entities/plan";
 
 import {
   PlanDetailMapMarker,

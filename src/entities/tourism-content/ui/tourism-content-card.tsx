@@ -68,6 +68,7 @@ export function TourismContentCard({
     >
       <div className="relative aspect-3/2 w-full shrink-0">
         <ImageWithFallback
+          sizes="(max-width: 1296px) 25vw, 324px"
           src={content.firstImage}
           alt={content.title}
           className="box-border rounded-2xl border-[1.5px] border-black-6"

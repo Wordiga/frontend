@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
 
-import type { Proposal } from "@/entities/plan/model/types";
+import type { Proposal } from "@/entities/plan";
 
 interface Props {
   proposal: Proposal | null;

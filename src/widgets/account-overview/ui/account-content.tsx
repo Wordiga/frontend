@@ -1,6 +1,6 @@
 import { Separator } from "@/shared/ui/separator";
 
-import type { MemberProfile } from "@/entities/auth/model/types";
+import type { MemberProfile } from "@/entities/auth";
 
 import { AccountBasicInfoSection } from "./account-basic-info-section";
 import { AccountSocialLoginSection } from "./account-social-login-section";

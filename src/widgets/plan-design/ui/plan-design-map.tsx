@@ -12,7 +12,7 @@ import { useMapAnchorPosition } from "@/shared/lib/use-map-anchor-position";
 // import { Button } from "@/shared/ui/button";
 import { MapZoomControls } from "@/shared/ui/map-zoom-controls";
 
-import type { TourismContentSummary } from "@/entities/tourism-content/model/types";
+import type { TourismContentSummary } from "@/entities/tourism-content";
 
 import {
   PlanDesignMapMarker,

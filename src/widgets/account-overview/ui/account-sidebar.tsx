@@ -4,7 +4,7 @@ import { cn } from "@/shared/lib/utils";
 import { Button, buttonVariants } from "@/shared/ui/button";
 import { Separator } from "@/shared/ui/separator";
 
-import { useLogout } from "@/features/auth-logout/model/use-logout";
+import { useLogout } from "@/features/auth-logout";
 
 /**
  * `/mypage` 좌측 사이드 내비게이션 (Figma "좌측 메뉴바").

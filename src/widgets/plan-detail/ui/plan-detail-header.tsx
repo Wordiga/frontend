@@ -6,9 +6,9 @@ import Pencil from "@/shared/assets/icons/pencil.svg?react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 
-import { usePatchPlan } from "@/entities/plan/api/plan-queries";
-import type { PlanDetailResponse } from "@/entities/plan/model/types";
-import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content/model/types";
+import type { PlanDetailResponse } from "@/entities/plan";
+import { usePatchPlan } from "@/entities/plan";
+import { CONTENT_TYPE_LABEL } from "@/entities/tourism-content";
 
 import {
   countTotalContents,

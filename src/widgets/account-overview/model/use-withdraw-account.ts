@@ -4,8 +4,8 @@ import { useState } from "react";
 
 import { getApiErrorMessage } from "@/shared/api/api-error";
 
-import { useLogout } from "@/features/auth-logout/model/use-logout";
-import { useDeleteAccount } from "@/features/delete-account/model/use-delete-account";
+import { useLogout } from "@/features/auth-logout";
+import { useDeleteAccount } from "@/features/delete-account";
 
 /**
  * 계정 탈퇴 모달 상태 + 탈퇴 확정 플로우.
