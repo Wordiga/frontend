@@ -14,7 +14,7 @@ import type {
 
 // ⚠️ [임시] 백엔드 전체 목 모드 동안만 쓰는 임시 경로입니다.
 // 복구되면 `.env`의 NEXT_PUBLIC_USE_MOCK_API를 지우면 되고,
-// 완전히 걷어낼 때는 이 import와 아래 분기 5곳을 지우세요.
+// 완전히 걷어낼 때는 이 import와 아래 분기 7곳을 지우세요.
 // → docs/problem/backend-full-mock-mode.md
 import {
   getMockSigunguList,
@@ -76,6 +76,34 @@ export function getTourismContentDetail(
   return api.get<TourismContentDetailResponse>(
     `/api/v1/tourism/contents/${contentId}`,
     { params: { ...params }, optionalAuth: true },
+  );
+}
+
+/** 백엔드 KTO 응답 캐시(`CacheConfig`, 6시간)와 같은 주기로 맞춥니다. */
+const DETAIL_METADATA_REVALIDATE_SECONDS = 60 * 60 * 6;
+
+/**
+ * 검색엔진·링크 미리보기용 메타데이터(`generateMetadata`)에서만 쓰는 상세 조회.
+ *
+ * 같은 엔드포인트지만 두 가지가 다릅니다.
+ * - **항상 비로그인**: 제목·설명·대표 이미지만 쓰므로 `isWished`가 필요 없고, 사용자별
+ *   응답이 섞이지 않아야 서버에서 공유 캐시로 둘 수 있습니다.
+ * - **Next 데이터 캐시 6시간**: 백엔드 상세 조회는 캐시가 없는 관광사진 검색(KTO)을
+ *   매번 부르므로, 조회마다 호출하면 KTO 한도를 그만큼 더 씁니다. 캐시하면 장소별로
+ *   6시간에 한 번만 백엔드에 갑니다.
+ *
+ * 화면 표시용 조회는 기존 `getTourismContentDetail`(로그인 토큰 첨부)을 그대로 씁니다.
+ */
+export function getTourismContentDetailForMetadata(contentId: string) {
+  if (env.useMockApi) return getMockTourismContentDetail(contentId, {});
+
+  return api.get<TourismContentDetailResponse>(
+    `/api/v1/tourism/contents/${contentId}`,
+    {
+      auth: false,
+      cache: "force-cache",
+      next: { revalidate: DETAIL_METADATA_REVALIDATE_SECONDS },
+    },
   );
 }
 

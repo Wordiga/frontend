@@ -1,4 +1,4 @@
-export { getTourismContentDetail } from "./api/tourism-content-api";
+export { getTourismContentDetailForMetadata } from "./api/tourism-content-api";
 export {
   tourismContentKeys,
   useSigunguList,

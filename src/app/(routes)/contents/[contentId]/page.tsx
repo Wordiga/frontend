@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { getTourismContentDetail } from "@/entities/tourism-content";
+import { getTourismContentDetailForMetadata } from "@/entities/tourism-content";
 
 import { ContentDetailPage } from "./content-detail-page";
 
@@ -17,7 +17,7 @@ export async function generateMetadata({
   const { contentId } = await params;
 
   try {
-    const { common } = await getTourismContentDetail(contentId);
+    const { common } = await getTourismContentDetailForMetadata(contentId);
     const description =
       common.overview
         ?.replace(/<[^>]*>/g, "")
