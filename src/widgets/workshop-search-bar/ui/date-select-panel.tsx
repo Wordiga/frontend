@@ -45,7 +45,7 @@ export function DateSelectPanel() {
     <div className="flex w-[720px] flex-col gap-8 px-7 py-6">
       <div className="flex flex-col gap-4">
         <p className="text-body-medium-bold text-center">
-          워크샵 갈 날짜를 선택하세요
+          워크숍 갈 날짜를 선택하세요
         </p>
 
         <Carousel

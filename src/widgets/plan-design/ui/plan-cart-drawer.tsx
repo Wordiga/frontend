@@ -217,7 +217,7 @@ export function PlanCartDrawer({
             </TooltipTrigger>
             {missingRequiredInput && (
               <TooltipContent side="top">
-                일정 생성을 위해 워크샵 조건(월, 숙박, 인원) 및 방문 장소를 1곳
+                일정 생성을 위해 워크숍 조건(월, 숙박, 인원) 및 방문 장소를 1곳
                 이상 선택해 주세요.
               </TooltipContent>
             )}
