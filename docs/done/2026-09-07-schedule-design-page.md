@@ -3,7 +3,7 @@
 - **확인**: 2026-08-05 · **최종 확인**: 2026-09-21 — **화면 구현 완료(2026-09-07 `develop` 머지)**. 이 문서는 기록용이며 현재 상태·구조는 [plan-design-handoff.md](../plan-design-handoff.md), 결과 화면은 [plan-detail-handoff.md](../plan-detail-handoff.md)를 보세요
 - **결정 완료(2026-09-05)**: 검색 조건 → API 파라미터 매핑. 팀 회의 재논의 대상은 [checklist/team-review-pending.md](../checklist/team-review-pending.md)
 - 메인화면에서 날짜·인원을 넣고 "검색하기"를 누르면 나오는 화면입니다. 취소된
-  "검색 결과 목록"(1번)의 필터링·목록 기능도 여기로 흡수됐습니다 → [search-result-list.md](search-result-list.md)
+  "검색 결과 목록"(1번)의 필터링·목록 기능도 여기로 흡수됐습니다 → [search-result-list.md](2026-09-05-search-result-list-cancelled.md)
 
 ---
 
@@ -66,6 +66,6 @@
 - **장바구니 UI** — 콘텐츠 선택(최대 10개, **배열 순서 = 우선순위**). Figma에 해당 UI가 있어 그때 구현
 - **로그인 게이트** — `POST /plans/generate`는 인증 필수. 비로그인 상태로 생성을 누르면 **로그인 모달**을 띄웁니다(기존 패턴과 동일)
 - **전용 로딩 화면** — AI 응답 타임아웃이 45초라 일반 스피너로는 부족. Figma에 전용 화면 있음
-- **생성된 일정 화면** → [ai-plan-proposal-frontend.md](ai-plan-proposal-frontend.md)
+- **생성된 일정 화면** → [ai-plan-proposal-frontend.md](2026-09-07-ai-plan-proposal-frontend.md)
 
 ~~`handleSearch`([page.tsx](<../../src/app/(routes)/(main)/page.tsx>))는 아직 비어 있습니다~~ → `/plan`으로 이동하도록 연결됨. 목록·번호 페이지네이션(A-6 해결)·장바구니·로딩 화면·로그인 게이트·결과 화면 모두 구현 완료.

@@ -91,7 +91,7 @@ mock 모드에서는 [tourism-catalog.ts](../../src/shared/api/mock/tourism-cata
 
 ### `type=RELATED` — 이미 구현되어 있습니다
 
-[problem/tourism-content-related-type-missing.md](../problem/tourism-content-related-type-missing.md)(2026-08-24 발견)는 "`ListType`에 `RELATED`가 없다"고 기록돼 있지만, 지금 코드는 다릅니다:
+[problem/tourism-content-related-type-missing.md](../done/2026-09-04-tourism-content-related-type-missing.md)(2026-08-24 발견)는 "`ListType`에 `RELATED`가 없다"고 기록돼 있지만, 지금 코드는 다릅니다:
 
 - [ListType.java:11](../../../backend/src/main/java/com/wordiga/tourism/dto/ListType.java:11): `RELATED("연관 관광지")` 존재
 - [TourismContentService.java:56-58,106-128](../../../backend/src/main/java/com/wordiga/tourism/service/TourismContentService.java:56): `referenceContentId` 기반 연관 콘텐츠 조회 로직 구현 완료

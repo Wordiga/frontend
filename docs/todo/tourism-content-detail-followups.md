@@ -1,6 +1,6 @@
 # 콘텐츠 상세 화면 — 구현하지 않은 나머지
 
-- **확인**: 2026-08-05 · **최종 확인**: 2026-09-21 (숙박 객실 레이아웃 완료 처리, 세부정보 타입별 분기 완료 반영)
+- **확인**: 2026-08-05 · **최종 확인**: 2026-09-29 (코드 대조 — 아래 ☐ 4건 모두 그대로 미구현, 전부 기획·디자인 지시 대기)
 - 콘텐츠 상세 화면 1차 구현(`widgets/tourism-content-detail`, `/contents/[contentId]`)에서 의도적으로 제외한 항목들입니다.
 - 갤러리 라이트박스(2026-08-24)와 만족도 표시(2026-08-24)는 이후 추가 구현되어 아래 목록에서 뺐습니다.
 - 2026-09-07: 세부정보 영역을 `/plan` 모달과 같은 관광타입별 분기(`buildDetailRows` + `entities/tourism-content/ui/tourism-content-detail-info.tsx`)로 교체, "이 장소로 일정 설계하기" CTA를 장바구니에 연결 — 이 화면의 세부정보 렌더링 기준은 [tourism-content-display-fields.md](../tourism-content-display-fields.md).

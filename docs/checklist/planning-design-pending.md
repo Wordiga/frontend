@@ -1,26 +1,10 @@
 # 기획·디자인 확인 항목
 
-- **최종 확인**: 2026-09-21 (B-11 해결 처리, 나머지는 코드 대조 후 변동 없음)
+- **최종 확인**: 2026-09-29 (해결 항목 B-1·10·11·12·15·18을 [done/2026-09-29-checklist-resolved.md](../done/2026-09-29-checklist-resolved.md)로 이동)
 - 팀 회의에서 다시 논의하기로 한 **잠정 결정**은 별도 파일에 있습니다 → [team-review-pending.md](team-review-pending.md)
 - 각 항목은 **답이 정해져야** 구현할 수 있습니다. 코드는 임시 동작으로 막아둔 상태입니다
 
 ---
-
-## ~~B-1. 검색바 입력값 → API 파라미터 매핑 규칙~~ — 결정 완료 (2026-09-05)
-
-`POST /api/v1/plans/generate` 요청 본문으로의 변환 규칙이 모두 정해졌고,
-[features/generate-plan/lib/search-condition-mapper.ts](../../src/features/generate-plan/lib/search-condition-mapper.ts)에
-구현했습니다.
-
-| 프론트 스토어                 | API 파라미터              | 결정                                                     |
-| ----------------------------- | ------------------------- | -------------------------------------------------------- |
-| ~~`month` (`2026-08`)~~       | ~~`visitDate`~~           | **해당 월 1일** (2026-08-24, 콘텐츠 상세에 이미 적용)    |
-| `month` + `stayType`          | `startDate`~`endDate`     | 시작일 = **해당 월 1일**, 종료일 = 시작일 + 숙박수 (T-1) |
-| `ageGroups` (`50s-plus`)      | `ageGroups` (`10S`~`70S`) | `50s-plus` → **`50S`,`60S`,`70S`** (T-3)                 |
-| `genderRatio`                 | —                         | **보내지 않음** — 요청 본문에 성별 필드가 없음 (T-4)     |
-| `peopleCount` (UI 최대 `50+`) | `participantCount`        | 50 초과는 **50으로 전송**, 표기는 `50+` 유지 (T-2)       |
-
-**전부 잠정 결정이라 팀 회의 안건으로 올려둡니다** → [team-review-pending.md](team-review-pending.md)
 
 ## ☐ B-2. 비로그인 사용자가 하트를 눌렀을 때
 
@@ -66,7 +50,7 @@
 - **정해야 할 것**: 이때 무엇을 보여줄지 — `/`로 되돌려보낼지, 그 자리에서 조건을 다시 받을지
 - **판단 기준**: 만든 일정 링크를 남에게 공유하는 게 이 서비스에서 흔한 행동인가?
   (흔하다면 확정 조건을 URL 쿼리로도 실어야 합니다. 입력 중 상태는 스토어에 그대로 두면 됩니다)
-- 상세: [todo/schedule-design-page.md](../todo/schedule-design-page.md)
+- 상세: [done/2026-09-07-schedule-design-page.md](../done/2026-09-07-schedule-design-page.md)
 
 ## ☐ B-9. 콘텐츠 상세 화면 인원수 입력이 만족도에 영향을 주지 않음
 
@@ -83,42 +67,6 @@
   콘텐츠의 `capacitySatisfied` 안내)로 쓸지, 아니면 만족도 조회는 날짜만으로 충분하다고 보고 인원수
   입력 자체를 없앨지 기획 확인 필요
 - UI 문구/레이아웃 변경은 보류. 코드는 실제 동작(인원수 미반영)에 맞게 정정 완료
-
-## ☐ B-10. 계정 관리(회원탈퇴) 화면 기획·디자인
-
-`DELETE /api/v1/me`(회원탈퇴, api-spec.md 17) API는 준비됐지만(`features/delete-account`) 이걸 노출할 화면이 없어 실제 탈퇴 버튼은 아직 어디에도 붙이지 않았습니다. 로그아웃은 [main-header.tsx](../../src/widgets/main-header/ui/main-header.tsx)에 바로 연결했지만(별도 UI 결정이 필요 없는 단순 동작), 탈퇴는 확인 절차가 있어야 하는 화면이라 보류합니다.
-
-- **정해야 할 것**: 계정 관리가 별도 페이지인지 헤더 드롭다운인지, 탈퇴 확인 UX(모달/재입력 등)
-- **관련 코드**: [use-delete-account.ts](../../src/features/delete-account/model/use-delete-account.ts) — 화면이 정해지면 이 훅을 가져다 붙이기만 하면 됩니다
-
-## ~~B-11. 적합도 그라데이션 색 토큰이 없습니다~~ — 해결됨 (2026-09-20)
-
-`tokens.css`에 `--color-brand-lv2`(#00aeff)·`--color-brand-lv3`(#5f42ff)가 들어와,
-`FitScore`가 `bg-gradient-to-r from-brand-lv2 to-brand-lv3 bg-clip-text`로 그라데이션
-텍스트를 표시합니다(`8758ed7` "적합도 텍스트 브랜드 컬러 적용"). 장소추가/숙소변경
-모달의 "워크샵 적합도 N%"(2026-09-18, §10)도 같은 토큰을 씁니다.
-
-- **남은 잔재**: `FitScore` 위 docstring이 아직 "zinc-900 단색으로 표시 → B-11" 이라고
-  적혀 있음 → [todo/minor-cleanups.md](../todo/minor-cleanups.md) 7번
-- **관련 코드**: [plan-design-content-list.tsx](../../src/widgets/plan-design/ui/plan-design-content-list.tsx)의 `FitScore`
-
-## ✅ B-12. 일정설계 "추천" 탭의 구획 구성 (해결됨)
-
-기획이 문구·구성을 확정함:
-
-- `SEASONAL` → `` `방문하시는 ${월}월의 ${지역} 관광지` ``(지역 필터 없으면 "충남").
-  `월`은 검색바에서 고른 방문 월(`searchCondition.month`) 기준 — 오늘 날짜가 아닙니다.
-  검색바를 안 거치고 `/plan`에 직접 들어와 `month`가 없으면만 오늘 날짜의 월로 대신
-  ([resolveVisitMonth](../../src/entities/tourism-content/lib/visit-month.ts))
-- `POPULAR` → `` `${지역}의 가장 인기있는 관광지` ``
-- 로그인 시 맨 앞에 `PERSONALIZED` 구획 추가 → `` `${닉네임}님이 좋아하실 것 같은 관광지` ``
-  (`type=PERSONALIZED`의 `isWished` 항상 `false` 버그는 2026-09-18 백엔드 커밋
-  `9315847`로 해결됨 → [problem/personalized-iswished-backend-bug.md](../problem/personalized-iswished-backend-bug.md))
-- "더 많은 관광지 찾아보기" 버튼은 이제 다른 탭으로 이동하지 않고, 같은 구획에 6개씩
-  이어붙입니다(`useTourismContentSection`, `useInfiniteQuery`)
-- **관련 코드**: [plan-design-section.tsx](../../src/widgets/plan-design/ui/plan-design-section.tsx)의
-  `recommendSections`, [tourism-content-queries.ts](../../src/entities/tourism-content/api/tourism-content-queries.ts)의
-  `useTourismContentSection`
 
 ## ☐ B-13. 장소 상세 모달의 "예상 혼잡도" 차트 — 데이터 없음
 
@@ -155,16 +103,6 @@
 5. 홈페이지가 `<a href="...">인스타그램</a>` 앵커로 온다
 6. `연중무휴|연중개방|없음|무휴`를 연중무휴로 본다
 
-## ~~B-15. 일정 생성 성공 후 결과를 보여줄 화면이 없음~~ — 해결됨 (착수, 2026-09-07)
-
-일정생성 결과 화면(`/plans/[planId]`) 착수와 함께 해결했습니다. 생성 성공 시 장바구니를
-비우고 즉시 그 화면으로 이동합니다(drawer 안 완료 안내는 제거).
-
-- **관련 코드**: [plan-cart-drawer.tsx](../../src/widgets/plan-design/ui/plan-cart-drawer.tsx),
-  [plan-detail-section.tsx](../../src/widgets/plan-detail/ui/plan-detail-section.tsx)
-- **남은 것**: 결과 화면 자체는 Phase 0~4(레이아웃·카드 4 states·미트볼 이름수정)까지
-  구현된 상태입니다. 나머지 phase는 `docs/plan-detail-handoff.md` 참고
-
 ## ☐ B-16. 이미 담은 장소를 상세 모달에서 다시 눌렀을 때의 버튼 모양
 
 Figma 목업(node-id=1861-17359 등)에는 "일정에 장소 담기" 버튼의 **비활성(자리만 잡음)** 상태만
@@ -184,19 +122,6 @@ Figma 목업(node-id=1761-16179)에는 "이름 수정하기" 외에 "이미지�
   파일 형식(PNG? PDF? 이미 있는 AI 제안서 DOCX와는 다른 것인지)
 - **현재 프론트 동작**: 두 항목 모두 비활성 상태로 자리만 잡아둠(`disabled`)
 - **관련 코드**: [plan-detail-title-menu.tsx](../../src/widgets/plan-detail/ui/plan-detail-title-menu.tsx)
-
-## ~~B-18. 일정생성 결과 화면 편집 모드의 "시간 입력"(카드별 수동 시간 지정)~~ — 범위 제외 (2026-09-07)
-
-Phase 6~7(편집 모드·드래그 순서 변경) 작업 중 Figma 주석에서 카드마다 시간을 수동으로
-입력/수정하는 인터랙션을 발견했습니다. 원본 지시서(`일정생성 페이지 작업.txt`) 본문에는
-이 기능이 설명돼 있지 않고, `PUT /api/v1/plans/{planId}/contents` 요청 바디도
-`{days: [{dayNumber, contentIds}]}`뿐이라 시간 값을 보낼 필드 자체가 없었습니다
-(api-spec.md 11).
-
-- **결정**: 기획 확인 결과 이번 범위에서 **구현하지 않음**. 카드 시간은 서버가 내려주는
-  `startTime` 그대로 표시만 합니다
-- **관련 코드**: [plan-detail-edit-card.tsx](../../src/widgets/plan-detail/ui/plan-detail-edit-card.tsx),
-  [use-plan-edit.ts](../../src/widgets/plan-detail/model/use-plan-edit.ts)
 
 ## ☐ B-19. 토큰에 없는 색과 대비 부족 (2026-09-28 평가에서 발견)
 

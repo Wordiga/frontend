@@ -7,9 +7,10 @@
 
 **[plan-detail-handoff.md](plan-detail-handoff.md)를 먼저 읽으세요** — 가장 최근 작업
 (일정생성 결과 화면 `/plans/[planId]`와 그 주변 화면)의 현재 상태·최근 라운드(§11)·
-아직 반영 안 한 백엔드 변경(§12)·조심할 점이 한 장에 있습니다. 일정설계 화면(`/plan`)
+백엔드 PR #54 반영 기록(§12)·조심할 점이 한 장에 있습니다. 일정설계 화면(`/plan`)
 자체의 구조·개발 환경 전제는 [plan-design-handoff.md](plan-design-handoff.md)에 있습니다
-(둘 다 유효, 착수 순서만 위와 같음). 남은 작업 순서는 [todo/roadmap.md](todo/roadmap.md).
+(둘 다 유효, 착수 순서만 위와 같음). 남은 작업 순서는 [todo/roadmap.md](todo/roadmap.md),
+백엔드에 물어보거나 배포를 기다리는 것은 [checklist/backend-pending.md](checklist/backend-pending.md).
 
 ## 폴더
 
@@ -43,7 +44,9 @@
 
 - 문제를 해결했다 → `problem/` 파일을 `issue/`(복잡했으면) 또는 `done/`(단순했으면)으로 옮기고 날짜를 붙입니다
 - 기능을 구현했다 → `todo/` 파일을 지웁니다 (구현 내용은 코드와 커밋이 기록합니다)
-- 확인·결정을 받았다 → `checklist/`에서 해당 줄을 지우고, 결정 결과를 관련 `problem`/`todo` 파일에 반영합니다
+- 확인·결정을 받았다 → `checklist/`에서 해당 항목을 지우고, 결정 결과를 관련 `problem`/`todo` 파일에 반영합니다.
+  근거를 남길 가치가 있으면 항목 원문을 `done/`의 모음 파일로 옮깁니다 (예: [done/2026-09-29-checklist-resolved.md](done/2026-09-29-checklist-resolved.md))
+- 완료·취소된 `todo/` 파일 중 경위를 남길 가치가 있는 것은 지우지 않고 날짜를 붙여 `done/`으로 옮겨도 됩니다
 
 ## `done/issue/problem/todo/checklist`에 안 들어가는 문서
 

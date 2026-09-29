@@ -60,14 +60,14 @@ NEXT_PUBLIC_USE_MOCK_API=true
 `shared/api/mock/`에 모았습니다. **entities는 서로 import할 수 없다는 FSD 규칙
 때문에 shared에 둔 것**이지, 실제로 백엔드에 존재하는 계층이 아닙니다.
 
-| 파일                   | 역할                                                                         |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| `tourism-catalog.ts`   | 관광 콘텐츠 시드 데이터(54건) + 시군구 목록. 목록·상세·위시·일정생성이 공유  |
-| `mock-delay.ts`        | 250ms 지연 — 스켈레톤·로딩 상태 확인용                                       |
-| `mock-storage.ts`      | localStorage 읽기/쓰기/삭제 — 위시·일정처럼 등록/삭제가 있는 데이터용        |
-| `mock-token.ts`        | 로그인 목 토큰 생성/파싱 (`mock-token.GOOGLE.<timestamp>` 형태)              |
-| `plan-store.ts`        | AI로 생성한 일정을 localStorage에 저장 — "내 일정" 화면이 생기면 그대로 읽음 |
-| `future-plans-mock.ts` | 아래 "아직 구현되지 않은 화면" 참고                                          |
+| 파일                 | 역할                                                                        |
+| -------------------- | --------------------------------------------------------------------------- |
+| `tourism-catalog.ts` | 관광 콘텐츠 시드 데이터(54건) + 시군구 목록. 목록·상세·위시·일정생성이 공유 |
+| `mock-delay.ts`      | 250ms 지연 — 스켈레톤·로딩 상태 확인용                                      |
+| `mock-storage.ts`    | localStorage 읽기/쓰기/삭제 — 위시·일정처럼 등록/삭제가 있는 데이터용       |
+| `mock-token.ts`      | 로그인 목 토큰 생성/파싱 (`mock-token.GOOGLE.<timestamp>` 형태)             |
+| `plan-store.ts`      | AI로 생성한 일정을 localStorage에 저장 — 내 일정 목록·상세 목이 그대로 읽음 |
+| `wish-store.ts`      | 위시 목 데이터 localStorage 저장                                            |
 
 ## 로그인 목 처리
 
@@ -95,23 +95,13 @@ NEXT_PUBLIC_USE_MOCK_API=true
 않습니다** — 화면(일자별 카드·이동시간 표시)을 확인하기 위한 용도입니다.
 생성된 일정은 `plan-store.ts`에 저장됩니다.
 
-## 아직 구현되지 않은 화면 (Figma 목업 없음)
+## 내 일정·AI 제안서 목 (2026-09-29 정정)
 
-"내 일정"(목록·상세·수정·삭제)과 "AI 제안서"(생성·조회·삭제) 화면은 아직 프론트
-코드(엔티티·타입·페이지) 자체가 없습니다(`docs/todo/ai-plan-proposal-frontend.md`).
-그 화면을 새로 만들 때 쓸 수 있도록 **api-spec.md 8~15번 API의 목 데이터 생성
-함수만 미리 만들어뒀습니다** — 아무 화면에서도 import하지 않는 대기 상태입니다.
-
-→ [shared/api/mock/future-plans-mock.ts](../../src/shared/api/mock/future-plans-mock.ts)
-
-화면을 만들 때 이 파일의 함수들을 알맞은 위치(`entities/plan`, `features/plan-*` 등
-— FSD 배치가 애매하면 CLAUDE.md 지침대로 먼저 확인)로 옮기고, `env.useMockApi` 분기를
-새 `*-api.ts` 파일에 연결하세요. `POST /api/v1/plans/generate`(이미 연결됨)가 만든
-일정이 `plan-store.ts`에 저장돼 있어서, 목록·상세 함수를 연결하면 장바구니로 생성한
-일정이 바로 보입니다.
-
-같은 이유로 `GET /api/v1/tourism/categories`(테마·카테고리 목록, 좌측 탭 작업이
-보류 중인 그 API)의 목 데이터도 이 파일에 준비해뒀습니다.
+예전 이 절은 "내 일정·AI 제안서 화면이 아직 없어 `shared/api/mock/future-plans-mock.ts`에 목 함수만
+미리 만들어뒀다"고 적었지만, 두 화면은 2026-09-07에 구현됐고 그 파일은 없어졌습니다.
+지금은 일정·제안서·우천 대체 목이 [entities/plan/api/plan-mock.ts](../../src/entities/plan/api/plan-mock.ts)에,
+카테고리 목록 목이 `tourism-content-mock.ts`에 있고, 다른 도메인과 같은 `if (env.useMockApi)` 분기로 연결돼 있습니다.
+요청별 응답 예시는 [mock-api-reference.md](../mock-api-reference.md).
 
 ## 목 데이터가 흉내 낸 것 (관광 콘텐츠)
 

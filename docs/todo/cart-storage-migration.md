@@ -1,11 +1,13 @@
 # 장바구니 저장 방식 전환 — 백엔드 반영 후 작업
 
-- **작성**: 2026-09-06 (기획 지시를 그대로 기록. 세부·예외상황은 구현 시 논의 예정)
+- **작성**: 2026-09-06 (기획 지시를 그대로 기록. 세부·예외상황은 구현 시 논의 예정) · **최종 확인**: 2026-09-29
 - **전제**: 백엔드에 아래 API/식별 방식이 반영된 후에 시작합니다. 그 전까지 장바구니는
   `zustand persist`(localStorage)만 씁니다 → [plan-cart-store.ts](../../src/entities/plan-draft/model/plan-cart-store.ts)
-  (2026-09-07, `widgets/plan-design`에서 `entities/tourism-content`로 이동 — 장바구니
-  바로가기를 읽어야 하는 `widgets/main-header`·콘텐츠 상세 페이지가 형제 widgets
-  슬라이스를 직접 import할 수 없어서. 아래 호출부 경로는 이 이동 이전 기준입니다.)
+  (`widgets/plan-design` → `entities/tourism-content` → 지금은 `entities/plan-draft`로 이동,
+  공개 API는 여전히 `items`/`addItem`/`removeItem` 세 가지). 2026-09-29 기준 호출부는
+  `plan-cart-drawer.tsx`·`plan-design-detail-modal.tsx`(widgets/plan-design),
+  `plan-draft-shortcut-banner.tsx`·`plan-cart-hydrator.tsx`(entities/plan-draft),
+  `content-detail-page.tsx`(콘텐츠 상세)입니다
 
 ## 목표 저장 방식 (모티브: 커머스 서비스의 비회원 장바구니)
 

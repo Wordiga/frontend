@@ -42,11 +42,11 @@
 
 ## 할 일
 
-- ~~백엔드 수정 배포 확인~~ → [checklist/backend-pending.md](../checklist/backend-pending.md) A-4 해결됨
+- ~~백엔드 수정 배포 확인~~ → A-4 해결됨 ([done/2026-09-29-checklist-resolved.md](2026-09-29-checklist-resolved.md))
 - ~~프론트 mock의 버그 재현 로직 제거~~ — `tourism-content-mock.ts`의
   `getMockTourismContentList()`가 `PERSONALIZED`일 때 `isWished`를 강제로 `false`로
   덮어쓰던 분기를 제거함(2026-09-21)
-- ☐ 실 백엔드 연동 후 `/plan` 추천 탭 개인화 구획에서 하트가 정상 표시되는지 실기기 재확인
-  (지금까지는 코드·mock 기준 확인만 완료)
+- 실 백엔드 연동 후 `/plan` 추천 탭 개인화 구획의 하트 표시 실기기 재확인은
+  [plan-detail-handoff.md](../plan-detail-handoff.md) "실 API 재검증이 필요한 것" 목록으로 넘김
 - `TourismListType`에는 `PERSONALIZED`가 이미 추가되어 있습니다
   ([types.ts](../../src/entities/tourism-content/model/types.ts))

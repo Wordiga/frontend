@@ -13,7 +13,7 @@ import { generatePlan } from "../api/generate-plan-api";
  * 화면에서 사용자 행동(다시 생성 버튼)으로 처리하세요.
  *
  * 생성된 일정은 "내 일정" 목록 캐시에 영향을 주지만, 그 화면이 아직 없어
- * (docs/todo/ai-plan-proposal-frontend.md) 무효화 대상 쿼리 키가 없습니다.
+ * (docs/done/2026-09-07-ai-plan-proposal-frontend.md) 무효화 대상 쿼리 키가 없습니다.
  * `entities/plan`이 생기면 `onSuccess`에서 목록 키를 무효화하세요.
  */
 export function useGeneratePlan() {

@@ -18,7 +18,7 @@ import { PlanDesignSection } from "@/widgets/plan-design";
  *
  * 메인화면에서 날짜·인원을 고르고 "검색하기"를 누르면 여기로 옵니다.
  * 검색 조건은 `workshop-search-store`(localStorage에 persist)에 남아 있어
- * 새로고침·새 탭으로 들어와도 유지됩니다 → docs/todo/schedule-design-page.md
+ * 새로고침·새 탭으로 들어와도 유지됩니다 → docs/done/2026-09-07-schedule-design-page.md
  * `PlanDesignSection`은 그 값 중 백엔드로 보낼 부분만 prop으로 받습니다.
  */
 export default function PlanPage() {

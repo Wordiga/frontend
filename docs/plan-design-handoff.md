@@ -113,8 +113,8 @@ Figma 목업(node-id=1487-9828 담김/1487-9776 빈 상태/1655-18723·18881 스
 ### 테스트
 
 - 테스트는 Storybook 스토리 = 테스트입니다. `npx vitest run --project=storybook`
-- **`main-header` 스토리 3건은 원래 실패합니다** (내 변경과 무관, clean 상태에서도 재현)
-  → [main-header-story-router-mock.md](problem/main-header-story-router-mock.md)
+- ~~`main-header` 스토리 3건은 원래 실패합니다~~ — 2026-09-07 `afad17d`로 고쳐졌습니다
+  → [done/2026-09-07-main-header-story-router-mock.md](done/2026-09-07-main-header-story-router-mock.md)
 
 ---
 

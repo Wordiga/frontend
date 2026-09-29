@@ -55,7 +55,7 @@ export default function Home() {
   const showPersonalizedCarousel = isAuthHydrated && isAuthenticated;
 
   // 검색바에 이미 입력된 방문 월·연령대가 있으면 PERSONALIZED 조회에도 실어 보냅니다
-  // (백엔드가 받는 값인데 안 보내고 있던 것 — docs/problem/personalized-iswished-backend-bug.md
+  // (백엔드가 받는 값인데 안 보내고 있던 것 — docs/done/2026-09-21-personalized-iswished-backend-bug.md
   // 와는 별개로, 위시가 없을 때의 기본 후보 산정에도 쓰입니다).
   const searchMonth = useWorkshopSearchStore((state) => state.month);
   const searchAgeGroups = useWorkshopSearchStore((state) => state.ageGroups);

@@ -22,4 +22,4 @@
   당시 문서가 권했던 "쓰는 화면이 생길 때 그 작업의 일부로 넣는다"가 그대로 지켜졌습니다
 
 개인화 추천 화면(로드맵 6번)을 시작할 때 `PERSONALIZED`를 추가하면 되고, 그 전에
-백엔드 `isWished` 버그 확인이 필요합니다 → [problem/personalized-iswished-backend-bug.md](../problem/personalized-iswished-backend-bug.md)
+백엔드 `isWished` 버그 확인이 필요합니다 → [problem/personalized-iswished-backend-bug.md](2026-09-21-personalized-iswished-backend-bug.md)

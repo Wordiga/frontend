@@ -1,4 +1,7 @@
-# 🔴 `main-header` 스토리 테스트 3건이 깨져 있습니다
+# ✅ `main-header` 스토리 테스트 3건이 깨져 있던 문제 — 해결됨
+
+> **해결(2026-09-07, `afad17d`)**: `main-header.stories.tsx`에 `parameters.nextjs: { appDirectory: true }`를
+> 붙여 App Router `useRouter`가 스토리에서도 마운트되게 했습니다. 아래는 발견 당시 기록입니다.
 
 - **발견·최종 확인**: 2026-09-05
 - **원인 위치**: 코드가 아니라 **스토리 설정**입니다

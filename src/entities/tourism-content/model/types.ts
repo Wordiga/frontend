@@ -10,7 +10,7 @@
  * 화면) / `PERSONALIZED`(위시 기반 개인화, `/plan` 추천 탭 로그인 구획).
  *
  * `PERSONALIZED`의 `isWished`가 항상 `false`로 오던 백엔드 버그는 해결됐습니다
- * (백엔드 커밋 `9315847`, 2026-09-18 — docs/problem/personalized-iswished-backend-bug.md).
+ * (백엔드 커밋 `9315847`, 2026-09-18 — docs/done/2026-09-21-personalized-iswished-backend-bug.md).
  */
 export type TourismListType =
   "POPULAR" | "SEASONAL" | "RELATED" | "PERSONALIZED";

@@ -30,7 +30,7 @@
 `PlanController`(`/api/v1/plans`)와 `ProposalService`를 직접 확인한 결과,
 일정 생성·조회·수정·콘텐츠 수정·삭제와 제안서 생성·조회·삭제(DOCX 포함)까지 **전부 구현돼 있습니다.**
 
-막고 있는 건 백엔드가 아니라 프론트입니다 → [todo/ai-plan-proposal-frontend.md](../todo/ai-plan-proposal-frontend.md)
+막고 있는 건 백엔드가 아니라 프론트입니다 → [todo/ai-plan-proposal-frontend.md](2026-09-07-ai-plan-proposal-frontend.md)
 
 ---
 

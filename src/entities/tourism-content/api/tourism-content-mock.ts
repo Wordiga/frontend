@@ -80,7 +80,7 @@ export function getMockTourismContentList(
   } = params;
 
   // 실 백엔드는 `PERSONALIZED`가 로그인 필수(비로그인이면 401) — 미해결 버그
-  // 문서(docs/problem/personalized-iswished-backend-bug.md)와 맞추기 위해
+  // 문서(docs/done/2026-09-21-personalized-iswished-backend-bug.md)와 맞추기 위해
   // 목도 여기서 막습니다. `/plan` 추천 탭은 로그인일 때만 이 타입을 호출하니
   // 정상 플로우에선 안 걸리고, 방어적으로만 맞춰둡니다.
   if (params.type === "PERSONALIZED" && !isMockLoggedIn()) {
